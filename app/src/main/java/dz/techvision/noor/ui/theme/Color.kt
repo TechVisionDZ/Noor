@@ -2,116 +2,97 @@
 
 import androidx.compose.ui.graphics.Color
 
-// Brand palette — "Premium Blue" ----------------------------------------------
+// Brand palette — "Deep Emerald & Warm Gold" ----------------------------------
 //
-// The identity is blue-dominant. Blue carries structure, surfaces and action;
-// gold is a deliberately rationed accent (see [NoorAccent]) used for emphasis
-// only, never as a fill for whole components or as body text on light surfaces.
-//
-// Every on-colour pairing used by the schemes below was checked against WCAG
-// relative luminance (see the contrast table in the redesign notes); all body
-// text pairs land between 6.6:1 and 16.5:1.
+// Official Noor brand direction:
+// - Deep emerald green as the primary brand color.
+// - Dark forest green for premium surfaces and important visual elements.
+// - Elegant warm gold accents.
+// - Clean white and warm ivory backgrounds.
 
-// Blue scale — deep navy text through to a near-white page tint.
-val NoorBlue900 = Color(0xFF0B1F3A) // deep navy — headings, primary text
-val NoorBlue800 = Color(0xFF12365C)
-val NoorBlue700 = Color(0xFF1B4F8F) // rich blue — light-mode primary
-val NoorBlue600 = Color(0xFF2563A8) // primary accent
-val NoorBlue500 = Color(0xFF3B82C4) // accent / hero gradient top
-val NoorBlue400 = Color(0xFF6BA3DC)
-val NoorBlue300 = Color(0xFFA8C8E8) // soft blue — light-mode accents
-val NoorBlue200 = Color(0xFFD6E6F5) // soft blue surface
-val NoorBlue100 = Color(0xFFE8F1FA)
-val NoorBlue50 = Color(0xFFF7F9FC) // warm ivory / soft white page background
+// Emerald scale — deep forest green through to emerald primary and soft tints.
+val NoorEmerald900 = Color(0xFF041008) // deep forest black/green
+val NoorEmerald800 = Color(0xFF062813) // dark forest surface
+val NoorEmerald700 = Color(0xFF0B4021) // deep emerald — primary brand colour
+val NoorEmerald600 = Color(0xFF10522B) // emerald accent / buttons
+val NoorEmerald500 = Color(0xFF186838) // hero gradient top
+val NoorEmerald400 = Color(0xFF24854B)
+val NoorEmerald300 = Color(0xFF4CA771) // soft emerald accent
+val NoorEmerald200 = Color(0xFF8CD2AA)
+val NoorEmerald100 = Color(0xFFD3EFE0)
+val NoorEmerald50 = Color(0xFFFBF9F4)  // warm ivory / clean white page background
 
-// Midnight scale — dark mode only. Deliberately not pure black.
-val NoorMidnight950 = Color(0xFF070F1C)
-val NoorMidnight900 = Color(0xFF0A1628) // page background
-val NoorMidnight850 = Color(0xFF0D1C31)
-val NoorMidnight800 = Color(0xFF101E30) // default card surface
-val NoorMidnight700 = Color(0xFF16273D)
-val NoorMidnight600 = Color(0xFF1B3A5C) // soft blue container
-val NoorMidnight500 = Color(0xFF254A72)
+// Forest scale — dark mode surfaces. Deliberately rich and peaceful.
+val NoorForest950 = Color(0xFF020804)
+val NoorForest900 = Color(0xFF041008) // dark mode page background
+val NoorForest850 = Color(0xFF07170D)
+val NoorForest800 = Color(0xFF0B2213) // default dark card surface
+val NoorForest700 = Color(0xFF102E1B)
+val NoorForest600 = Color(0xFF173F26) // soft green container in dark mode
+val NoorForest500 = Color(0xFF205233)
 
 // Text tones
-val NoorInk = Color(0xFF0B1F3A) // light-mode primary text
-val NoorInkMuted = Color(0xFF4A5A72) // light-mode secondary text (7.0:1 on white)
-val NoorOnDark = Color(0xFFE8EEF6) // dark-mode primary text (15.5:1)
-val NoorOnDarkMuted = Color(0xFFA9B8CC) // dark-mode secondary text (8.3:1)
+val NoorInk = Color(0xFF062010) // light-mode primary text
+val NoorInkMuted = Color(0xFF405A48) // light-mode secondary text
+val NoorOnDark = Color(0xFFF1F7F3) // dark-mode primary text
+val NoorOnDarkMuted = Color(0xFFAFC4B5) // dark-mode secondary text
 
-// Accent — rationed gold. ------------------------------------------------------
-//
-// [NoorAccent] is the only sanctioned gold. It is meant for small decorative
-// marks, selected-state emphasis and numerical highlights.
-//
-// Contrast, measured:
-//   NoorGold      #C9A227 on white  2.42:1  -> decorative shapes ONLY
-//   NoorGoldText  #8A6D12 on white  4.91:1  -> safe when gold must be text
-//   NoorGoldLight #E3C766 on #0A1628 10.9:1 -> safe on dark surfaces
-val NoorGold = Color(0xFFC9A227)
-val NoorGoldText = Color(0xFF8A6D12)
-val NoorGoldLight = Color(0xFFE3C766)
-val NoorGoldContainerLight = Color(0xFFF6EFD8)
-val NoorOnGoldContainer = Color(0xFF4A3A00)
+// Accent — elegant warm gold. ------------------------------------------------
+val NoorGold = Color(0xFFD4AF37) // primary warm gold
+val NoorGoldText = Color(0xFF8B6B15) // text-safe gold on light surfaces
+val NoorGoldLight = Color(0xFFEED77A) // bright gold on dark surfaces
+val NoorGoldContainerLight = Color(0xFFFBF4D8)
+val NoorOnGoldContainer = Color(0xFF4A3805)
 val NoorGoldContainerDark = Color(0xFF4A3D12)
-val NoorOnGoldContainerDark = Color(0xFFF3E4B4)
+val NoorOnGoldContainerDark = Color(0xFFFDF6DE)
 
 // Hairlines and dividers
-val NoorHairlineLight = Color(0xFFDCE7F2)
-val NoorHairlineDark = Color(0xFF27405C)
-val NoorOutlineLight = Color(0xFF6B7C93)
-val NoorOutlineDark = Color(0xFF8A9BB0)
+val NoorHairlineLight = Color(0xFFD6E6DC)
+val NoorHairlineDark = Color(0xFF1E422B)
+val NoorOutlineLight = Color(0xFF5A7862)
+val NoorOutlineDark = Color(0xFF85AB92)
 
-// Translucent layers used by the bottom bar and the hero overlay. Kept
-// deliberately few: solid premium surfaces carry the design, glass is an accent.
-val NoorGlassLight = Color(0xF2FFFFFF)
-val NoorGlassDark = Color(0xF21A2A40)
-val NoorGlassBorderLight = Color(0x40FFFFFF)
-val NoorGlassBorderDark = Color(0x33FFFFFF)
+// Translucent glass layers
+val NoorGlassLight = Color(0xF2FBF9F4)
+val NoorGlassDark = Color(0xF20B2213)
+val NoorGlassBorderLight = Color(0x40D4AF37)
+val NoorGlassBorderDark = Color(0x33D4AF37)
 
-// Hero gradient — the signature "premium blue" surface.
-val NoorHeroTop = Color(0xFF17406E)
-val NoorHeroBottom = Color(0xFF0B2545)
-val NoorHeroMotif = Color(0x1AFFFFFF)
+// Hero gradient — signature emerald & gold surface
+val NoorHeroTop = Color(0xFF10522B)
+val NoorHeroBottom = Color(0xFF062813)
+val NoorHeroMotif = Color(0x1AD4AF37)
 
 // Light scheme derived tones ---------------------------------------------------
-val LightPrimaryContainer = Color(0xFFD6E6F5)
-val OnLightPrimaryContainer = Color(0xFF0B2E52)
-val LightOnSecondaryContainer = Color(0xFF0B2E52)
-val LightSurfaceVariant = Color(0xFFEDF2F8)
+val LightPrimaryContainer = Color(0xFFD3EFE0)
+val OnLightPrimaryContainer = Color(0xFF042412)
+val LightOnSecondaryContainer = Color(0xFF042412)
+val LightSurfaceVariant = Color(0xFFEAF4EE)
 val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
-val LightSurfaceContainerLow = Color(0xFFFBFCFE)
-val LightSurfaceContainer = Color(0xFFF2F6FB)
-val LightSurfaceContainerHigh = Color(0xFFE9F0F8)
-val LightSurfaceContainerHighest = Color(0xFFDFE9F4)
+val LightSurfaceContainerLow = Color(0xFFFBF9F4)
+val LightSurfaceContainer = Color(0xFFF2F8F4)
+val LightSurfaceContainerHigh = Color(0xFFE6F2EA)
+val LightSurfaceContainerHighest = Color(0xFFD9ECE1)
 val LightSurfaceBright = Color(0xFFFFFFFF)
-val LightScrimBlue = Color(0x141B4F8F)
+val LightScrimEmerald = Color(0x140B4021)
 
 // Dark scheme derived tones ----------------------------------------------------
-val DarkPrimary = Color(0xFF8FC0EE)
-val OnDarkPrimary = Color(0xFF0A1B2E)
-val DarkOnSecondaryContainer = Color(0xFFCFE4F8)
-val DarkSurfaceVariant = Color(0xFF1B2A3D)
-val DarkSurfaceContainerLowest = Color(0xFF060D18)
-val DarkSurfaceContainerLow = Color(0xFF0D1C31)
-val DarkSurfaceContainer = Color(0xFF13243A)
-val DarkSurfaceContainerHigh = Color(0xFF1A2E48)
-val DarkSurfaceContainerHighest = Color(0xFF213A57)
-val DarkSurfaceBright = Color(0xFF2C4A70)
-val DarkScrimBlue = Color(0x1F8FC0EE)
+val DarkPrimary = Color(0xFF62C78E)
+val OnDarkPrimary = Color(0xFF04180C)
+val DarkOnSecondaryContainer = Color(0xFFD3EFE0)
+val DarkSurfaceVariant = Color(0xFF133621)
+val DarkSurfaceContainerLowest = Color(0xFF020804)
+val DarkSurfaceContainerLow = Color(0xFF07170D)
+val DarkSurfaceContainer = Color(0xFF0B2213)
+val DarkSurfaceContainerHigh = Color(0xFF122E1B)
+val DarkSurfaceContainerHighest = Color(0xFF193B24)
+val DarkSurfaceBright = Color(0xFF225234)
+val DarkScrimEmerald = Color(0x1F62C78E)
 
 /**
- * The rationed gold accent, resolved for the active theme.
- *
- * Components should prefer blue. Reach for this only where a small gold mark
- * genuinely lifts the hierarchy — a selected indicator, a numerical emphasis,
- * or the centre of the Noor mark.
+ * The warm gold accent, resolved for the active theme.
  */
 object NoorAccent {
-    /** Gold for decorative shapes; never use as text on a light surface. */
     val Decorative: Color = NoorGold
-
-    /** Gold that is safe to render as text on the current surface. */
     val Text: Color = NoorGoldText
 }
-

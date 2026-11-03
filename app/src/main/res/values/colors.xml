@@ -4,8 +4,8 @@
       Only the colours the platform needs before Compose draws its first frame
       live here; the full palette is defined in Kotlin under ui/theme/Color.kt.
       window_background avoids a pale flash while the Activity starts, and
-      splash_background matches the launcher/splash navy.
+      splash_background matches the launcher/splash dark forest green.
     -->
-    <color name="window_background">#F7F9FC</color>
-    <color name="splash_background">#0B2545</color>
+    <color name="window_background">#FBF9F4</color>
+    <color name="splash_background">#062813</color>
 </resources>

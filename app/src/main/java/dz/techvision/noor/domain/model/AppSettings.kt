@@ -14,4 +14,10 @@ data class AppSettings(
     val manualLongitude: Double? = null,
     val notificationsEnabled: Boolean = true,
     val prayerRemindersEnabled: Boolean = true,
+    val fajrAdhanEnabled: Boolean = true,
+    val dhuhrAdhanEnabled: Boolean = true,
+    val asrAdhanEnabled: Boolean = true,
+    val maghribAdhanEnabled: Boolean = true,
+    val ishaAdhanEnabled: Boolean = true,
+    val adhanAudioChoice: String = "default",
 )

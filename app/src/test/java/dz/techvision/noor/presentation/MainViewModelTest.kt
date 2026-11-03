@@ -69,6 +69,12 @@ class MainViewModelTest {
         override val prayerManualLongitude: Flow<Double?> = flowOf(null)
         override val notificationsEnabled: Flow<Boolean> = flowOf(true)
         override val prayerRemindersEnabled: Flow<Boolean> = flowOf(true)
+        override val fajrAdhanEnabled: Flow<Boolean> = flowOf(true)
+        override val dhuhrAdhanEnabled: Flow<Boolean> = flowOf(true)
+        override val asrAdhanEnabled: Flow<Boolean> = flowOf(true)
+        override val maghribAdhanEnabled: Flow<Boolean> = flowOf(true)
+        override val ishaAdhanEnabled: Flow<Boolean> = flowOf(true)
+        override val adhanAudioChoice: Flow<String> = flowOf("default")
 
         override suspend fun setLanguage(language: Language) {
             lastSetLanguage = language
@@ -82,5 +88,11 @@ class MainViewModelTest {
         override suspend fun clearPrayerManualLocation() {}
         override suspend fun setNotificationsEnabled(enabled: Boolean) {}
         override suspend fun setPrayerRemindersEnabled(enabled: Boolean) {}
+        override suspend fun setFajrAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setDhuhrAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setAsrAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setMaghribAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setIshaAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setAdhanAudioChoice(choice: String) {}
     }
 }

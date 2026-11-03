@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -51,8 +52,20 @@ import dz.techvision.noor.ui.theme.NoorDimens
 fun NotificationSettingsScreen(
     notificationsEnabled: Boolean,
     prayerRemindersEnabled: Boolean,
+    fajrAdhanEnabled: Boolean,
+    dhuhrAdhanEnabled: Boolean,
+    asrAdhanEnabled: Boolean,
+    maghribAdhanEnabled: Boolean,
+    ishaAdhanEnabled: Boolean,
+    adhanAudioChoice: String,
     onNotificationsEnabledChanged: (Boolean) -> Unit,
     onPrayerRemindersChanged: (Boolean) -> Unit,
+    onFajrAdhanChanged: (Boolean) -> Unit,
+    onDhuhrAdhanChanged: (Boolean) -> Unit,
+    onAsrAdhanChanged: (Boolean) -> Unit,
+    onMaghribAdhanChanged: (Boolean) -> Unit,
+    onIshaAdhanChanged: (Boolean) -> Unit,
+    onAdhanAudioChoiceChanged: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -114,6 +127,7 @@ fun NotificationSettingsScreen(
                 .padding(NoorDimens.Md),
             verticalArrangement = Arrangement.spacedBy(NoorDimens.Md),
         ) {
+            // Master notifications card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -188,6 +202,7 @@ fun NotificationSettingsScreen(
             }
 
             if (notificationsEnabled) {
+                // General reminders toggle
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -216,7 +231,115 @@ fun NotificationSettingsScreen(
                         }
                     }
                 }
+
+                if (prayerRemindersEnabled) {
+                    // Per-prayer Adhan settings card
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        ),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(NoorDimens.Md),
+                            verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
+                        ) {
+                            Text(
+                                text = "Adhan by Prayer",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = "Enable or disable Adhan and sound for each individual prayer",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+
+                            Spacer(Modifier.height(NoorDimens.Xs))
+
+                            PrayerAdhanRow("Fajr (الفجر)", fajrAdhanEnabled, onFajrAdhanChanged)
+                            PrayerAdhanRow("Dhuhr (الظهر)", dhuhrAdhanEnabled, onDhuhrAdhanChanged)
+                            PrayerAdhanRow("Asr (العصر)", asrAsrEnabled(asrAdhanEnabled), onAsrAdhanChanged)
+                            PrayerAdhanRow("Maghrib (المغرب)", maghribAdhanEnabled, onMaghribAdhanChanged)
+                            PrayerAdhanRow("Isha (العشاء)", ishaAdhanEnabled, onIshaAdhanChanged)
+                        }
+                    }
+
+                    // Adhan audio / tone selection card
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        ),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(NoorDimens.Md),
+                            verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
+                        ) {
+                            Text(
+                                text = "Adhan Audio & Reciter",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = "Choose the Adhan audio style for prayer alerts",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+
+                            Spacer(Modifier.height(NoorDimens.Xs))
+
+                            AdhanAudioOption("Default Adhan (Makkah)", "default", adhanAudioChoice, onAdhanAudioChoiceChanged)
+                            AdhanAudioOption("Madinah Adhan", "madinah", adhanAudioChoice, onAdhanAudioChoiceChanged)
+                            AdhanAudioOption("Classic Notification Bell", "classic", adhanAudioChoice, onAdhanAudioChoiceChanged)
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun asrAsrEnabled(enabled: Boolean) = enabled
+
+@Composable
+private fun PrayerAdhanRow(title: String, enabled: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Switch(
+            checked = enabled,
+            onCheckedChange = onCheckedChange,
+        )
+    }
+}
+
+@Composable
+private fun AdhanAudioOption(title: String, key: String, currentChoice: String, onSelected: (String) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        RadioButton(
+            selected = currentChoice == key,
+            onClick = { onSelected(key) },
+        )
     }
 }

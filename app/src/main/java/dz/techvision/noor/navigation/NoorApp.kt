@@ -31,6 +31,12 @@ fun NoorApp(
     onManualLocationSelected: (Double, Double) -> Unit = { _, _ -> },
     onNotificationsEnabledChanged: (Boolean) -> Unit = {},
     onPrayerRemindersChanged: (Boolean) -> Unit = {},
+    onFajrAdhanChanged: (Boolean) -> Unit = {},
+    onDhuhrAdhanChanged: (Boolean) -> Unit = {},
+    onAsrAdhanChanged: (Boolean) -> Unit = {},
+    onMaghribAdhanChanged: (Boolean) -> Unit = {},
+    onIshaAdhanChanged: (Boolean) -> Unit = {},
+    onAdhanAudioChoiceChanged: (String) -> Unit = {},
     onOnboardingComplete: () -> Unit,
 ) {
     val settings: AppSettings = when (val state = settingsState) {
@@ -79,6 +85,12 @@ fun NoorApp(
             onManualLocationSelected = onManualLocationSelected,
             onNotificationsEnabledChanged = onNotificationsEnabledChanged,
             onPrayerRemindersChanged = onPrayerRemindersChanged,
+            onFajrAdhanChanged = onFajrAdhanChanged,
+            onDhuhrAdhanChanged = onDhuhrAdhanChanged,
+            onAsrAdhanChanged = onAsrAdhanChanged,
+            onMaghribAdhanChanged = onMaghribAdhanChanged,
+            onIshaAdhanChanged = onIshaAdhanChanged,
+            onAdhanAudioChoiceChanged = onAdhanAudioChoiceChanged,
             onOpenDestination = { route ->
                 navController.navigate(route) {
                     launchSingleTop = true

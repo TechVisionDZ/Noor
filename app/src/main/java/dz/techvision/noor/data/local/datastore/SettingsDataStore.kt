@@ -73,6 +73,34 @@ class SettingsDataStore internal constructor(
             prefs[Keys.PRAYER_MANUAL_LONGITUDE]?.takeIf { it.isFinite() && it in -180.0..180.0 }
         }
 
+    override val notificationsEnabled: Flow<Boolean> =
+        dataStore.data.map { prefs ->
+            prefs[Keys.NOTIFICATIONS_ENABLED] ?: true
+        }
+
+    override val prayerRemindersEnabled: Flow<Boolean> =
+        dataStore.data.map { prefs ->
+            prefs[Keys.PRAYER_REMINDERS_ENABLED] ?: true
+        }
+
+    override val fajrAdhanEnabled: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[Keys.FAJR_ADHAN_ENABLED] ?: true }
+
+    override val dhuhrAdhanEnabled: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[Keys.DHUHR_ADHAN_ENABLED] ?: true }
+
+    override val asrAdhanEnabled: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[Keys.ASR_ADHAN_ENABLED] ?: true }
+
+    override val maghribAdhanEnabled: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[Keys.MAGHRIB_ADHAN_ENABLED] ?: true }
+
+    override val ishaAdhanEnabled: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[Keys.ISHA_ADHAN_ENABLED] ?: true }
+
+    override val adhanAudioChoice: Flow<String> =
+        dataStore.data.map { prefs -> prefs[Keys.ADHAN_AUDIO_CHOICE] ?: "default" }
+
     override suspend fun setLanguage(language: Language) {
         dataStore.edit { prefs -> prefs[Keys.LANGUAGE] = language.code }
     }
@@ -113,22 +141,36 @@ class SettingsDataStore internal constructor(
         }
     }
 
-    override val notificationsEnabled: Flow<Boolean> =
-        dataStore.data.map { prefs ->
-            prefs[Keys.NOTIFICATIONS_ENABLED] ?: true
-        }
-
-    override val prayerRemindersEnabled: Flow<Boolean> =
-        dataStore.data.map { prefs ->
-            prefs[Keys.PRAYER_REMINDERS_ENABLED] ?: true
-        }
-
     override suspend fun setNotificationsEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[Keys.NOTIFICATIONS_ENABLED] = enabled }
     }
 
     override suspend fun setPrayerRemindersEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[Keys.PRAYER_REMINDERS_ENABLED] = enabled }
+    }
+
+    override suspend fun setFajrAdhanEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.FAJR_ADHAN_ENABLED] = enabled }
+    }
+
+    override suspend fun setDhuhrAdhanEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.DHUHR_ADHAN_ENABLED] = enabled }
+    }
+
+    override suspend fun setAsrAdhanEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.ASR_ADHAN_ENABLED] = enabled }
+    }
+
+    override suspend fun setMaghribAdhanEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.MAGHRIB_ADHAN_ENABLED] = enabled }
+    }
+
+    override suspend fun setIshaAdhanEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.ISHA_ADHAN_ENABLED] = enabled }
+    }
+
+    override suspend fun setAdhanAudioChoice(choice: String) {
+        dataStore.edit { prefs -> prefs[Keys.ADHAN_AUDIO_CHOICE] = choice }
     }
 
     private object Keys {
@@ -142,5 +184,11 @@ class SettingsDataStore internal constructor(
         val PRAYER_MANUAL_LONGITUDE = doublePreferencesKey("prayer_manual_longitude")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val PRAYER_REMINDERS_ENABLED = booleanPreferencesKey("prayer_reminders_enabled")
+        val FAJR_ADHAN_ENABLED = booleanPreferencesKey("fajr_adhan_enabled")
+        val DHUHR_ADHAN_ENABLED = booleanPreferencesKey("dhuhr_adhan_enabled")
+        val ASR_ADHAN_ENABLED = booleanPreferencesKey("asr_adhan_enabled")
+        val MAGHRIB_ADHAN_ENABLED = booleanPreferencesKey("maghrib_adhan_enabled")
+        val ISHA_ADHAN_ENABLED = booleanPreferencesKey("isha_adhan_enabled")
+        val ADHAN_AUDIO_CHOICE = stringPreferencesKey("adhan_audio_choice")
     }
 }

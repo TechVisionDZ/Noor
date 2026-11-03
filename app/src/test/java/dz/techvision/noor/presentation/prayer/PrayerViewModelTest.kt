@@ -549,6 +549,12 @@ class PrayerViewModelTest {
 
         override val notificationsEnabled: Flow<Boolean> = MutableStateFlow(true)
         override val prayerRemindersEnabled: Flow<Boolean> = MutableStateFlow(true)
+        override val fajrAdhanEnabled: Flow<Boolean> = MutableStateFlow(true)
+        override val dhuhrAdhanEnabled: Flow<Boolean> = MutableStateFlow(true)
+        override val asrAdhanEnabled: Flow<Boolean> = MutableStateFlow(true)
+        override val maghribAdhanEnabled: Flow<Boolean> = MutableStateFlow(true)
+        override val ishaAdhanEnabled: Flow<Boolean> = MutableStateFlow(true)
+        override val adhanAudioChoice: Flow<String> = MutableStateFlow("default")
 
         override suspend fun setLanguage(language: Language) = Unit
         override suspend fun setThemeMode(themeMode: ThemeMode) = Unit
@@ -572,6 +578,12 @@ class PrayerViewModelTest {
         }
         override suspend fun setNotificationsEnabled(enabled: Boolean) {}
         override suspend fun setPrayerRemindersEnabled(enabled: Boolean) {}
+        override suspend fun setFajrAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setDhuhrAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setAsrAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setMaghribAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setIshaAdhanEnabled(enabled: Boolean) {}
+        override suspend fun setAdhanAudioChoice(choice: String) {}
     }
 
     private class FakePrayerRepository(

@@ -169,6 +169,7 @@
     <string name="quran_source_attribution">نص القرآن: Tanzil Uthmani v1.1 · tanzil.net</string>
     <string name="quran_source_copyright">حقوق النسخ © 2007–2026 مشروع Tanzil · CC BY 3.0</string>
     <string name="quran_audio_attribution">التلاوة الصوتية: EveryAyah · everyayah.com</string>
+    <string name="adhan_audio_attribution">تسجيل الأذان: Beautiful_adhan.ogg بواسطة Adam-synagda · Wikimedia Commons · CC0 1.0 Universal</string>
 
     <!-- Phase 4: reader actions -->
     <string name="quran_reader_current_ayah">الآية الحالية</string>

@@ -25,6 +25,12 @@ private data class SettingsState(
     val manualLongitude: Double? = null,
     val notificationsEnabled: Boolean = true,
     val prayerRemindersEnabled: Boolean = true,
+    val fajrAdhanEnabled: Boolean = true,
+    val dhuhrAdhanEnabled: Boolean = true,
+    val asrAdhanEnabled: Boolean = true,
+    val maghribAdhanEnabled: Boolean = true,
+    val ishaAdhanEnabled: Boolean = true,
+    val adhanAudioChoice: String = "default",
 )
 
 class ObserveSettingsUseCase(
@@ -63,6 +69,24 @@ class ObserveSettingsUseCase(
             .combine(repository.prayerRemindersEnabled) { state, prayerRemindersEnabled ->
                 state.copy(prayerRemindersEnabled = prayerRemindersEnabled)
             }
+            .combine(repository.fajrAdhanEnabled) { state, fajrAdhanEnabled ->
+                state.copy(fajrAdhanEnabled = fajrAdhanEnabled)
+            }
+            .combine(repository.dhuhrAdhanEnabled) { state, dhuhrAdhanEnabled ->
+                state.copy(dhuhrAdhanEnabled = dhuhrAdhanEnabled)
+            }
+            .combine(repository.asrAdhanEnabled) { state, asrAdhanEnabled ->
+                state.copy(asrAdhanEnabled = asrAdhanEnabled)
+            }
+            .combine(repository.maghribAdhanEnabled) { state, maghribAdhanEnabled ->
+                state.copy(maghribAdhanEnabled = maghribAdhanEnabled)
+            }
+            .combine(repository.ishaAdhanEnabled) { state, ishaAdhanEnabled ->
+                state.copy(ishaAdhanEnabled = ishaAdhanEnabled)
+            }
+            .combine(repository.adhanAudioChoice) { state, adhanAudioChoice ->
+                state.copy(adhanAudioChoice = adhanAudioChoice)
+            }
             .map { state ->
                 AppSettings(
                     language = state.language,
@@ -75,6 +99,12 @@ class ObserveSettingsUseCase(
                     manualLongitude = state.manualLongitude,
                     notificationsEnabled = state.notificationsEnabled,
                     prayerRemindersEnabled = state.prayerRemindersEnabled,
+                    fajrAdhanEnabled = state.fajrAdhanEnabled,
+                    dhuhrAdhanEnabled = state.dhuhrAdhanEnabled,
+                    asrAdhanEnabled = state.asrAdhanEnabled,
+                    maghribAdhanEnabled = state.maghribAdhanEnabled,
+                    ishaAdhanEnabled = state.ishaAdhanEnabled,
+                    adhanAudioChoice = state.adhanAudioChoice,
                 )
             }
 }

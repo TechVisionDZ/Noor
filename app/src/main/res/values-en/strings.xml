@@ -333,4 +333,5 @@
     <string name="notification_system_status_allowed">Notifications are enabled in Android system</string>
     <string name="notification_system_status_blocked">Notifications are blocked in system settings</string>
     <string name="notification_open_system_settings">Open System Notification Settings</string>
+    <string name="adhan_audio_attribution">Adhan Recording: Beautiful_adhan.ogg by Adam-synagda · Wikimedia Commons · CC0 1.0 Universal</string>
 </resources>

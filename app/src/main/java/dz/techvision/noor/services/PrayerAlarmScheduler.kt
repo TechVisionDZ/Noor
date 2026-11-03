@@ -7,6 +7,8 @@ import android.content.Intent
 import android.os.Build
 import dz.techvision.noor.domain.model.DailyPrayerSchedule
 import dz.techvision.noor.domain.model.PrayerName
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -25,11 +27,33 @@ object PrayerAlarmScheduler {
 
         if (!notificationsEnabled || !prayerRemindersEnabled) return
 
+        val settingsRepo = ServiceLocator.settingsRepository
+        val (fajrEnabled, dhuhrEnabled, asrEnabled, maghribEnabled, ishaEnabled) = runBlocking {
+            val f = settingsRepo.fajrAdhanEnabled.first()
+            val d = settingsRepo.dhuhrAdhanEnabled.first()
+            val a = settingsRepo.asrAdhanEnabled.first()
+            val m = settingsRepo.maghribAdhanEnabled.first()
+            val i = settingsRepo.ishaAdhanEnabled.first()
+            arrayOf(f, d, a, m, i)
+        }
+
         val zoneId = runCatching { ZoneId.of(schedule.timezone) }.getOrDefault(ZoneId.systemDefault())
         val now = ZonedDateTime.now(zoneId)
 
         for (prayerTime in schedule.prayers) {
             if (!prayerTime.prayer.isObligatoryPrayer) continue
+
+            val isPrayerEnabled = when (prayerTime.prayer) {
+                PrayerName.FAJR -> fajrEnabled
+                PrayerName.DHUHR -> dhuhrEnabled
+                PrayerName.ASR -> asrEnabled
+                PrayerName.MAGHRIB -> maghribEnabled
+                PrayerName.ISHA -> ishaEnabled
+                else -> true
+            }
+
+            if (!isPrayerEnabled) continue
+
             val prayerDateTime = ZonedDateTime.of(schedule.date, prayerTime.time, zoneId)
             if (prayerDateTime.isAfter(now)) {
                 val triggerAtMillis = prayerDateTime.toInstant().toEpochMilli()

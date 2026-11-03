@@ -16,37 +16,26 @@ import dz.techvision.noor.domain.model.ThemeMode
 
 /**
  * Whether the *resolved* Noor theme is dark.
- *
- * Components must read this rather than `isSystemInDarkTheme()`: the user can
- * pin Light or Dark independently of the system setting, and the scheme below
- * is driven by the persisted preference. Reading the system flag directly made
- * component chrome disagree with the scheme whenever the two differed.
  */
 val LocalNoorIsDark = staticCompositionLocalOf { false }
 
 private val LightColors = lightColorScheme(
-    primary = NoorBlue700,
+    primary = NoorEmerald700,
     onPrimary = Color.White,
     primaryContainer = LightPrimaryContainer,
     onPrimaryContainer = OnLightPrimaryContainer,
-    inversePrimary = NoorBlue300,
-    // Blue, not gold: `secondary` is the accent role used by dividers, section
-    // icons, quick-card chips and the navigation indicator, so this single
-    // assignment is what keeps the product reading as blue.
-    secondary = NoorBlue600,
+    inversePrimary = NoorEmerald300,
+    secondary = NoorEmerald600,
     onSecondary = Color.White,
     secondaryContainer = LightPrimaryContainer,
     onSecondaryContainer = LightOnSecondaryContainer,
-    // Gold is rationed to `tertiary`; it is used only where a small mark should
-    // lift the hierarchy. A text-safe gold is used here so that even an
-    // incidental use never falls below the contrast floor.
     tertiary = NoorGoldText,
     onTertiary = Color.White,
     tertiaryContainer = NoorGoldContainerLight,
     onTertiaryContainer = NoorOnGoldContainer,
-    background = NoorBlue50,
+    background = NoorEmerald50,
     onBackground = NoorInk,
-    surface = NoorBlue50,
+    surface = NoorEmerald50,
     onSurface = NoorInk,
     surfaceBright = LightSurfaceBright,
     surfaceContainerLowest = LightSurfaceContainerLowest,
@@ -58,26 +47,26 @@ private val LightColors = lightColorScheme(
     onSurfaceVariant = NoorInkMuted,
     outline = NoorOutlineLight,
     outlineVariant = NoorHairlineLight,
-    scrim = LightScrimBlue,
+    scrim = LightScrimEmerald,
 )
 
 private val DarkColors = darkColorScheme(
     primary = DarkPrimary,
     onPrimary = OnDarkPrimary,
-    primaryContainer = NoorMidnight600,
+    primaryContainer = NoorForest600,
     onPrimaryContainer = DarkOnSecondaryContainer,
-    inversePrimary = NoorBlue700,
-    secondary = NoorBlue300,
-    onSecondary = Color(0xFF06203A),
-    secondaryContainer = NoorMidnight600,
+    inversePrimary = NoorEmerald700,
+    secondary = NoorEmerald300,
+    onSecondary = Color(0xFF04180C),
+    secondaryContainer = NoorForest600,
     onSecondaryContainer = DarkOnSecondaryContainer,
     tertiary = NoorGoldLight,
-    onTertiary = Color(0xFF3A2E08),
+    onTertiary = Color(0xFF382B05),
     tertiaryContainer = NoorGoldContainerDark,
     onTertiaryContainer = NoorOnGoldContainerDark,
-    background = NoorMidnight900,
+    background = NoorForest900,
     onBackground = NoorOnDark,
-    surface = NoorMidnight900,
+    surface = NoorForest900,
     onSurface = NoorOnDark,
     surfaceBright = DarkSurfaceBright,
     surfaceContainerLowest = DarkSurfaceContainerLowest,
@@ -89,12 +78,11 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = NoorOnDarkMuted,
     outline = NoorOutlineDark,
     outlineVariant = NoorHairlineDark,
-    scrim = DarkScrimBlue,
+    scrim = DarkScrimEmerald,
 )
 
 /**
- * Applies the Noor Material 3 theme. Dark mode is derived from the persisted
- * [themeMode] preference, never by inverting the light palette.
+ * Applies the Noor Material 3 theme with Deep Emerald & Warm Gold brand direction.
  */
 @Composable
 fun NoorTheme(
@@ -119,9 +107,6 @@ fun NoorTheme(
     }
 }
 
-/**
- * Keeps the status/navigation bar icons readable on transparent bars.
- */
 @Composable
 private fun NoorSystemBars(darkTheme: Boolean) {
     val view = LocalView.current
@@ -135,4 +120,3 @@ private fun NoorSystemBars(darkTheme: Boolean) {
         }
     }
 }
-

@@ -58,6 +58,12 @@ class MainActivity : AppCompatActivity() {
                     onManualLocationSelected = viewModel::setPrayerManualLocation,
                     onNotificationsEnabledChanged = viewModel::setNotificationsEnabled,
                     onPrayerRemindersChanged = viewModel::setPrayerRemindersEnabled,
+                    onFajrAdhanChanged = viewModel::setFajrAdhanEnabled,
+                    onDhuhrAdhanChanged = viewModel::setDhuhrAdhanEnabled,
+                    onAsrAdhanChanged = viewModel::setAsrAdhanEnabled,
+                    onMaghribAdhanChanged = viewModel::setMaghribAdhanEnabled,
+                    onIshaAdhanChanged = viewModel::setIshaAdhanEnabled,
+                    onAdhanAudioChoiceChanged = viewModel::setAdhanAudioChoice,
                     onOnboardingComplete = viewModel::completeOnboarding,
                 )
             }

@@ -20,11 +20,6 @@ import kotlinx.coroutines.launch
 
 /**
  * Whether persisted settings are available yet.
- *
- * The navigation graph is gated on [SettingsUiState.Ready] so the start
- * destination is always decided from the stored value: a returning user must
- * never see even a single frame of Onboarding, and the first frame of the
- * graph is always built with the real start destination.
  */
 sealed interface SettingsUiState {
     data object Loading : SettingsUiState
@@ -37,7 +32,6 @@ class MainViewModel(
 
     private val observeSettings = ObserveSettingsUseCase(repository)
 
-    /** [SettingsUiState.Ready] as soon as the store answers; [SettingsUiState.Loading] until then. */
     val settingsState: StateFlow<SettingsUiState> = observeSettings()
         .map { SettingsUiState.Ready(it) }
         .stateIn(
@@ -82,6 +76,30 @@ class MainViewModel(
 
     fun setPrayerRemindersEnabled(enabled: Boolean) {
         viewModelScope.launch { repository.setPrayerRemindersEnabled(enabled) }
+    }
+
+    fun setFajrAdhanEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setFajrAdhanEnabled(enabled) }
+    }
+
+    fun setDhuhrAdhanEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setDhuhrAdhanEnabled(enabled) }
+    }
+
+    fun setAsrAdhanEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setAsrAdhanEnabled(enabled) }
+    }
+
+    fun setMaghribAdhanEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setMaghribAdhanEnabled(enabled) }
+    }
+
+    fun setIshaAdhanEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setIshaAdhanEnabled(enabled) }
+    }
+
+    fun setAdhanAudioChoice(choice: String) {
+        viewModelScope.launch { repository.setAdhanAudioChoice(choice) }
     }
 
     fun completeOnboarding() {

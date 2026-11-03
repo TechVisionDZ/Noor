@@ -21,6 +21,12 @@ interface SettingsRepository {
     val prayerManualLongitude: Flow<Double?>
     val notificationsEnabled: Flow<Boolean>
     val prayerRemindersEnabled: Flow<Boolean>
+    val fajrAdhanEnabled: Flow<Boolean>
+    val dhuhrAdhanEnabled: Flow<Boolean>
+    val asrAdhanEnabled: Flow<Boolean>
+    val maghribAdhanEnabled: Flow<Boolean>
+    val ishaAdhanEnabled: Flow<Boolean>
+    val adhanAudioChoice: Flow<String>
 
     suspend fun setLanguage(language: Language)
     suspend fun setThemeMode(themeMode: ThemeMode)
@@ -32,4 +38,10 @@ interface SettingsRepository {
     suspend fun clearPrayerManualLocation()
     suspend fun setNotificationsEnabled(enabled: Boolean)
     suspend fun setPrayerRemindersEnabled(enabled: Boolean)
+    suspend fun setFajrAdhanEnabled(enabled: Boolean)
+    suspend fun setDhuhrAdhanEnabled(enabled: Boolean)
+    suspend fun setAsrAdhanEnabled(enabled: Boolean)
+    suspend fun setMaghribAdhanEnabled(enabled: Boolean)
+    suspend fun setIshaAdhanEnabled(enabled: Boolean)
+    suspend fun setAdhanAudioChoice(choice: String)
 }

@@ -62,6 +62,12 @@ fun NoorNavHost(
     onManualLocationSelected: (Double, Double) -> Unit = { _, _ -> },
     onNotificationsEnabledChanged: (Boolean) -> Unit = {},
     onPrayerRemindersChanged: (Boolean) -> Unit = {},
+    onFajrAdhanChanged: (Boolean) -> Unit = {},
+    onDhuhrAdhanChanged: (Boolean) -> Unit = {},
+    onAsrAdhanChanged: (Boolean) -> Unit = {},
+    onMaghribAdhanChanged: (Boolean) -> Unit = {},
+    onIshaAdhanChanged: (Boolean) -> Unit = {},
+    onAdhanAudioChoiceChanged: (String) -> Unit = {},
     onOpenDestination: (String) -> Unit = {},
     onOnboardingComplete: () -> Unit,
 ) {
@@ -76,6 +82,12 @@ fun NoorNavHost(
     val currentOnManualLocationSelected by rememberUpdatedState(onManualLocationSelected)
     val currentOnNotificationsEnabledChanged by rememberUpdatedState(onNotificationsEnabledChanged)
     val currentOnPrayerRemindersChanged by rememberUpdatedState(onPrayerRemindersChanged)
+    val currentOnFajrAdhanChanged by rememberUpdatedState(onFajrAdhanChanged)
+    val currentOnDhuhrAdhanChanged by rememberUpdatedState(onDhuhrAdhanChanged)
+    val currentOnAsrAdhanChanged by rememberUpdatedState(onAsrAdhanChanged)
+    val currentOnMaghribAdhanChanged by rememberUpdatedState(onMaghribAdhanChanged)
+    val currentOnIshaAdhanChanged by rememberUpdatedState(onIshaAdhanChanged)
+    val currentOnAdhanAudioChoiceChanged by rememberUpdatedState(onAdhanAudioChoiceChanged)
     val currentOnOpenDestination by rememberUpdatedState(onOpenDestination)
     val currentOnOnboardingComplete by rememberUpdatedState(onOnboardingComplete)
 
@@ -285,8 +297,20 @@ fun NoorNavHost(
                 NotificationSettingsScreen(
                     notificationsEnabled = currentSettings.notificationsEnabled,
                     prayerRemindersEnabled = currentSettings.prayerRemindersEnabled,
+                    fajrAdhanEnabled = currentSettings.fajrAdhanEnabled,
+                    dhuhrAdhanEnabled = currentSettings.dhuhrAdhanEnabled,
+                    asrAdhanEnabled = currentSettings.asrAdhanEnabled,
+                    maghribAdhanEnabled = currentSettings.maghribAdhanEnabled,
+                    ishaAdhanEnabled = currentSettings.ishaAdhanEnabled,
+                    adhanAudioChoice = currentSettings.adhanAudioChoice,
                     onNotificationsEnabledChanged = currentOnNotificationsEnabledChanged,
                     onPrayerRemindersChanged = currentOnPrayerRemindersChanged,
+                    onFajrAdhanChanged = currentOnFajrAdhanChanged,
+                    onDhuhrAdhanChanged = currentOnDhuhrAdhanChanged,
+                    onAsrAdhanChanged = currentOnAsrAdhanChanged,
+                    onMaghribAdhanChanged = currentOnMaghribAdhanChanged,
+                    onIshaAdhanChanged = currentOnIshaAdhanChanged,
+                    onAdhanAudioChoiceChanged = currentOnAdhanAudioChoiceChanged,
                     onBack = { navController.popBackStack() },
                     modifier = Modifier.fillMaxSize().padding(currentContentPadding),
                 )

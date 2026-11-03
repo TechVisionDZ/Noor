@@ -333,4 +333,5 @@
     <string name="notification_system_status_allowed">Уведомления разрешены в системе Android</string>
     <string name="notification_system_status_blocked">Уведомления заблокированы в системных настройках</string>
     <string name="notification_open_system_settings">Открыть системные настройки уведомлений</string>
+    <string name="adhan_audio_attribution">Аудиозапись азана: Beautiful_adhan.ogg, автор Adam-synagda · Викисклад · CC0 1.0 Universal</string>
 </resources>
