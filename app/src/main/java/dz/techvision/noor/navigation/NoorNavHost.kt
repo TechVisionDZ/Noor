@@ -67,7 +67,6 @@ fun NoorNavHost(
     onAsrAdhanChanged: (Boolean) -> Unit = {},
     onMaghribAdhanChanged: (Boolean) -> Unit = {},
     onIshaAdhanChanged: (Boolean) -> Unit = {},
-    onAdhanAudioChoiceChanged: (String) -> Unit = {},
     onOpenDestination: (String) -> Unit = {},
     onOnboardingComplete: () -> Unit,
 ) {
@@ -87,7 +86,6 @@ fun NoorNavHost(
     val currentOnAsrAdhanChanged by rememberUpdatedState(onAsrAdhanChanged)
     val currentOnMaghribAdhanChanged by rememberUpdatedState(onMaghribAdhanChanged)
     val currentOnIshaAdhanChanged by rememberUpdatedState(onIshaAdhanChanged)
-    val currentOnAdhanAudioChoiceChanged by rememberUpdatedState(onAdhanAudioChoiceChanged)
     val currentOnOpenDestination by rememberUpdatedState(onOpenDestination)
     val currentOnOnboardingComplete by rememberUpdatedState(onOnboardingComplete)
 
@@ -302,7 +300,6 @@ fun NoorNavHost(
                     asrAdhanEnabled = currentSettings.asrAdhanEnabled,
                     maghribAdhanEnabled = currentSettings.maghribAdhanEnabled,
                     ishaAdhanEnabled = currentSettings.ishaAdhanEnabled,
-                    adhanAudioChoice = currentSettings.adhanAudioChoice,
                     onNotificationsEnabledChanged = currentOnNotificationsEnabledChanged,
                     onPrayerRemindersChanged = currentOnPrayerRemindersChanged,
                     onFajrAdhanChanged = currentOnFajrAdhanChanged,
@@ -310,7 +307,6 @@ fun NoorNavHost(
                     onAsrAdhanChanged = currentOnAsrAdhanChanged,
                     onMaghribAdhanChanged = currentOnMaghribAdhanChanged,
                     onIshaAdhanChanged = currentOnIshaAdhanChanged,
-                    onAdhanAudioChoiceChanged = currentOnAdhanAudioChoiceChanged,
                     onBack = { navController.popBackStack() },
                     modifier = Modifier.fillMaxSize().padding(currentContentPadding),
                 )

@@ -74,7 +74,6 @@ class MainViewModelTest {
         override val asrAdhanEnabled: Flow<Boolean> = flowOf(true)
         override val maghribAdhanEnabled: Flow<Boolean> = flowOf(true)
         override val ishaAdhanEnabled: Flow<Boolean> = flowOf(true)
-        override val adhanAudioChoice: Flow<String> = flowOf("default")
 
         override suspend fun setLanguage(language: Language) {
             lastSetLanguage = language
@@ -93,6 +92,5 @@ class MainViewModelTest {
         override suspend fun setAsrAdhanEnabled(enabled: Boolean) {}
         override suspend fun setMaghribAdhanEnabled(enabled: Boolean) {}
         override suspend fun setIshaAdhanEnabled(enabled: Boolean) {}
-        override suspend fun setAdhanAudioChoice(choice: String) {}
     }
 }

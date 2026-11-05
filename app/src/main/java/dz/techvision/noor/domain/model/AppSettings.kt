@@ -19,5 +19,4 @@ data class AppSettings(
     val asrAdhanEnabled: Boolean = true,
     val maghribAdhanEnabled: Boolean = true,
     val ishaAdhanEnabled: Boolean = true,
-    val adhanAudioChoice: String = "default",
 )

@@ -26,7 +26,6 @@ interface SettingsRepository {
     val asrAdhanEnabled: Flow<Boolean>
     val maghribAdhanEnabled: Flow<Boolean>
     val ishaAdhanEnabled: Flow<Boolean>
-    val adhanAudioChoice: Flow<String>
 
     suspend fun setLanguage(language: Language)
     suspend fun setThemeMode(themeMode: ThemeMode)
@@ -43,5 +42,4 @@ interface SettingsRepository {
     suspend fun setAsrAdhanEnabled(enabled: Boolean)
     suspend fun setMaghribAdhanEnabled(enabled: Boolean)
     suspend fun setIshaAdhanEnabled(enabled: Boolean)
-    suspend fun setAdhanAudioChoice(choice: String)
 }

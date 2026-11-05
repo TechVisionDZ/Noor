@@ -30,7 +30,6 @@ private data class SettingsState(
     val asrAdhanEnabled: Boolean = true,
     val maghribAdhanEnabled: Boolean = true,
     val ishaAdhanEnabled: Boolean = true,
-    val adhanAudioChoice: String = "default",
 )
 
 class ObserveSettingsUseCase(
@@ -84,9 +83,6 @@ class ObserveSettingsUseCase(
             .combine(repository.ishaAdhanEnabled) { state, ishaAdhanEnabled ->
                 state.copy(ishaAdhanEnabled = ishaAdhanEnabled)
             }
-            .combine(repository.adhanAudioChoice) { state, adhanAudioChoice ->
-                state.copy(adhanAudioChoice = adhanAudioChoice)
-            }
             .map { state ->
                 AppSettings(
                     language = state.language,
@@ -104,7 +100,6 @@ class ObserveSettingsUseCase(
                     asrAdhanEnabled = state.asrAdhanEnabled,
                     maghribAdhanEnabled = state.maghribAdhanEnabled,
                     ishaAdhanEnabled = state.ishaAdhanEnabled,
-                    adhanAudioChoice = state.adhanAudioChoice,
                 )
             }
 }

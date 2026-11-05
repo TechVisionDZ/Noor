@@ -298,11 +298,6 @@
     <!-- Placeholders -->
     <string name="feature_coming_soon">This feature is coming soon</string>
 
-    <!-- App Updates -->
-    <string name="update_status_up_to_date">Updates are managed by official store</string>
-    <string name="update_check_action">Check for Updates in Store</string>
-    <string name="update_section_title">App Updates</string>
-
     <!-- Major Upgrade Settings & Privacy Strings -->
     <string name="settings_about_menu_title">About Noor</string>
     <string name="settings_privacy_menu_title">Privacy Policy</string>

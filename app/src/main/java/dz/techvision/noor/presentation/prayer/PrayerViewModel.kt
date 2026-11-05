@@ -154,29 +154,32 @@ class PrayerViewModel(
                     }
             }
             viewModelScope.launch {
-                repo.notificationsEnabled.collect { enabled ->
+                combine(
+                    listOf(
+                        repo.notificationsEnabled,
+                        repo.prayerRemindersEnabled,
+                        repo.fajrAdhanEnabled,
+                        repo.dhuhrAdhanEnabled,
+                        repo.asrAdhanEnabled,
+                        repo.maghribAdhanEnabled,
+                        repo.ishaAdhanEnabled,
+                    )
+                ) { array ->
+                    (array[0] as Boolean) to (array[1] as Boolean)
+                }.collect { (enabled, reminders) ->
                     val ctx = ServiceLocator.contextOrNull ?: return@collect
                     val schedule = _uiState.value.schedule
                     if (schedule is PrayerScheduleUi.Ready) {
-                        val reminders = repo.prayerRemindersEnabled.first()
                         if (enabled && reminders) {
-                            PrayerAlarmScheduler.scheduleAlarms(ctx, schedule.today, true, true)
+                            PrayerAlarmScheduler.scheduleAlarms(
+                                ctx,
+                                listOfNotNull(schedule.today, schedule.tomorrow),
+                                true,
+                                true,
+                            )
                         } else {
                             PrayerAlarmScheduler.cancelAlarms(ctx, schedule.today)
-                        }
-                    }
-                }
-            }
-            viewModelScope.launch {
-                repo.prayerRemindersEnabled.collect { reminders ->
-                    val ctx = ServiceLocator.contextOrNull ?: return@collect
-                    val schedule = _uiState.value.schedule
-                    if (schedule is PrayerScheduleUi.Ready) {
-                        val enabled = repo.notificationsEnabled.first()
-                        if (enabled && reminders) {
-                            PrayerAlarmScheduler.scheduleAlarms(ctx, schedule.today, true, true)
-                        } else {
-                            PrayerAlarmScheduler.cancelAlarms(ctx, schedule.today)
+                            schedule.tomorrow?.let { PrayerAlarmScheduler.cancelAlarms(ctx, it) }
                         }
                     }
                 }
@@ -355,7 +358,7 @@ class PrayerViewModel(
             _uiState.update {
                 it.copy(schedule = PrayerScheduleUi.Ready(cachedToday, cachedTomorrow, fromCache = true))
             }
-            scheduleAlarmsIfEnabled(cachedToday)
+            scheduleAlarmsIfEnabled(cachedToday, cachedTomorrow)
             return
         }
 
@@ -373,7 +376,7 @@ class PrayerViewModel(
             _uiState.update {
                 it.copy(schedule = PrayerScheduleUi.Ready(freshToday, freshTomorrow, fromCache = false))
             }
-            scheduleAlarmsIfEnabled(freshToday)
+            scheduleAlarmsIfEnabled(freshToday, freshTomorrow)
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
@@ -385,14 +388,14 @@ class PrayerViewModel(
                 _uiState.update {
                     it.copy(schedule = PrayerScheduleUi.Ready(cachedToday, cachedTomorrow, fromCache = true))
                 }
-                scheduleAlarmsIfEnabled(cachedToday)
+                scheduleAlarmsIfEnabled(cachedToday, cachedTomorrow)
             } else {
                 _uiState.update { it.copy(schedule = PrayerScheduleUi.Failed(failureKind(failure))) }
             }
         }
     }
 
-    private fun scheduleAlarmsIfEnabled(schedule: DailyPrayerSchedule) {
+    private fun scheduleAlarmsIfEnabled(today: DailyPrayerSchedule, tomorrow: DailyPrayerSchedule? = null) {
         viewModelScope.launch {
             val ctx = ServiceLocator.contextOrNull ?: return@launch
             val repo = settingsRepository ?: return@launch
@@ -400,7 +403,7 @@ class PrayerViewModel(
             val prayerRemindersEnabled = repo.prayerRemindersEnabled.first()
             PrayerAlarmScheduler.scheduleAlarms(
                 context = ctx,
-                schedule = schedule,
+                schedules = listOfNotNull(today, tomorrow),
                 notificationsEnabled = notificationsEnabled,
                 prayerRemindersEnabled = prayerRemindersEnabled,
             )

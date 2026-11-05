@@ -98,10 +98,6 @@ class MainViewModel(
         viewModelScope.launch { repository.setIshaAdhanEnabled(enabled) }
     }
 
-    fun setAdhanAudioChoice(choice: String) {
-        viewModelScope.launch { repository.setAdhanAudioChoice(choice) }
-    }
-
     fun completeOnboarding() {
         viewModelScope.launch { repository.setOnboardingComplete(true) }
     }

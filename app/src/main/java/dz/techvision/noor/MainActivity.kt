@@ -63,7 +63,6 @@ class MainActivity : AppCompatActivity() {
                     onAsrAdhanChanged = viewModel::setAsrAdhanEnabled,
                     onMaghribAdhanChanged = viewModel::setMaghribAdhanEnabled,
                     onIshaAdhanChanged = viewModel::setIshaAdhanEnabled,
-                    onAdhanAudioChoiceChanged = viewModel::setAdhanAudioChoice,
                     onOnboardingComplete = viewModel::completeOnboarding,
                 )
             }

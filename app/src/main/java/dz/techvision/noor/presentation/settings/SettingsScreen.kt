@@ -55,7 +55,6 @@ import dz.techvision.noor.ui.components.NoorSectionTitle
 import dz.techvision.noor.ui.components.NoorSettingRow
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.noorLargeTitle
-import dz.techvision.noor.utils.StoreUpdateUtils
 
 @Composable
 fun SettingsScreen(
@@ -180,17 +179,6 @@ fun SettingsScreen(
                 subtitle = stringResource(R.string.notification_master_switch),
                 icon = Icons.Rounded.Notifications,
                 onClick = onOpenNotifications,
-            )
-
-            NoorSectionTitle(
-                title = stringResource(R.string.update_section_title),
-                icon = Icons.Rounded.Info,
-            )
-            NoorSettingRow(
-                title = stringResource(R.string.update_check_action),
-                subtitle = stringResource(R.string.update_status_up_to_date),
-                icon = Icons.Rounded.Info,
-                onClick = { StoreUpdateUtils.openStoreListing(context) },
             )
 
             NoorSectionTitle(

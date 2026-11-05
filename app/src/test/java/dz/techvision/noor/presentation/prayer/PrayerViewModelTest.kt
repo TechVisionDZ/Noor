@@ -554,7 +554,6 @@ class PrayerViewModelTest {
         override val asrAdhanEnabled: Flow<Boolean> = MutableStateFlow(true)
         override val maghribAdhanEnabled: Flow<Boolean> = MutableStateFlow(true)
         override val ishaAdhanEnabled: Flow<Boolean> = MutableStateFlow(true)
-        override val adhanAudioChoice: Flow<String> = MutableStateFlow("default")
 
         override suspend fun setLanguage(language: Language) = Unit
         override suspend fun setThemeMode(themeMode: ThemeMode) = Unit
@@ -583,7 +582,6 @@ class PrayerViewModelTest {
         override suspend fun setAsrAdhanEnabled(enabled: Boolean) {}
         override suspend fun setMaghribAdhanEnabled(enabled: Boolean) {}
         override suspend fun setIshaAdhanEnabled(enabled: Boolean) {}
-        override suspend fun setAdhanAudioChoice(choice: String) {}
     }
 
     private class FakePrayerRepository(

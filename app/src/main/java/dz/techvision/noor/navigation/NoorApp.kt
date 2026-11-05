@@ -36,7 +36,6 @@ fun NoorApp(
     onAsrAdhanChanged: (Boolean) -> Unit = {},
     onMaghribAdhanChanged: (Boolean) -> Unit = {},
     onIshaAdhanChanged: (Boolean) -> Unit = {},
-    onAdhanAudioChoiceChanged: (String) -> Unit = {},
     onOnboardingComplete: () -> Unit,
 ) {
     val settings: AppSettings = when (val state = settingsState) {
@@ -90,7 +89,6 @@ fun NoorApp(
             onAsrAdhanChanged = onAsrAdhanChanged,
             onMaghribAdhanChanged = onMaghribAdhanChanged,
             onIshaAdhanChanged = onIshaAdhanChanged,
-            onAdhanAudioChoiceChanged = onAdhanAudioChoiceChanged,
             onOpenDestination = { route ->
                 navController.navigate(route) {
                     launchSingleTop = true

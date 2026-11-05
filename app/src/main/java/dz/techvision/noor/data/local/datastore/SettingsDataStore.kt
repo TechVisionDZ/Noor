@@ -98,9 +98,6 @@ class SettingsDataStore internal constructor(
     override val ishaAdhanEnabled: Flow<Boolean> =
         dataStore.data.map { prefs -> prefs[Keys.ISHA_ADHAN_ENABLED] ?: true }
 
-    override val adhanAudioChoice: Flow<String> =
-        dataStore.data.map { prefs -> prefs[Keys.ADHAN_AUDIO_CHOICE] ?: "default" }
-
     override suspend fun setLanguage(language: Language) {
         dataStore.edit { prefs -> prefs[Keys.LANGUAGE] = language.code }
     }
@@ -169,10 +166,6 @@ class SettingsDataStore internal constructor(
         dataStore.edit { prefs -> prefs[Keys.ISHA_ADHAN_ENABLED] = enabled }
     }
 
-    override suspend fun setAdhanAudioChoice(choice: String) {
-        dataStore.edit { prefs -> prefs[Keys.ADHAN_AUDIO_CHOICE] = choice }
-    }
-
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language")
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -189,6 +182,5 @@ class SettingsDataStore internal constructor(
         val ASR_ADHAN_ENABLED = booleanPreferencesKey("asr_adhan_enabled")
         val MAGHRIB_ADHAN_ENABLED = booleanPreferencesKey("maghrib_adhan_enabled")
         val ISHA_ADHAN_ENABLED = booleanPreferencesKey("isha_adhan_enabled")
-        val ADHAN_AUDIO_CHOICE = stringPreferencesKey("adhan_audio_choice")
     }
 }
