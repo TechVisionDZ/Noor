@@ -16,6 +16,10 @@ import dz.techvision.noor.MainActivity
 import dz.techvision.noor.R
 import dz.techvision.noor.domain.model.PrayerName
 import dz.techvision.noor.presentation.common.labelRes
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener {
 
@@ -27,7 +31,6 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
         const val EXTRA_PRAYER_NAME = "extra_prayer_name"
         const val EXTRA_STATUS = "extra_status"
         const val EXTRA_REASON = "extra_reason"
-        private const val NOTIFICATION_ID = 2000
 
         @Volatile
         private var activePlayer: MediaPlayer? = null
@@ -35,6 +38,37 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
         @Volatile
         var isPlaybackActive: Boolean = false
             private set
+
+        /** Replaceable in tests so playback tests do not touch Room/location. */
+        internal var upcomingAlarmRescheduler: (suspend (Context) -> Unit)? = { context ->
+            PrayerAlarmScheduler.rescheduleAll(context)
+        }
+
+        /**
+         * Starts playback from the alarm receiver (or manually).
+         *
+         * Returns false when Android rejects the background foreground-service
+         * start instead of throwing into the broadcast receiver. The caller has
+         * already posted the prayer reminder, so the time is never silent in
+         * the UI even if audio cannot start.
+         */
+        fun start(context: Context, prayerName: PrayerName): Boolean {
+            val intent = Intent(context, AdhanPlaybackService::class.java).apply {
+                action = ACTION_PLAY_ADHAN
+                putExtra(EXTRA_PRAYER_NAME, prayerName.name)
+            }
+            return try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+                true
+            } catch (e: Exception) {
+                Log.e(LOG_TAG, "Failed to start AdhanPlaybackService for $prayerName", e)
+                false
+            }
+        }
 
         @Synchronized
         fun stopActivePlayback() {
@@ -59,6 +93,7 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
 
     private var audioManager: AudioManager? = null
     private var audioFocusRequest: AudioFocusRequest? = null
+    private var currentPrayerName: PrayerName = PrayerName.DHUHR
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -83,9 +118,18 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
             return START_NOT_STICKY
         }
 
-        val prayerNameStr = intent?.getStringExtra(EXTRA_PRAYER_NAME) ?: PrayerName.DHUHR.name
-        val prayerName = runCatching { PrayerName.valueOf(prayerNameStr) }.getOrDefault(PrayerName.DHUHR)
-        val prayerLabel = getString(prayerName.labelRes)
+        if (incomingAction != ACTION_PLAY_ADHAN) {
+            // A null/unknown intent is not a playback request; never start
+            // audio (or a foreground notification) for it.
+            Log.w(LOG_TAG, "Ignoring unsupported action=$incomingAction")
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        val prayerNameStr = intent.getStringExtra(EXTRA_PRAYER_NAME) ?: PrayerName.DHUHR.name
+        currentPrayerName = runCatching { PrayerName.valueOf(prayerNameStr) }
+            .getOrDefault(PrayerName.DHUHR)
+        val prayerLabel = getString(currentPrayerName.labelRes)
 
         val stopIntent = Intent(this, AdhanPlaybackService::class.java).setAction(ACTION_STOP_ADHAN)
         val stopPendingIntent = PendingIntent.getService(
@@ -106,25 +150,35 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
 
         val notification = NotificationCompat.Builder(this, NotificationChannels.CHANNEL_PRAYER)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(getString(R.string.home_greeting))
-            .setContentText("حان الآن وقت صلاة $prayerLabel")
+            .setContentTitle(getString(R.string.notification_prayer_time_title))
+            .setContentText(getString(R.string.notification_prayer_time_text, prayerLabel))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOngoing(true)
             .setContentIntent(contentPendingIntent)
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
-                "إيقاف الأذان / Stop",
+                getString(R.string.notification_adhan_stop),
                 stopPendingIntent
             )
             .build()
 
         try {
-            startForeground(NOTIFICATION_ID, notification)
-            Log.d(LOG_TAG, "startForeground initialized with NOTIFICATION_ID=$NOTIFICATION_ID")
+            startForeground(PrayerNotifications.PLAYBACK_NOTIFICATION_ID, notification)
+            Log.d(LOG_TAG, "startForeground initialized with NOTIFICATION_ID=${PrayerNotifications.PLAYBACK_NOTIFICATION_ID}")
         } catch (e: Exception) {
+            // Never keep running without the mandatory foreground notification:
+            // that is what crashes the process on Android 8+.
             Log.e(LOG_TAG, "Failed to startForeground: ${e.message}", e)
+            broadcastStatus("FAILED", "Foreground notification failed: ${e.message}")
+            PrayerNotifications.showPrayerTime(this, currentPrayerName)
+            stopSelf()
+            return START_NOT_STICKY
         }
+
+        // The foreground notification now carries the reminder; the separate
+        // high-priority reminder would otherwise duplicate it.
+        PrayerNotifications.cancelPrayerTime(this, currentPrayerName)
 
         stopActivePlayback()
         startAdhanPlayback()
@@ -165,60 +219,21 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
         }
         Log.d(LOG_TAG, "Audio focus request result: $focusResult")
 
+        var player: MediaPlayer? = null
         try {
             val afd = resources.openRawResourceFd(R.raw.adhan)
             if (afd == null) {
-                val errorMsg = "Resource R.raw.adhan not found or openRawResourceFd returned null"
-                Log.e(LOG_TAG, errorMsg)
-                broadcastStatus("FAILED", errorMsg)
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
-                return
+                throw IllegalStateException("R.raw.adhan is not available as a file descriptor")
             }
 
             Log.d(LOG_TAG, "Opened R.raw.adhan descriptor successfully, size=${afd.length} bytes")
 
-            val player = MediaPlayer()
+            player = MediaPlayer()
             player.setAudioAttributes(audioAttributes)
             player.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
             afd.close()
             player.setVolume(1.0f, 1.0f)
-
-            player.setOnCompletionListener { mp ->
-                Log.d(LOG_TAG, "Adhan playback completed successfully")
-                isPlaybackActive = false
-                broadcastStatus("COMPLETED", "Playback completed")
-                try {
-                    mp.release()
-                } catch (e: Exception) {
-                    Log.e(LOG_TAG, "Error releasing MediaPlayer on completion: ${e.message}", e)
-                }
-                if (activePlayer == mp) {
-                    activePlayer = null
-                }
-                abandonAudioFocus()
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
-            }
-
-            player.setOnErrorListener { mp, what, extra ->
-                val errorMsg = "MediaPlayer onError: what=$what, extra=$extra"
-                Log.e(LOG_TAG, errorMsg)
-                isPlaybackActive = false
-                broadcastStatus("FAILED", errorMsg)
-                try {
-                    mp.release()
-                } catch (e: Exception) {
-                    Log.e(LOG_TAG, "Error releasing MediaPlayer on error: ${e.message}", e)
-                }
-                if (activePlayer == mp) {
-                    activePlayer = null
-                }
-                abandonAudioFocus()
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
-                true
-            }
+            attachPlayerListeners(player)
 
             Log.d(LOG_TAG, "Preparing MediaPlayer...")
             player.prepare()
@@ -228,15 +243,64 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
             isPlaybackActive = true
             Log.d(LOG_TAG, "MediaPlayer start() called. Playback is active.")
             broadcastStatus("STARTED", "Playback started")
-
+            rescheduleUpcomingAlarms()
         } catch (e: Exception) {
-            val failureReason = "Playback failed: ${e.javaClass.simpleName} - ${e.message}"
-            Log.e(LOG_TAG, failureReason, e)
+            player?.let { releasePlayer(it) }
+            handlePlaybackFailure("Playback failed: ${e.javaClass.simpleName} - ${e.message}", e)
+        }
+    }
+
+    private fun attachPlayerListeners(player: MediaPlayer) {
+        player.setOnCompletionListener { mp ->
+            Log.d(LOG_TAG, "Adhan playback completed successfully")
             isPlaybackActive = false
-            broadcastStatus("FAILED", failureReason)
+            broadcastStatus("COMPLETED", "Playback completed")
+            releasePlayer(mp)
             abandonAudioFocus()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
+        }
+
+        player.setOnErrorListener { mp, what, extra ->
+            handlePlaybackFailure("MediaPlayer onError: what=$what, extra=$extra", null)
+            true
+        }
+    }
+
+    private fun handlePlaybackFailure(reason: String, error: Throwable?) {
+        Log.e(LOG_TAG, reason, error)
+        isPlaybackActive = false
+        stopActivePlayback()
+        broadcastStatus("FAILED", reason)
+        abandonAudioFocus()
+        // The alarm's job is still to tell the user that the prayer time has
+        // arrived, even when the audio pipeline fails.
+        PrayerNotifications.showPrayerTime(this, currentPrayerName)
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun releasePlayer(mp: MediaPlayer) {
+        try {
+            mp.release()
+        } catch (e: Exception) {
+            Log.e(LOG_TAG, "Error releasing MediaPlayer: ${e.message}", e)
+        }
+        if (activePlayer == mp) {
+            activePlayer = null
+        }
+    }
+
+    /**
+     * After a prayer fires, tomorrow's alarms (and any remaining prayer today)
+     * must be in place even if the app is never opened again. The foreground
+     * service gives this work enough lifetime to finish.
+     */
+    private fun rescheduleUpcomingAlarms() {
+        val reschedule = upcomingAlarmRescheduler ?: return
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            runCatching { reschedule(this@AdhanPlaybackService) }
+                .onFailure { Log.e(LOG_TAG, "Failed to reschedule upcoming prayer alarms", it) }
         }
     }
 

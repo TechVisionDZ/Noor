@@ -56,6 +56,12 @@ class PrayerRepositoryImpl(
             ?.let { Instant.ofEpochMilli(it) }
     }
 
+    override suspend fun getLatestCached(date: LocalDate): DailyPrayerSchedule? =
+        withContext(ioDispatcher) {
+            dao.getLatestForDate(date.toString())
+                ?.let(PrayerEntityMapper::toDomain)
+        }
+
     override suspend fun refresh(
         date: LocalDate,
         point: GeographicPoint,

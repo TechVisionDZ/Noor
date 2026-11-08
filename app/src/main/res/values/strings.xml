@@ -329,4 +329,14 @@
     <string name="notification_system_status_allowed">الإشعارات مفعلة في نظام أندرويد</string>
     <string name="notification_system_status_blocked">الإشعارات محظورة من إعدادات النظام</string>
     <string name="notification_open_system_settings">فتح إعدادات إشعارات النظام</string>
+
+    <string name="notification_prayer_time_title">حان وقت الصلاة</string>
+    <string name="notification_prayer_time_text">حان الآن وقت صلاة %1$s</string>
+    <string name="notification_adhan_stop">إيقاف الأذان</string>
+
+    <string name="notification_exact_alarm_title">المنبهات والتذكيرات</string>
+    <string name="notification_exact_alarm_summary">اسمح للتطبيق بضبط منبهات دقيقة حتى يصل تنبيه الصلاة ويُشغَّل الأذان في وقته تماماً.</string>
+    <string name="notification_exact_alarm_status_allowed">يمكن ضبط المنبهات الدقيقة</string>
+    <string name="notification_exact_alarm_status_blocked">المنبهات الدقيقة غير مسموح بها — قد يتأخر التنبيه</string>
+    <string name="notification_exact_alarm_grant">السماح</string>
 </resources>

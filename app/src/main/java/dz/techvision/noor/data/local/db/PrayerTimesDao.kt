@@ -11,6 +11,14 @@ interface PrayerTimesDao {
     @Query("SELECT * FROM prayer_times WHERE cacheKey = :cacheKey")
     suspend fun get(cacheKey: String): PrayerTimesEntity?
 
+    /**
+     * Latest cached row for a calendar date, irrespective of the location key.
+     * Alarm restoration after boot has no location fix yet, but the timings
+     * cached for that date are still valid for the user's registered place.
+     */
+    @Query("SELECT * FROM prayer_times WHERE dateIso = :dateIso ORDER BY fetchedAtEpochMillis DESC LIMIT 1")
+    suspend fun getLatestForDate(dateIso: String): PrayerTimesEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: PrayerTimesEntity)
 

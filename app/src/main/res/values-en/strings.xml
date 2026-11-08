@@ -328,5 +328,15 @@
     <string name="notification_system_status_allowed">Notifications are enabled in Android system</string>
     <string name="notification_system_status_blocked">Notifications are blocked in system settings</string>
     <string name="notification_open_system_settings">Open System Notification Settings</string>
+
+    <string name="notification_prayer_time_title">Prayer Time</string>
+    <string name="notification_prayer_time_text">It is time for the %1$s prayer</string>
+    <string name="notification_adhan_stop">Stop Adhan</string>
+
+    <string name="notification_exact_alarm_title">Alarms &amp; Reminders</string>
+    <string name="notification_exact_alarm_summary">Allow Noor to schedule exact alarms so prayer notifications and the Adhan play on time.</string>
+    <string name="notification_exact_alarm_status_allowed">Exact alarms are allowed</string>
+    <string name="notification_exact_alarm_status_blocked">Exact alarms are blocked — prayer alerts may be delayed</string>
+    <string name="notification_exact_alarm_grant">Allow</string>
     <string name="adhan_audio_attribution">Adhan Recording: Beautiful_adhan.ogg by Adam-synagda · Wikimedia Commons · CC0 1.0 Universal</string>
 </resources>

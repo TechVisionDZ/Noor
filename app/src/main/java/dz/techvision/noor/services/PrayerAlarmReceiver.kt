@@ -5,38 +5,61 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import dz.techvision.noor.domain.model.PrayerName
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import dz.techvision.noor.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
+/** The subset of user settings that decides whether an alarm produces a reminder. */
+internal data class PrayerReminderPreferences(
+    val notificationsEnabled: Boolean,
+    val prayerRemindersEnabled: Boolean,
+    val adhanEnabled: Map<PrayerName, Boolean>,
+) {
+    fun isAdhanEnabled(prayer: PrayerName): Boolean = adhanEnabled[prayer] ?: true
+}
+
+internal suspend fun SettingsRepository.readReminderPreferences(): PrayerReminderPreferences =
+    PrayerReminderPreferences(
+        notificationsEnabled = notificationsEnabled.first(),
+        prayerRemindersEnabled = prayerRemindersEnabled.first(),
+        adhanEnabled = mapOf(
+            PrayerName.FAJR to fajrAdhanEnabled.first(),
+            PrayerName.DHUHR to dhuhrAdhanEnabled.first(),
+            PrayerName.ASR to asrAdhanEnabled.first(),
+            PrayerName.MAGHRIB to maghribAdhanEnabled.first(),
+            PrayerName.ISHA to ishaAdhanEnabled.first(),
+        ),
+    )
+
+/**
+ * Entry point of the prayer alarm.
+ *
+ * Ordering is deliberate: the reminder notification is posted first, then the
+ * Adhan foreground service is started. If Android refuses the background
+ * service start (for example because the user denied "Alarms & reminders"),
+ * the prayer reminder is still visible. Audio failures never hide the reminder.
+ */
 class PrayerAlarmReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "PrayerAlarmReceiver"
+        const val ACTION_PRAYER_ALARM = "dz.techvision.noor.ACTION_PRAYER_ALARM"
+    }
+
+    /**
+     * Settings source, replaceable in tests. The default reads the persistent
+     * DataStore exactly as production does.
+     */
+    internal var preferencesLoader: suspend (Context) -> PrayerReminderPreferences = { context ->
+        ServiceLocator.init(context)
+        ServiceLocator.settingsRepository.readReminderPreferences()
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         Log.d(TAG, "onReceive triggered with action: ${intent.action}")
-        if (intent.action != "dz.techvision.noor.ACTION_PRAYER_ALARM") return
+        if (intent.action != ACTION_PRAYER_ALARM) return
 
-        runCatching { ServiceLocator.init(context.applicationContext) }
-
-        val settingsRepo = ServiceLocator.settingsRepository
-        val (notificationsEnabled, prayerRemindersEnabled) = runCatching {
-            runBlocking {
-                val enabled = settingsRepo.notificationsEnabled.first()
-                val reminders = settingsRepo.prayerRemindersEnabled.first()
-                enabled to reminders
-            }
-        }.getOrDefault(true to true)
-
-        if (!notificationsEnabled || !prayerRemindersEnabled) {
-            Log.d(TAG, "Notifications or prayer reminders disabled, ignoring alarm broadcast")
-            return
-        }
-
+        val appContext = context.applicationContext
         val prayerNameStr = intent.getStringExtra(PrayerAlarmScheduler.EXTRA_PRAYER_NAME) ?: return
         val prayerName = runCatching { PrayerName.valueOf(prayerNameStr) }.getOrNull()
         if (prayerName == null) {
@@ -44,56 +67,24 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             return
         }
 
-        val adhanFlags = runCatching {
-            runBlocking {
-                val f = settingsRepo.fajrAdhanEnabled.first()
-                val d = settingsRepo.dhuhrAdhanEnabled.first()
-                val a = settingsRepo.asrAdhanEnabled.first()
-                val m = settingsRepo.maghribAdhanEnabled.first()
-                val i = settingsRepo.ishaAdhanEnabled.first()
-                booleanArrayOf(f, d, a, m, i)
+        val preferences = runCatching { runBlocking { preferencesLoader(appContext) } }
+            .getOrElse { e ->
+                Log.e(TAG, "Unable to read prayer notification preferences", e)
+                return
             }
-        }.getOrDefault(booleanArrayOf(true, true, true, true, true))
 
-        val isPrayerEnabled = when (prayerName) {
-            PrayerName.FAJR -> adhanFlags[0]
-            PrayerName.DHUHR -> adhanFlags[1]
-            PrayerName.ASR -> adhanFlags[2]
-            PrayerName.MAGHRIB -> adhanFlags[3]
-            PrayerName.ISHA -> adhanFlags[4]
-            else -> true
-        }
-
-        if (!isPrayerEnabled) {
-            Log.d(TAG, "Adhan for $prayerName is disabled by user setting, skipping playback")
+        if (!preferences.notificationsEnabled || !preferences.prayerRemindersEnabled) {
+            Log.d(TAG, "Notifications or prayer reminders disabled, ignoring alarm broadcast")
             return
         }
 
-        val serviceIntent = Intent(context, AdhanPlaybackService::class.java).apply {
-            action = AdhanPlaybackService.ACTION_PLAY_ADHAN
-            putExtra(AdhanPlaybackService.EXTRA_PRAYER_NAME, prayerName.name)
+        if (!preferences.isAdhanEnabled(prayerName)) {
+            Log.d(TAG, "Adhan for $prayerName is disabled by user setting, skipping reminder")
+            return
         }
 
-        Log.d(TAG, "Starting AdhanPlaybackService for prayer: ${prayerName.name}")
-        runCatching {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                context.startForegroundService(serviceIntent)
-            } else {
-                context.startService(serviceIntent)
-            }
-        }.onFailure { e ->
-            Log.e(TAG, "Failed to start AdhanPlaybackService", e)
-        }
-
-        val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                PrayerAlarmScheduler.rescheduleAll(context)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to reschedule alarms after prayer alarm", e)
-            } finally {
-                pendingResult.finish()
-            }
-        }
+        NotificationChannels.createChannels(appContext)
+        PrayerNotifications.showPrayerTime(appContext, prayerName)
+        AdhanPlaybackService.start(appContext, prayerName)
     }
 }

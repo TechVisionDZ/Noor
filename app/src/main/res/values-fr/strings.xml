@@ -328,5 +328,15 @@
     <string name="notification_system_status_allowed">Les notifications sont activées dans le système Android</string>
     <string name="notification_system_status_blocked">Les notifications sont bloquées dans les paramètres système</string>
     <string name="notification_open_system_settings">Ouvrir les paramètres de notification du système</string>
+
+    <string name="notification_prayer_time_title">Heure de la prière</string>
+    <string name="notification_prayer_time_text">C\'est l\'heure de la prière de %1$s</string>
+    <string name="notification_adhan_stop">Arrêter l\'adhan</string>
+
+    <string name="notification_exact_alarm_title">Alarmes et rappels</string>
+    <string name="notification_exact_alarm_summary">Autorisez Noor à programmer des alarmes exactes pour que les notifications de prière et l\'adhan se déclenchent à l\'heure.</string>
+    <string name="notification_exact_alarm_status_allowed">Les alarmes exactes sont autorisées</string>
+    <string name="notification_exact_alarm_status_blocked">Les alarmes exactes sont bloquées — les alertes de prière peuvent être retardées</string>
+    <string name="notification_exact_alarm_grant">Autoriser</string>
     <string name="adhan_audio_attribution">Enregistrement de l\'Adhan : Beautiful_adhan.ogg par Adam-synagda · Wikimedia Commons · CC0 1.0 Universal</string>
 </resources>

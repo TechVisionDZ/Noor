@@ -3,6 +3,7 @@ package dz.techvision.noor.presentation.settings
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +33,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,7 +45,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dz.techvision.noor.R
+import dz.techvision.noor.services.PrayerAlarmScheduler
 import dz.techvision.noor.ui.theme.NoorDimens
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,6 +90,22 @@ fun NotificationSettingsScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) {
         permissionTrigger++
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                permissionTrigger++
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val canScheduleExactAlarms = remember(permissionTrigger) {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            PrayerAlarmScheduler.canScheduleExactAlarms(context)
     }
 
     val openSystemNotificationSettings = {
@@ -193,6 +215,58 @@ fun NotificationSettingsScreen(
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(stringResource(R.string.notification_open_system_settings))
+                        }
+                    }
+                }
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && notificationsEnabled) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(NoorDimens.Md),
+                        verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.notification_exact_alarm_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = if (canScheduleExactAlarms) {
+                                stringResource(R.string.notification_exact_alarm_status_allowed)
+                            } else {
+                                stringResource(R.string.notification_exact_alarm_status_blocked)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (canScheduleExactAlarms) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
+                        )
+                        Text(
+                            text = stringResource(R.string.notification_exact_alarm_summary),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (!canScheduleExactAlarms) {
+                            Button(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(
+                                            PrayerAlarmScheduler.exactAlarmSettingsIntent(context),
+                                        )
+                                    }.onFailure { openSystemNotificationSettings() }
+                                },
+                            ) {
+                                Text(stringResource(R.string.notification_exact_alarm_grant))
+                            }
                         }
                     }
                 }

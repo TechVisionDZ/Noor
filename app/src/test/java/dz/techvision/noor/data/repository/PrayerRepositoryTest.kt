@@ -77,6 +77,11 @@ class PrayerRepositoryTest {
 
         override suspend fun get(cacheKey: String): PrayerTimesEntity? = store[cacheKey]
 
+        override suspend fun getLatestForDate(dateIso: String): PrayerTimesEntity? =
+            store.values
+                .filter { it.dateIso == dateIso }
+                .maxByOrNull { it.fetchedAtEpochMillis }
+
         override suspend fun upsert(entity: PrayerTimesEntity) {
             store[entity.cacheKey] = entity
         }

@@ -37,6 +37,14 @@ interface PrayerRepository {
     ): Instant?
 
     /**
+     * Most recent cached schedule for [date], regardless of the location key it
+     * was stored under. Used only to restore alarms when the device location is
+     * momentarily unavailable (for example right after a reboot). Returns null
+     * when no location has ever produced a cache entry for the date.
+     */
+    suspend fun getLatestCached(date: LocalDate): DailyPrayerSchedule? = null
+
+    /**
      * Fetches a fresh schedule for [date] from the API and stores it in the
      * cache before returning. Throws a typed [dz.techvision.noor.domain.model.PrayerDataException]
      * on every failure; the cache is left untouched in that case so cached

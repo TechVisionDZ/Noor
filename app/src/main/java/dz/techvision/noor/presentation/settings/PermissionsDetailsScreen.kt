@@ -3,6 +3,7 @@ package dz.techvision.noor.presentation.settings
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,6 +49,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dz.techvision.noor.R
+import dz.techvision.noor.services.PrayerAlarmScheduler
 import dz.techvision.noor.ui.theme.NoorDimens
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,6 +94,10 @@ fun PermissionsDetailsScreen(
         } else {
             true
         }
+    }
+
+    val hasExactAlarms = remember(permissionStateTrigger) {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || PrayerAlarmScheduler.canScheduleExactAlarms(context)
     }
 
     val locationLauncher = rememberLauncherForActivityResult(
@@ -163,6 +169,20 @@ fun PermissionsDetailsScreen(
                 },
                 onOpenSettings = openAppSettings,
             )
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PermissionCard(
+                    title = stringResource(R.string.notification_exact_alarm_title),
+                    description = stringResource(R.string.notification_exact_alarm_summary),
+                    isGranted = hasExactAlarms,
+                    onRequest = {
+                        runCatching {
+                            context.startActivity(PrayerAlarmScheduler.exactAlarmSettingsIntent(context))
+                        }.onFailure { openAppSettings() }
+                    },
+                    onOpenSettings = openAppSettings,
+                )
+            }
         }
     }
 }

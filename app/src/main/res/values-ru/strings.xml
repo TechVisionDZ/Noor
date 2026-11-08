@@ -328,5 +328,15 @@
     <string name="notification_system_status_allowed">Уведомления разрешены в системе Android</string>
     <string name="notification_system_status_blocked">Уведомления заблокированы в системных настройках</string>
     <string name="notification_open_system_settings">Открыть системные настройки уведомлений</string>
+
+    <string name="notification_prayer_time_title">Время молитвы</string>
+    <string name="notification_prayer_time_text">Наступило время молитвы %1$s</string>
+    <string name="notification_adhan_stop">Остановить азан</string>
+
+    <string name="notification_exact_alarm_title">Будильники и напоминания</string>
+    <string name="notification_exact_alarm_summary">Разрешите Noor точные будильники, чтобы уведомления о молитве и азан срабатывали вовремя.</string>
+    <string name="notification_exact_alarm_status_allowed">Точные будильники разрешены</string>
+    <string name="notification_exact_alarm_status_blocked">Точные будильники заблокированы — оповещения могут задерживаться</string>
+    <string name="notification_exact_alarm_grant">Разрешить</string>
     <string name="adhan_audio_attribution">Аудиозапись азана: Beautiful_adhan.ogg, автор Adam-synagda · Викисклад · CC0 1.0 Universal</string>
 </resources>

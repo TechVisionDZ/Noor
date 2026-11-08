@@ -56,20 +56,23 @@ class FakePrayerRepository(
         date: LocalDate,
         point: GeographicPoint,
         method: CalculationMethod,
+        school: Int,
     ): DailyPrayerSchedule? = sample.copy(date = date)
 
     override suspend fun getCachedFetchedAt(
         date: LocalDate,
         point: GeographicPoint,
         method: CalculationMethod,
+        school: Int,
     ): java.time.Instant? = null
 
     override suspend fun refresh(
         date: LocalDate,
         point: GeographicPoint,
         method: CalculationMethod,
+        school: Int,
     ): DailyPrayerSchedule {
         if (failRefresh) throw PrayerDataException(PrayerErrorKind.NETWORK)
-        return getCached(date, point, method)!!
+        return getCached(date, point, method, school)!!
     }
 }
