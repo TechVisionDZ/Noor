@@ -1,54 +1,142 @@
-# NOOR (نور)
+# NOOR (نور) — Islamic Prayer Companion
 
-NOOR is a quiet, privacy-focused Islamic companion application for Android, bringing the Quran, prayer times, Qibla direction, Athkar, and Tasbih into a modern user experience built with Jetpack Compose and Material 3.
+<p align="center">
+  <a href="https://github.com/nnou64396/Noor/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/Release-v1.2.0-emerald.svg" alt="Latest Stable Release"></a>
+  <a href="https://github.com/nnou64396/Noor/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-blue.svg" alt="License"></a>
+  <a href="https://developer.android.com/about/versions/oreo/android-8.0"><img src="https://img.shields.io/badge/Min%20SDK-26%20(Android%208.0)-green.svg" alt="Min SDK"></a>
+  <a href="https://developer.android.com/about/versions/15"><img src="https://img.shields.io/badge/Target%20SDK-37%20(Android%2015%2F16)-brightgreen.svg" alt="Target SDK"></a>
+  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.2.10-purple.svg" alt="Kotlin"></a>
+  <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-blueviolet.svg" alt="Jetpack Compose"></a>
+</p>
+
+---
+
+## About Noor
+
+**Noor** (نور) is a quiet, privacy-focused Android Islamic prayer companion application designed to enrich daily spiritual practice. Built entirely with modern native Android technologies—including Jetpack Compose, Material 3, and Kotlin coroutines—Noor brings together accurate prayer times, Qibla direction, offline Quran reading and audio recitation, daily Athkar, and a digital Tasbih counter into a seamless, elegant user experience.
+
+---
 
 ## Features
 
-- **Quran Reading**: Offline access to the Uthmani text with full surah browsing, FTS prefix search, bookmarks, and reading progress tracking.
-- **Quran Audio**: Verse-by-verse recitation streaming from multiple reciters with system media session controls and foreground service support.
-- **Prayer Times**: Daily prayer times with automatic location detection via Google Play Services Fused Location Provider and offline caching.
-- **Qibla Direction**: Compass-based direction finder integrating device sensors and geographic bearing calculations.
-- **Athkar**: Morning, evening, and daily supplications with interactive repetition tracking and bundled offline content.
-- **Tasbih**: Digital dhikr counter with customizable session targets and persistent history.
-- **Localization**: Full support for Arabic, English, and French interfaces.
-- **Theme System**: Light, dark, and system theme options.
+### 🕌 Prayer Times & Daily Schedule
+- **Automated Location Detection**: Seamlessly retrieves precise geographic coordinates using Google Play Services Fused Location Provider with fallback caching.
+- **Offline Cache**: Caches prayer schedules securely in a local Room database (`noor.db`), ensuring uninterrupted access even without internet connectivity.
+- **Countdown & Next Prayer**: Dynamic countdown timer highlighting the time remaining until the next prayer.
 
-## Build Requirements
+### 🔔 Adhan & Notification System
+- **Individual Prayer Settings**: Configure notification preferences and Adhan audio playback independently for each prayer (Fajr, Dhuhr, Asr, Maghrib, Isha).
+- **Background Alarm Scheduling**: Powered by `AlarmManager` exact alarms (`SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM`) ensuring timely alerts at the exact minute.
+- **Robust Reliability**: Automatic rescheduling after device reboots, time changes, timezone updates, or application upgrades via `BootReceiver`.
+- **Foreground Adhan Playback**: Dedicated `AdhanPlaybackService` running as a foreground service with `mediaPlayback` type to guarantee uninterrupted recitation of the Adhan audio.
 
-- Java 17
-- Android SDK with compileSdk 37
-- Gradle 9.6.0 (via Gradle wrapper)
+### 📖 Quran Reading & Audio
+- **Offline Uthmani Text**: Complete offline access to the authenticated Tanzil Uthmani Quran text stored in an optimized SQLite/Room database.
+- **Advanced Search & Bookmarks**: Fast FTS4 prefix search across surahs and ayahs, bookmarking, and reading progress tracking.
+- **Recitation Streaming**: Verse-by-verse recitation streaming from reputable reciters (EveryAyah catalog) with Media3 ExoPlayer integration, lockscreen transport controls, and notification session management.
 
-### Building Debug and Release Builds
+### 🧭 Qibla & Practice Tools
+- **Qibla Compass**: Accurate direction finder combining sensor fusion (heading calculations) with geographic bearing math.
+- **Athkar (Adhkar)**: Bundled offline corpus based on *Hisn Al-Muslim* (حصن المسلم) categorized into morning, evening, and daily supplications with interactive repetition tracking.
+- **Tasbih Counter**: Digital dhikr counter supporting customizable session targets and persistent history.
+
+### ⚙️ Localization & Customization
+- **Multi-Language Support**: Full native support for Arabic, English, and French interfaces (`locales_config.xml`).
+- **Theme Modes**: Seamless switching between Light, Dark, and System theme preferences.
+
+---
+
+## Adhan System Architecture
+
+Noor’s notification and Adhan system is engineered for absolute reliability on modern Android versions (API 26 to 37):
+
+1. **Alarm Scheduling (`PrayerAlarmScheduler`)**:
+   - Calculates exact alarm trigger timestamps for each prayer time.
+   - Utilizes `AlarmManager.setExactAndAllowWhileIdle()` to guarantee delivery even when the device enters Doze mode.
+   - Handles runtime permissions for exact alarms (`SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM`).
+
+2. **Broadcast Receivers (`PrayerAlarmReceiver` & `BootReceiver`)**:
+   - `PrayerAlarmReceiver` intercepts alarm triggers in the background, generating high-priority notification channels (`NotificationChannels`) and initiating the Adhan playback service.
+   - `BootReceiver` listens to `ACTION_BOOT_COMPLETED`, `ACTION_TIMEZONE_CHANGED`, `ACTION_TIME_SET`, `ACTION_DATE_CHANGED`, and `ACTION_MY_PACKAGE_REPLACED` to automatically recalculate and re-register all pending prayer alarms.
+
+3. **Foreground Audio Service (`AdhanPlaybackService`)**:
+   - Manages audio playback of the Adhan.
+   - Operates as a foreground service with `foregroundServiceType="mediaPlayback"`, complying with Android background execution limits and ensuring playback completes reliably.
+
+---
+
+## Design & Visual Identity
+
+Noor’s visual language is inspired by traditional Islamic aesthetics harmonized with Material 3 principles:
+- **Emerald Green & Forest Green**: Primary brand tones evoking tranquility, nature, and sacred spaces.
+- **Gold & Ivory**: Accent highlights providing warm contrast, readability, and refined elegance.
+- **Dynamic Color**: Adaptive theming supporting system-wide color palettes while preserving signature Islamic color accents.
+
+---
+
+## Technical Information
+
+- **Application Package**: `dz.techvision.noor`
+- **Language**: Kotlin 2.2.10
+- **UI Toolkit**: Jetpack Compose 1.12.0 with Material 3
+- **Architecture**: MVVM with Repository pattern & Service Locator
+- **Persistence**: Room 2.8.5 (offline databases & asset importers) & DataStore Preferences
+- **Network**: Retrofit 3.0.0 & OkHttp 4.12.0 with secure logging and coordinate hashing
+- **Audio**: Media3 / ExoPlayer 1.11.1
+- **Location**: Google Play Services Fused Location Provider 21.3.0
+- **Build System**: Gradle 9.6.0 with Kotlin DSL (`compileSdk = 37`, `targetSdk = 37`, `minSdk = 26`)
+
+---
+
+## Screenshots
+
+*(Reflects actual implemented UI layouts for Home, Prayer Times, Qibla Compass, Quran Reader, Athkar, and Tasbih built natively with Jetpack Compose).*
+
+---
+
+## Installation & Releases
+
+You can download the latest stable release APK directly from GitHub:
+👉 **[Latest GitHub Release (v1.2.0)](https://github.com/nnou64396/Noor/releases/tag/v1.2.0)**
+
+### APK Sideloading
+1. Download the signed `app-release.apk` from the [Releases page](https://github.com/nnou64396/Noor/releases/tag/v1.2.0).
+2. Enable "Install from unknown sources" in your Android settings if prompted.
+3. Open the APK file to install and launch Noor.
+
+---
+
+## Development & Building
+
+Clone the repository and build using the Gradle wrapper:
 
 ```bash
+# Clone repository
+git clone https://github.com/nnou64396/Noor.git
+cd Noor
+
 # Build Debug APK
 ./gradlew :app:assembleDebug
 
-# Build Release APK
+# Build Release APK / App Bundle
 ./gradlew :app:assembleRelease
-
-# Build Release App Bundle (AAB)
 ./gradlew :app:bundleRelease
+
+# Run Unit & Instrumentation Tests
+./gradlew test
+./gradlew connectedAndroidTest
 ```
+
+---
 
 ## Third-Party Content & Attributions
 
-### Quran Text
-- **Source**: Tanzil Quran Text - Uthmani v1.1 ([tanzil.net](https://tanzil.net))
-- **License**: Licensed under Creative Commons Attribution 3.0 Unported (CC BY 3.0).
-- **Status**: Bundled as an offline SQLite database asset.
+- **Quran Text**: Tanzil Quran Text (Uthmani v1.1) from [tanzil.net](https://tanzil.net) licensed under CC BY 3.0.
+- **Quran Audio**: Streamed on-demand from [EveryAyah](https://everyayah.com) and VerseByVerseQuran.com.
+- **Athkar Corpus**: Based on *Hisn Al-Muslim* (حصن المسلم) sourced via [rn0x/Adhkar-json](https://github.com/rn0x/Adhkar-json).
 
-### Quran Audio
-- **Source**: EveryAyah ([everyayah.com](https://everyayah.com)) and VerseByVerseQuran.com
-- **Terms**: Streaming requires attribution and link-back to the source site.
-- **Status**: Streamed on-demand; no local audio distribution.
-
-### Athkar / Adhkar
-- **Source**: Based on *Hisn Al-Muslim* (حصن المسلم) by Sa'id bin Wahf Al-Qahtani, sourced via [rn0x/Adhkar-json](https://github.com/rn0x/Adhkar-json).
-- **Usage Statement**: The source repository publicly grants free use ("هذه الملفات بدون رخصة استخدام، يحق لك فعل ما تريد بها مجانا وبدون أي مسائلة قانونية").
-- **Status**: Bundled as an offline JSON dataset with in-app attribution.
+---
 
 ## License
 
-This repository does not grant a license to use, copy, modify, or redistribute the NOOR source code. All rights are reserved by the copyright holder, except where applicable law or third-party licenses provide otherwise.
+All rights reserved. This repository does not grant a public source-code modification or redistribution license. See [LICENSE](LICENSE) for details.
