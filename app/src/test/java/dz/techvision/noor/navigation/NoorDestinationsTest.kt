@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * a leftover path placeholder fails here instead of at runtime.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], manifest = Config.NONE)
+@Config(sdk = [36], manifest = Config.NONE)
 class NoorDestinationsTest {
 
     @Test

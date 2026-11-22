@@ -26,7 +26,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], manifest = Config.NONE)
+@Config(sdk = [36], manifest = Config.NONE)
 class PrayerAlarmSchedulerTest {
 
     private lateinit var context: Context

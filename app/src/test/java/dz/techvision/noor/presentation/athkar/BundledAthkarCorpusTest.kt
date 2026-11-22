@@ -34,7 +34,7 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], manifest = Config.NONE)
+@Config(sdk = [36], manifest = Config.NONE)
 class BundledAthkarCorpusTest {
 
     private val dispatcher = UnconfinedTestDispatcher()

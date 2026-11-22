@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * which exercises the same path on hardware.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], manifest = Config.NONE)
+@Config(sdk = [36], manifest = Config.NONE)
 class QuranAssetDatabaseRobolectricTest {
 
     @Test

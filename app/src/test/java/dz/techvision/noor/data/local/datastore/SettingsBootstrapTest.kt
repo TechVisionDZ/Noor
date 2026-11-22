@@ -39,7 +39,7 @@ import java.nio.file.Files
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], manifest = Config.NONE)
+@Config(sdk = [36], manifest = Config.NONE)
 class SettingsBootstrapTest {
 
     private lateinit var testDir: File
