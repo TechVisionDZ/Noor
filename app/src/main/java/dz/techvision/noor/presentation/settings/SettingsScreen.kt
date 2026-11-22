@@ -214,7 +214,7 @@ fun SettingsScreen(
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "${stringResource(R.string.app_name)} • v${versionName ?: "1.1.5"}",
+                    text = "${stringResource(R.string.app_name)} • v${versionName ?: "1.3.1"}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

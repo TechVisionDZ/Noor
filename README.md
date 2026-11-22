@@ -1,10 +1,10 @@
 # NOOR (نور) — Islamic Prayer Companion
 
 <p align="center">
-  <a href="https://github.com/nnou64396/Noor/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/Release-v1.2.0-emerald.svg" alt="Latest Stable Release"></a>
+  <a href="https://github.com/nnou64396/Noor/releases/tag/v1.3.1"><img src="https://img.shields.io/badge/Release-v1.3.1-emerald.svg" alt="Latest Stable Release"></a>
   <a href="https://github.com/nnou64396/Noor/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-blue.svg" alt="License"></a>
-  <a href="https://developer.android.com/about/versions/oreo/android-8.0"><img src="https://img.shields.io/badge/Min%20SDK-26%20(Android%208.0)-green.svg" alt="Min SDK"></a>
-  <a href="https://developer.android.com/about/versions/15"><img src="https://img.shields.io/badge/Target%20SDK-37%20(Android%2015%2F16)-brightgreen.svg" alt="Target SDK"></a>
+  <a href="https://developer.android.com/about/versions/16"><img src="https://img.shields.io/badge/Min%20SDK-36%20(Android%2016)-green.svg" alt="Min SDK"></a>
+  <a href="https://developer.android.com/about/versions"><img src="https://img.shields.io/badge/Target%20SDK-37-brightgreen.svg" alt="Target SDK"></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.2.10-purple.svg" alt="Kotlin"></a>
   <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-blueviolet.svg" alt="Jetpack Compose"></a>
 </p>
@@ -48,7 +48,7 @@
 
 ## Adhan System Architecture
 
-Noor’s notification and Adhan system is engineered for absolute reliability on modern Android versions (API 26 to 37):
+Noor’s notification and Adhan system is engineered for absolute reliability on modern Android versions (API 36 to 37):
 
 1. **Alarm Scheduling (`PrayerAlarmScheduler`)**:
    - Calculates exact alarm trigger timestamps for each prayer time.
@@ -84,7 +84,7 @@ Noor’s visual language is inspired by traditional Islamic aesthetics harmonize
 - **Network**: Retrofit 3.0.0 & OkHttp 4.12.0 with secure logging and coordinate hashing
 - **Audio**: Media3 / ExoPlayer 1.11.1
 - **Location**: Google Play Services Fused Location Provider 21.3.0
-- **Build System**: Gradle 9.6.0 with Kotlin DSL (`compileSdk = 37`, `targetSdk = 37`, `minSdk = 26`)
+- **Build System**: Gradle 9.6.0 with Kotlin DSL (`compileSdk = 37`, `targetSdk = 37`, `minSdk = 36`)
 
 ---
 
@@ -97,10 +97,10 @@ Noor’s visual language is inspired by traditional Islamic aesthetics harmonize
 ## Installation & Releases
 
 You can download the latest stable release APK directly from GitHub:
-👉 **[Latest GitHub Release (v1.2.0)](https://github.com/nnou64396/Noor/releases/tag/v1.2.0)**
+👉 **[Latest GitHub Release (v1.3.1)](https://github.com/nnou64396/Noor/releases/tag/v1.3.1)**
 
 ### APK Sideloading
-1. Download the signed `app-release.apk` from the [Releases page](https://github.com/nnou64396/Noor/releases/tag/v1.2.0).
+1. Download the signed `app-release.apk` from the [Releases page](https://github.com/nnou64396/Noor/releases/tag/v1.3.1).
 2. Enable "Install from unknown sources" in your Android settings if prompted.
 3. Open the APK file to install and launch Noor.
 
