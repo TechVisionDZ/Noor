@@ -31,6 +31,11 @@ class PrayerAlarmManifestTest {
     }
 
     @Test
+    fun `application declares minimum SDK 36 for Android 16 platform mandate`() {
+        assertEquals(36, context.applicationInfo.minSdkVersion)
+    }
+
+    @Test
     fun `all permissions required by the alarm pipeline are declared`() {
         val info = context.packageManager.getPackageInfo(
             context.packageName,

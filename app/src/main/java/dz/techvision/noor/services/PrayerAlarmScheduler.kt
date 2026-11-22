@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import dz.techvision.noor.domain.model.DailyPrayerSchedule
@@ -231,7 +230,6 @@ object PrayerAlarmScheduler {
 
     /** True when exact alarms may be used on this device/build. */
     fun canScheduleExactAlarms(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
             ?: return false
         return runCatching { alarmManager.canScheduleExactAlarms() }.getOrDefault(false)

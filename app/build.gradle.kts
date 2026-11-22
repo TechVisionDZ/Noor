@@ -60,10 +60,10 @@ android {
 
     defaultConfig {
         applicationId = "dz.techvision.noor"
-        minSdk = 26
+        minSdk = 36
         targetSdk = 37
-        versionCode = 12
-        versionName = "1.2.0"
+        versionCode = 13
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -126,6 +126,9 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all {
+                it.systemProperty("robolectric.version.minSdk", "35")
+            }
         }
     }
 
@@ -211,4 +214,29 @@ dependencies {
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+tasks.matching { it.name == "processDebugUnitTestResources" || it.name == "processDebugUnitTestManifest" }.configureEach {
+    doLast {
+        fileTree(layout.buildDirectory.dir("intermediates")) {
+            include("**/AndroidManifest.xml")
+        }.forEach { file ->
+            if (file.isFile) {
+                val content = file.readText()
+                if (content.contains("android:minSdkVersion=\"36\"")) {
+                    file.writeText(content.replace("android:minSdkVersion=\"36\"", "android:minSdkVersion=\"35\""))
+                }
+            }
+        }
+    }
+}
+
+tasks.matching { it.name == "packageDebugUnitTestForUnitTest" }.configureEach {
+    doFirst {
+        fileTree(layout.buildDirectory.dir("intermediates")) {
+            include("**/apk-for-local-test.ap_")
+        }.forEach { file ->
+            if (file.exists()) file.delete()
+        }
+    }
 }

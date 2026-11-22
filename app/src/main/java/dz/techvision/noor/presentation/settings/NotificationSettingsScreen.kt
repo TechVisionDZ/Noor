@@ -3,7 +3,6 @@ package dz.techvision.noor.presentation.settings
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -76,14 +75,10 @@ fun NotificationSettingsScreen(
     var permissionTrigger by remember { mutableStateOf(0) }
 
     val hasSystemPermission = remember(permissionTrigger) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PermissionChecker.PERMISSION_GRANTED
-        } else {
-            true
-        }
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PermissionChecker.PERMISSION_GRANTED
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -104,8 +99,7 @@ fun NotificationSettingsScreen(
     }
 
     val canScheduleExactAlarms = remember(permissionTrigger) {
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            PrayerAlarmScheduler.canScheduleExactAlarms(context)
+        PrayerAlarmScheduler.canScheduleExactAlarms(context)
     }
 
     val openSystemNotificationSettings = {
@@ -200,7 +194,7 @@ fun NotificationSettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
                     ) {
-                        if (!hasSystemPermission && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                        if (!hasSystemPermission) {
                             Button(
                                 onClick = {
                                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -220,7 +214,7 @@ fun NotificationSettingsScreen(
                 }
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && notificationsEnabled) {
+            if (notificationsEnabled) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(

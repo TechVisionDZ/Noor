@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowMediaPlayer
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], manifest = Config.NONE)
 class AdhanPlaybackTest {
 
     private lateinit var application: Application

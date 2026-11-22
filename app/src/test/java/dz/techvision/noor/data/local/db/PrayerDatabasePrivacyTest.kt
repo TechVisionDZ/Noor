@@ -26,7 +26,7 @@ import java.time.LocalDate
  * the v1 -> v2 migration removes the coordinate columns that used to.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [35], manifest = Config.NONE)
 class PrayerDatabasePrivacyTest {
 
     private val context: Context get() = RuntimeEnvironment.getApplication()

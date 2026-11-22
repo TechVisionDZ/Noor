@@ -3,7 +3,6 @@ package dz.techvision.noor.presentation.settings
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -86,18 +85,14 @@ fun PermissionsDetailsScreen(
     }
 
     val hasNotification = remember(permissionStateTrigger) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) == PermissionChecker.PERMISSION_GRANTED
-        } else {
-            true
-        }
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PermissionChecker.PERMISSION_GRANTED
     }
 
     val hasExactAlarms = remember(permissionStateTrigger) {
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || PrayerAlarmScheduler.canScheduleExactAlarms(context)
+        PrayerAlarmScheduler.canScheduleExactAlarms(context)
     }
 
     val locationLauncher = rememberLauncherForActivityResult(
@@ -163,26 +158,22 @@ fun PermissionsDetailsScreen(
                 description = stringResource(R.string.perm_notifications_desc),
                 isGranted = hasNotification,
                 onRequest = {
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                        notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
+                    notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 },
                 onOpenSettings = openAppSettings,
             )
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                PermissionCard(
-                    title = stringResource(R.string.notification_exact_alarm_title),
-                    description = stringResource(R.string.notification_exact_alarm_summary),
-                    isGranted = hasExactAlarms,
-                    onRequest = {
-                        runCatching {
-                            context.startActivity(PrayerAlarmScheduler.exactAlarmSettingsIntent(context))
-                        }.onFailure { openAppSettings() }
-                    },
-                    onOpenSettings = openAppSettings,
-                )
-            }
+            PermissionCard(
+                title = stringResource(R.string.notification_exact_alarm_title),
+                description = stringResource(R.string.notification_exact_alarm_summary),
+                isGranted = hasExactAlarms,
+                onRequest = {
+                    runCatching {
+                        context.startActivity(PrayerAlarmScheduler.exactAlarmSettingsIntent(context))
+                    }.onFailure { openAppSettings() }
+                },
+                onOpenSettings = openAppSettings,
+            )
         }
     }
 }

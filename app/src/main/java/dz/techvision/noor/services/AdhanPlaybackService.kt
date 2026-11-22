@@ -8,7 +8,6 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
-import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -58,11 +57,7 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
                 putExtra(EXTRA_PRAYER_NAME, prayerName.name)
             }
             return try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(intent)
-                } else {
-                    context.startService(intent)
-                }
+                context.startForegroundService(intent)
                 true
             } catch (e: Exception) {
                 Log.e(LOG_TAG, "Failed to start AdhanPlaybackService for $prayerName", e)
@@ -205,18 +200,12 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
             .setUsage(AudioAttributes.USAGE_ALARM)
             .build()
 
-        val focusResult = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                .setAudioAttributes(audioAttributes)
-                .setOnAudioFocusChangeListener(this)
-                .build()
-            audioFocusRequest = focusRequest
-            am?.requestAudioFocus(focusRequest) ?: AudioManager.AUDIOFOCUS_REQUEST_FAILED
-        } else {
-            @Suppress("DEPRECATION")
-            am?.requestAudioFocus(this, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                ?: AudioManager.AUDIOFOCUS_REQUEST_FAILED
-        }
+        val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(audioAttributes)
+            .setOnAudioFocusChangeListener(this)
+            .build()
+        audioFocusRequest = focusRequest
+        val focusResult = am?.requestAudioFocus(focusRequest) ?: AudioManager.AUDIOFOCUS_REQUEST_FAILED
         Log.d(LOG_TAG, "Audio focus request result: $focusResult")
 
         var player: MediaPlayer? = null
@@ -360,12 +349,7 @@ class AdhanPlaybackService : Service(), AudioManager.OnAudioFocusChangeListener 
     private fun abandonAudioFocus() {
         val am = audioManager ?: return
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                audioFocusRequest?.let { am.abandonAudioFocusRequest(it) }
-            } else {
-                @Suppress("DEPRECATION")
-                am.abandonAudioFocus(this)
-            }
+            audioFocusRequest?.let { am.abandonAudioFocusRequest(it) }
             Log.d(LOG_TAG, "Abandoned audio focus")
         } catch (e: Exception) {
             Log.e(LOG_TAG, "Error abandoning audio focus: ${e.message}", e)

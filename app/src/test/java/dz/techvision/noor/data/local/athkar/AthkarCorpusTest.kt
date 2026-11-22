@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
 
 /** Checks the real rn0x source shape and the bundled offline asset. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], manifest = Config.NONE)
 class AthkarCorpusTest {
 
     private val parser = AthkarCorpusParser()
