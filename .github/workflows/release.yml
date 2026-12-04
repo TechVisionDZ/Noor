@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 # One run per tag. A re-pushed tag waits for the running release instead of
 # building a second one: the workflow reuses the same draft release.
@@ -206,10 +207,13 @@ jobs:
           mkdir -p "$DOWNLOAD_DIR"
 
           # Release metadata for the draft, including asset names, sizes and digests.
-          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${GITHUB_REF_NAME}" > "$DOWNLOAD_DIR/release.json"
+          # Note: GET /repos/{owner}/{repo}/releases/tags/{tag} returns 404 for draft releases,
+          # so we query /releases and select by tag_name.
+          gh api "repos/${GITHUB_REPOSITORY}/releases" --jq ".[] | select(.tag_name == \"${GITHUB_REF_NAME}\")" > "$DOWNLOAD_DIR/release.json"
 
           # Download both assets back from the release, not from the workspace.
           gh release download "$GITHUB_REF_NAME" \
+            --repo "${GITHUB_REPOSITORY}" \
             --dir "$DOWNLOAD_DIR" \
             --pattern "$APK_ASSET_NAME" \
             --pattern "$MANIFEST_ASSET_NAME" \
@@ -239,4 +243,4 @@ jobs:
           set -euo pipefail
           # Only reached when every verification step above succeeded. Until this
           # point the release is a draft, which the app treats as "no release".
-          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          gh release edit "$GITHUB_REF_NAME" --repo "${GITHUB_REPOSITORY}" --draft=false --latest
