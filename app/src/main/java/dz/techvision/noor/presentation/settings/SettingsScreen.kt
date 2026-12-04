@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.settings
+package dz.techvision.noor.presentation.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,13 +22,10 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,11 +52,17 @@ import dz.techvision.noor.ui.components.NoorSectionTitle
 import dz.techvision.noor.ui.components.NoorSettingRow
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.noorLargeTitle
+import dz.techvision.noor.update.UpdateStatus
+import dz.techvision.noor.update.UpdateUiState
+import dz.techvision.noor.ui.fluent.*
 
 @Composable
 fun SettingsScreen(
     language: Language,
     themeMode: ThemeMode,
+    modifier: Modifier = Modifier,
+    updateState: UpdateUiState? = null,
+    onOpenUpdate: () -> Unit = {},
     calculationMethod: CalculationMethod = CalculationMethodConfig.defaultMethod,
     asrSchool: AsrSchool = AsrSchool.DEFAULT,
     locationMode: LocationMode = LocationMode.DEFAULT,
@@ -75,7 +78,6 @@ fun SettingsScreen(
     onOpenPrivacy: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
@@ -85,6 +87,26 @@ fun SettingsScreen(
     var showManualLocationDialog by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val updateStatus = updateState?.status
+    val updateBadge: (@Composable () -> Unit)? = when {
+        (updateStatus as? UpdateStatus.Available)?.mandatory == true -> {
+            {
+                FluentStatusPill(
+                    text = stringResource(R.string.settings_update_mandatory_badge),
+                    tone = dz.techvision.noor.ui.fluent.FluentStatusTone.Error,
+                )
+            }
+        }
+        updateStatus is UpdateStatus.Available -> {
+            {
+                FluentStatusPill(
+                    text = stringResource(R.string.settings_update_available_badge),
+                    tone = dz.techvision.noor.ui.fluent.FluentStatusTone.Success,
+                )
+            }
+        }
+        else -> null
+    }
     val versionName = remember(context) {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
@@ -92,10 +114,10 @@ fun SettingsScreen(
     }
 
     NoorScreenContainer(modifier = modifier) {
-        Text(
+        FluentText(
             text = stringResource(R.string.nav_settings),
-            style = MaterialTheme.typography.noorLargeTitle,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = FluentTheme.typography.noorLargeTitle,
+            color = FluentTheme.colors.onSurface,
         )
 
         Spacer(Modifier.size(NoorDimens.Sm))
@@ -182,6 +204,27 @@ fun SettingsScreen(
             )
 
             NoorSectionTitle(
+                title = stringResource(R.string.settings_section_updates),
+                icon = Icons.Rounded.SystemUpdate,
+            )
+            NoorSettingRow(
+                title = stringResource(R.string.settings_update_title),
+                subtitle = stringResource(
+                    R.string.settings_update_current_version,
+                    versionName ?: "—",
+                ),
+                icon = Icons.Rounded.SystemUpdate,
+                onClick = onOpenUpdate,
+                trailing = updateBadge,
+            )
+            NoorSettingRow(
+                title = stringResource(R.string.settings_share_title),
+                subtitle = stringResource(R.string.settings_share_subtitle),
+                icon = Icons.Rounded.Share,
+                onClick = { ShareApp.share(context) },
+            )
+
+            NoorSectionTitle(
                 title = stringResource(R.string.settings_section_about),
                 icon = Icons.Rounded.Info,
             )
@@ -206,17 +249,17 @@ fun SettingsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
             ) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.developer_credit),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = FluentTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = FluentTheme.colors.primary,
                     textAlign = TextAlign.Center,
                 )
-                Text(
+                FluentText(
                     text = "${stringResource(R.string.app_name)} • v${versionName ?: "1.3.1"}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodySmall,
+                    color = FluentTheme.colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -314,10 +357,10 @@ private fun ManualLocationDialog(
     var longitudeText by remember(longitude) { mutableStateOf(longitude) }
     var invalid by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    FluentAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            FluentTextButton(
                 onClick = {
                     val lat = latitudeText.replace(',', '.').toDoubleOrNull()
                     val lng = longitudeText.replace(',', '.').toDoubleOrNull()
@@ -330,41 +373,41 @@ private fun ManualLocationDialog(
                     }
                 },
             ) {
-                Text(stringResource(R.string.action_save))
+                FluentText(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
+            FluentTextButton(onClick = onDismiss) {
+                FluentText(stringResource(R.string.action_cancel))
             }
         },
-        title = { Text(stringResource(R.string.pref_prayer_location)) },
+        title = { FluentText(stringResource(R.string.pref_prayer_location)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm)) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.manual_location_help),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
-                OutlinedTextField(
+                FluentOutlinedTextField(
                     value = latitudeText,
                     onValueChange = { latitudeText = it; invalid = false },
-                    label = { Text(stringResource(R.string.latitude)) },
+                    label = { FluentText(stringResource(R.string.latitude)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
-                OutlinedTextField(
+                FluentOutlinedTextField(
                     value = longitudeText,
                     onValueChange = { longitudeText = it; invalid = false },
-                    label = { Text(stringResource(R.string.longitude)) },
+                    label = { FluentText(stringResource(R.string.longitude)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
                 if (invalid) {
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.manual_location_invalid),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
+                        color = FluentTheme.colors.error,
+                        style = FluentTheme.typography.bodySmall,
                     )
                 }
             }
@@ -380,14 +423,14 @@ private fun SelectionDialog(
     onOptionSelected: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    FluentAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.dialog_ok))
+            FluentTextButton(onClick = onDismiss) {
+                FluentText(text = stringResource(R.string.dialog_ok))
             }
         },
-        title = { Text(text = title, style = MaterialTheme.typography.titleLarge) },
+        title = { FluentText(text = title, style = FluentTheme.typography.titleLarge) },
         text = {
             Column(
                 modifier = Modifier
@@ -400,10 +443,10 @@ private fun SelectionDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.small)
+                            .clip(FluentTheme.shapes.small)
                             .background(
                                 if (selected) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                    FluentTheme.colors.primaryContainer.copy(alpha = 0.45f)
                                 } else {
                                     Color.Transparent
                                 },
@@ -412,15 +455,15 @@ private fun SelectionDialog(
                             .padding(horizontal = NoorDimens.Sm, vertical = NoorDimens.Sm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(
+                        FluentRadioButton(
                             selected = selected,
                             onClick = { onOptionSelected(index) },
                         )
                         Spacer(Modifier.width(NoorDimens.Sm))
-                        Text(
+                        FluentText(
                             text = option,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = FluentTheme.typography.bodyLarge,
+                            color = FluentTheme.colors.onSurface,
                         )
                     }
                 }

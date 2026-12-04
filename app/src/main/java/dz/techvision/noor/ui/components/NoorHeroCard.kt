@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -7,8 +7,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -19,6 +18,7 @@ import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.NoorHeroBottom
 import dz.techvision.noor.ui.theme.NoorHeroMotif
 import dz.techvision.noor.ui.theme.NoorHeroTop
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * The Home centrepiece: a deep-blue gradient surface.
@@ -34,12 +34,12 @@ import dz.techvision.noor.ui.theme.NoorHeroTop
 @Composable
 fun NoorHeroCard(
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = FluentTheme.shapes.large,
     onClick: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(NoorDimens.Lg),
     content: @Composable BoxScope.() -> Unit,
 ) {
-    Surface(
+    FluentSurface(
         onClick = onClick ?: {},
         enabled = onClick != null,
         modifier = modifier,

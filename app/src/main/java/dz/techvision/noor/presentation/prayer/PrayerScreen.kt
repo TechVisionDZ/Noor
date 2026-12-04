@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.prayer
+package dz.techvision.noor.presentation.prayer
 
 import android.Manifest
 import android.content.Intent
@@ -21,11 +21,7 @@ import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Diamond
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -64,6 +60,7 @@ import dz.techvision.noor.ui.theme.noorLargeTitle
 import dz.techvision.noor.ui.theme.noorSecondary
 import dz.techvision.noor.ui.theme.noorTitle
 import java.time.LocalDate
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * Prayer Times destination. [PrayerScreen] wires the shared activity-scoped
@@ -198,30 +195,30 @@ private fun PrayerHeader(state: PrayerUiState) {
     val displayDate = schedule?.date ?: LocalDate.now()
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
+        FluentText(
             text = stringResource(R.string.prayer_title),
-            style = MaterialTheme.typography.noorLargeTitle,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = FluentTheme.typography.noorLargeTitle,
+            color = FluentTheme.colors.onSurface,
         )
         Spacer(Modifier.size(NoorDimens.Xs))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            FluentText(
                 text = NoorFormatters.date(displayDate),
-                style = MaterialTheme.typography.noorSecondary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.noorSecondary,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
             if (hijri != null) {
                 Spacer(Modifier.width(NoorDimens.Sm))
-                Text(
+                FluentText(
                     text = "·",
-                    style = MaterialTheme.typography.noorSecondary,
-                    color = MaterialTheme.colorScheme.outline,
+                    style = FluentTheme.typography.noorSecondary,
+                    color = FluentTheme.colors.outline,
                 )
                 Spacer(Modifier.width(NoorDimens.Sm))
-                Text(
+                FluentText(
                     text = hijri,
-                    style = MaterialTheme.typography.noorCaption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.noorCaption,
+                    color = FluentTheme.colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -238,10 +235,10 @@ private fun PrayerLocationRow(state: PrayerUiState) {
         !state.locationLabel.isNullOrBlank() -> state.locationLabel!!
         else -> stringResource(R.string.location_city_unknown)
     }
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    FluentSurface(
+        shape = FluentTheme.shapes.extraLarge,
+        color = FluentTheme.colors.surfaceContainerLow,
+        contentColor = FluentTheme.colors.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -249,16 +246,16 @@ private fun PrayerLocationRow(state: PrayerUiState) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
         ) {
-            Icon(
+            FluentIcon(
                 imageVector = Icons.Rounded.Place,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = FluentTheme.colors.primary,
                 modifier = Modifier.size(NoorDimens.Icon),
             )
-            Text(
+            FluentText(
                 text = label,
-                style = MaterialTheme.typography.noorSecondary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.noorSecondary,
+                color = FluentTheme.colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -289,20 +286,20 @@ private fun PrayerScheduleBlock(
     PrayerListCard(schedule = today, next = nextReady)
 
     Spacer(Modifier.size(NoorDimens.Sm))
-    Text(
+    FluentText(
         text = stringResource(R.string.prayer_source),
-        style = MaterialTheme.typography.noorCaption,
-        color = MaterialTheme.colorScheme.outline,
+        style = FluentTheme.typography.noorCaption,
+        color = FluentTheme.colors.outline,
     )
 }
 
 /** Shown when the schedule is being served from the on-device cache. */
 @Composable
 private fun OfflineBadge() {
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    FluentSurface(
+        shape = FluentTheme.shapes.extraLarge,
+        color = FluentTheme.colors.surfaceContainerLow,
+        contentColor = FluentTheme.colors.onSurfaceVariant,
         modifier = Modifier.testTag("prayer_offline_badge"),
     ) {
         Row(
@@ -310,16 +307,16 @@ private fun OfflineBadge() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
         ) {
-            Icon(
+            FluentIcon(
                 imageVector = Icons.Rounded.CloudOff,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = FluentTheme.colors.onSurfaceVariant,
                 modifier = Modifier.size(NoorDimens.Md),
             )
-            Text(
+            FluentText(
                 text = stringResource(R.string.prayer_offline_badge),
-                style = MaterialTheme.typography.noorCaption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.noorCaption,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -336,16 +333,16 @@ private fun PrayerLoadingCard() {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            CircularProgressIndicator(
+            FluentCircularProgressIndicator(
                 modifier = Modifier.size(NoorDimens.Xl),
-                color = MaterialTheme.colorScheme.primary,
+                color = FluentTheme.colors.primary,
                 strokeWidth = 3.dp,
             )
             Spacer(Modifier.size(NoorDimens.Md))
-            Text(
+            FluentText(
                 text = stringResource(R.string.prayer_loading),
-                style = MaterialTheme.typography.noorSecondary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.noorSecondary,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -372,9 +369,9 @@ private fun NextPrayerHero(next: NextPrayerUi.Ready) {
                 alpha = 0.07f,
             )
             Column {
-                Text(
+                FluentText(
                     text = stringResource(R.string.prayer_next_title),
-                    style = MaterialTheme.typography.noorLabel,
+                    style = FluentTheme.typography.noorLabel,
                     color = heroAccent(),
                 )
                 Spacer(Modifier.size(NoorDimens.Md))
@@ -384,31 +381,31 @@ private fun NextPrayerHero(next: NextPrayerUi.Ready) {
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text(
+                    FluentText(
                         text = stringResource(next.prayer.labelRes),
-                        style = MaterialTheme.typography.noorDisplay,
+                        style = FluentTheme.typography.noorDisplay,
                         color = Color.White,
                     )
-                    Text(
+                    FluentText(
                         text = NoorFormatters.prayerTime(next.time),
-                        style = MaterialTheme.typography.displaySmall,
+                        style = FluentTheme.typography.displaySmall,
                         color = Color.White,
                     )
                 }
 
                 Spacer(Modifier.size(NoorDimens.Md))
 
-                Surface(
-                    shape = MaterialTheme.shapes.extraLarge,
+                FluentSurface(
+                    shape = FluentTheme.shapes.extraLarge,
                     color = Color.White.copy(alpha = 0.12f),
                     contentColor = Color.White,
                 ) {
-                    Text(
+                    FluentText(
                         text = stringResource(
                             R.string.prayer_remaining_fmt,
                             NoorFormatters.countdown(next.remaining),
                         ),
-                        style = MaterialTheme.typography.noorLabel,
+                        style = FluentTheme.typography.noorLabel,
                         color = Color.White,
                         modifier = Modifier
                             .padding(horizontal = NoorDimens.Md, vertical = 7.dp)
@@ -466,44 +463,44 @@ private fun PrayerRow(name: PrayerName, time: String, isNext: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm + 2.dp),
     ) {
-        Icon(
+        FluentIcon(
             imageVector = Icons.Rounded.Diamond,
             contentDescription = null,
             tint = if (isNext) {
-                MaterialTheme.colorScheme.primary
+                FluentTheme.colors.primary
             } else {
-                MaterialTheme.colorScheme.outlineVariant
+                FluentTheme.colors.outlineVariant
             },
             modifier = Modifier.size(NoorDimens.Sm),
         )
-        Text(
+        FluentText(
             text = stringResource(name.labelRes),
-            style = MaterialTheme.typography.noorTitle,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = FluentTheme.typography.noorTitle,
+            color = FluentTheme.colors.onSurface,
             modifier = Modifier.weight(1f),
         )
         if (isNext) {
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            FluentSurface(
+                shape = FluentTheme.shapes.extraLarge,
+                color = FluentTheme.colors.primaryContainer,
+                contentColor = FluentTheme.colors.onPrimaryContainer,
             ) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.prayer_next_pill),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = FluentTheme.typography.labelSmall,
+                    color = FluentTheme.colors.onPrimaryContainer,
                     modifier = Modifier.padding(horizontal = NoorDimens.Sm, vertical = 3.dp),
                 )
             }
             Spacer(Modifier.size(NoorDimens.Xs))
         }
-        Text(
+        FluentText(
             text = time,
-            style = MaterialTheme.typography.noorTitle,
+            style = FluentTheme.typography.noorTitle,
             color = if (isNext) {
-                MaterialTheme.colorScheme.primary
+                FluentTheme.colors.primary
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                FluentTheme.colors.onSurfaceVariant
             },
         )
     }

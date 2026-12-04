@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.quran
+package dz.techvision.noor.presentation.quran
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -21,11 +21,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -52,6 +48,7 @@ import dz.techvision.noor.ui.components.NoorSecondaryButton
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.noorLargeTitle
 import dz.techvision.noor.ui.theme.noorTitle
+import dz.techvision.noor.ui.fluent.*
 
 @Composable
 fun QuranScreen(
@@ -119,54 +116,54 @@ private fun QuranHeader(
             horizontalArrangement = Arrangement.spacedBy(NoorDimens.Md),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.quran_title),
-                    style = MaterialTheme.typography.noorLargeTitle,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = FluentTheme.typography.noorLargeTitle,
+                    color = FluentTheme.colors.onSurface,
                 )
                 Spacer(Modifier.size(NoorDimens.Sm))
-                Text(
+                FluentText(
                     text = stringResource(R.string.quran_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
-            IconButton(
+            FluentIconButton(
                 onClick = onSearchClick,
                 modifier = Modifier
                     .size(48.dp)
                     .testTag("quran_search_button")
                     .semantics { contentDescription = searchLabel },
             ) {
-                androidx.compose.material3.Icon(
+                FluentIcon(
                     imageVector = Icons.Rounded.Search,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = FluentTheme.colors.primary,
                 )
             }
-            IconButton(
+            FluentIconButton(
                 onClick = onBookmarksClick,
                 modifier = Modifier
                     .size(48.dp)
                     .testTag("quran_bookmarks_button")
                     .semantics { contentDescription = bookmarksLabel },
             ) {
-                androidx.compose.material3.Icon(
+                FluentIcon(
                     imageVector = Icons.Rounded.Bookmark,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = FluentTheme.colors.primary,
                 )
             }
-            Surface(
+            FluentSurface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                color = FluentTheme.colors.primaryContainer.copy(alpha = 0.65f),
                 modifier = Modifier.size(NoorDimens.IconCircle + 8.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    androidx.compose.material3.Icon(
+                    FluentIcon(
                         imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = FluentTheme.colors.onPrimaryContainer,
                         modifier = Modifier.size(NoorDimens.Xl),
                     )
                 }
@@ -186,15 +183,15 @@ private fun QuranLoadingState() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        CircularProgressIndicator(
+        FluentCircularProgressIndicator(
             modifier = Modifier.size(NoorDimens.Xl),
-            color = MaterialTheme.colorScheme.primary,
+            color = FluentTheme.colors.primary,
         )
         Spacer(Modifier.size(NoorDimens.Md))
-        Text(
+        FluentText(
             text = stringResource(R.string.quran_loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.bodyMedium,
+            color = FluentTheme.colors.onSurfaceVariant,
         )
     }
 }
@@ -270,7 +267,7 @@ private fun SurahListItem(
         surah.nameArabic,
     )
 
-    Surface(
+    FluentSurface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
@@ -280,12 +277,12 @@ private fun SurahListItem(
                 contentDescription = accessibilityLabel
             },
         shape = NoorGlassShapes.Medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.78f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = FluentTheme.colors.surfaceContainerLow.copy(alpha = 0.78f),
+        contentColor = FluentTheme.colors.onSurface,
         tonalElevation = NoorDimens.ElSm,
         border = BorderStroke(
             width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+            color = FluentTheme.colors.outlineVariant.copy(alpha = 0.55f),
         ),
     ) {
         Row(
@@ -297,25 +294,25 @@ private fun SurahListItem(
         ) {
             SurahNumberMedallion(surah.surahNumber)
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FluentText(
                     text = surah.nameArabic,
-                    style = MaterialTheme.typography.noorTitle.copy(textDirection = TextDirection.Rtl),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = FluentTheme.typography.noorTitle.copy(textDirection = TextDirection.Rtl),
+                    color = FluentTheme.colors.onSurface,
                     textAlign = TextAlign.Start,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
+                FluentText(
                     text = surah.nameTransliteration,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = FluentTheme.typography.titleSmall,
+                    color = FluentTheme.colors.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
+                FluentText(
                     text = surah.nameEnglish,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodySmall,
+                    color = FluentTheme.colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -324,22 +321,22 @@ private fun SurahListItem(
                     horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.quran_ayah_count_fmt, surah.ayahCount),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.labelSmall,
+                        color = FluentTheme.colors.onSurfaceVariant,
                     )
-                    Text(
+                    FluentText(
                         text = stringResource(surah.revelationType.labelRes()),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.labelSmall,
+                        color = FluentTheme.colors.onSurfaceVariant,
                     )
                 }
             }
-            androidx.compose.material3.Icon(
+            FluentIcon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = FluentTheme.colors.onSurfaceVariant,
                 modifier = Modifier.size(NoorDimens.Lg),
             )
         }
@@ -348,23 +345,10 @@ private fun SurahListItem(
 
 @Composable
 private fun SurahNumberMedallion(surahNumber: Int) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
-        ),
-        modifier = Modifier.size(NoorDimens.IconCircle),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = surahNumber.toString(),
-                style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Ltr),
-            )
-        }
-    }
+    FluentSurahNumberBadge(
+        number = surahNumber,
+        size = NoorDimens.IconCircle,
+    )
 }
 
 private fun RevelationType.labelRes(): Int = when (this) {

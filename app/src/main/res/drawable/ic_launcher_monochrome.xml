@@ -1,15 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Adaptive monochrome layer, used by themed-icon launchers (Android 13+).
-  The launcher recolours this, so it carries silhouette only: the star without
-  the gold centre, which would otherwise disappear at small sizes.
+  Monochrome adaptive icon layer: the NOOR crescent and star drawn as vector
+  geometry so themed icons can tint the mark. The source artwork itself is
+  never redrawn for the colour layers; this layer only reproduces the mark's
+  silhouette for the system's monochrome treatment.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#000000"
-        android:pathData="M54,22 L59.713,40.206 L76.627,31.373 L67.794,48.287 L86,54 L67.794,59.713 L76.627,76.627 L59.713,67.794 L54,86 L48.287,67.794 L31.373,76.627 L40.206,59.713 L22,54 L40.206,48.287 L31.373,31.373 L48.287,40.206 Z" />
+
+    <group
+        android:translateX="10"
+        android:translateY="14"
+        android:scaleX="3.2"
+        android:scaleY="3.2">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M9,2c-1.05,0 -2.05,0.16 -3,0.46 4.06,1.27 7,5.06 7,9.54 0,4.48 -2.94,8.27 -7,9.54 0.95,0.3 1.95,0.46 3,0.46 5.52,0 10,-4.48 10,-10S14.52,2 9,2z" />
+    </group>
+
+    <group
+        android:translateX="56"
+        android:translateY="42"
+        android:scaleX="1.05"
+        android:scaleY="1.05">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z" />
+    </group>
 </vector>

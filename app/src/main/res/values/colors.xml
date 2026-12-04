@@ -4,8 +4,8 @@
       Only the colours the platform needs before Compose draws its first frame
       live here; the full palette is defined in Kotlin under ui/theme/Color.kt.
       window_background avoids a pale flash while the Activity starts, and
-      splash_background matches the launcher/splash dark forest green.
+      splash_background matches the brand teal of the supplied NOOR mark.
     -->
-    <color name="window_background">#FBF9F4</color>
-    <color name="splash_background">#062813</color>
+    <color name="window_background">#F3F5F4</color>
+    <color name="splash_background">#0B3B42</color>
 </resources>

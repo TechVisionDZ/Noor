@@ -44,6 +44,16 @@ object PrayerNotifications {
      */
     fun showPrayerTime(context: Context, prayerName: PrayerName): Boolean {
         if (!canPostNotifications(context)) return false
+        // Checked inline as well as in canPostNotifications: the notification
+        // call must be guarded within the same scope, and a revocation between
+        // the two checks would otherwise throw.
+        if (ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
         return runCatching {
             NotificationChannels.createChannels(context)
             NotificationManagerCompat.from(context).notify(

@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -7,19 +7,20 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import dz.techvision.noor.ui.theme.LocalNoorIsDark
+import dz.techvision.noor.ui.fluent.FluentElevation
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.NoorGlassBorderDark
 import dz.techvision.noor.ui.theme.NoorGlassBorderLight
 import dz.techvision.noor.ui.theme.NoorGlassDark
 import dz.techvision.noor.ui.theme.NoorGlassLight
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * The Noor card.
@@ -34,22 +35,22 @@ import dz.techvision.noor.ui.theme.NoorGlassLight
 @Composable
 fun NoorGlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.large,
-    elevation: Dp = NoorDimens.ElSm,
+    shape: Shape = FluentTheme.shapes.large,
+    elevation: Dp = FluentElevation.level0,
     onClick: (() -> Unit)? = null,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    containerColor: Color = FluentTheme.colors.surfaceContainerLow,
+    borderColor: Color = FluentTheme.colors.outlineVariant,
     contentPadding: PaddingValues = PaddingValues(NoorDimens.Lg),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
-        onClick = onClick ?: {},
+    FluentSurface(
+        onClick = onClick,
         enabled = onClick != null,
         modifier = modifier,
         shape = shape,
         color = containerColor,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = elevation,
+        contentColor = FluentTheme.colors.onSurface,
+        shadowElevation = elevation,
         border = BorderStroke(NoorDimens.Hairline, borderColor),
     ) {
         Column(
@@ -70,15 +71,15 @@ fun NoorGlassCard(
 @Composable
 fun NoorGlassSurface(
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = FluentTheme.shapes.large,
     content: @Composable () -> Unit,
 ) {
     val dark = LocalNoorIsDark.current
-    Surface(
+    FluentSurface(
         modifier = modifier,
         shape = shape,
         color = if (dark) NoorGlassDark else NoorGlassLight,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentColor = FluentTheme.colors.onSurface,
         border = BorderStroke(
             NoorDimens.Hairline,
             if (dark) NoorGlassBorderDark else NoorGlassBorderLight,

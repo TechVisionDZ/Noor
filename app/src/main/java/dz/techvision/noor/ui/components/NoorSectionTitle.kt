@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.noorTitle
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * Section heading: a small blue icon, the title, and a hairline rule.
@@ -40,17 +39,17 @@ fun NoorSectionTitle(
             modifier = Modifier.padding(horizontal = NoorDimens.Xs),
         ) {
             if (icon != null) {
-                Icon(
+                FluentIcon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = FluentTheme.colors.primary,
                     modifier = Modifier.size(NoorDimens.Md + 2.dp),
                 )
             }
-            Text(
+            FluentText(
                 text = title,
-                style = MaterialTheme.typography.noorTitle,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.noorTitle,
+                color = FluentTheme.colors.onSurface,
                 modifier = if (trailing == null) {
                     Modifier.weight(1f, fill = false)
                 } else {
@@ -62,7 +61,7 @@ fun NoorSectionTitle(
             }
         }
         Spacer(Modifier.height(NoorDimens.Sm))
-        NoorOrnamentalDivider()
+        FluentDivider()
     }
 }
 

@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.qibla
+package dz.techvision.noor.presentation.qibla
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -7,8 +7,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,6 +30,7 @@ import dz.techvision.noor.ui.theme.NoorGold
 import dz.techvision.noor.ui.theme.NoorGoldLight
 import kotlin.math.cos
 import kotlin.math.sin
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * Circular Qibla compass drawn with the Noor palette.
@@ -59,12 +59,12 @@ fun NoorQiblaCompass(
     )
 
     val dark = LocalNoorIsDark.current
-    val outline = MaterialTheme.colorScheme.outline
-    val outlineVariant = MaterialTheme.colorScheme.outlineVariant
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
-    val primary = MaterialTheme.colorScheme.primary
-    val dialFill = MaterialTheme.colorScheme.surfaceContainerLow
+    val outline = FluentTheme.colors.outline
+    val outlineVariant = FluentTheme.colors.outlineVariant
+    val onSurface = FluentTheme.colors.onSurface
+    val onSurfaceVariant = FluentTheme.colors.onSurfaceVariant
+    val primary = FluentTheme.colors.primary
+    val dialFill = FluentTheme.colors.surfaceContainerLow
     val gold = if (dark) NoorGoldLight else NoorGold
 
     // East and West anchors sit on the *physical* right/left edges, where the
@@ -183,38 +183,38 @@ fun NoorQiblaCompass(
             // (not `Alignment.CenterStart/CenterEnd`, which follow RTL and
             // would swap the two sides in Arabic): East always sits on the
             // physical right, West on the physical left.
-            Text(
+            FluentText(
                 text = stringResource(R.string.qibla_north),
                 color = onSurface,
-                style = MaterialTheme.typography.labelLarge,
+                style = FluentTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = NoorDimens.Xs + 6.dp),
             )
-            Text(
+            FluentText(
                 text = stringResource(R.string.qibla_east),
                 color = onSurfaceVariant,
-                style = MaterialTheme.typography.labelLarge,
+                style = FluentTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.align(eastAlignment),
             )
-            Text(
+            FluentText(
                 text = stringResource(R.string.qibla_south),
                 color = onSurfaceVariant,
-                style = MaterialTheme.typography.labelLarge,
+                style = FluentTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = NoorDimens.Xs + 6.dp),
             )
-            Text(
+            FluentText(
                 text = stringResource(R.string.qibla_west),
                 color = onSurfaceVariant,
-                style = MaterialTheme.typography.labelLarge,
+                style = FluentTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.align(westAlignment),
             )
         }
 
         // Center hub: a small Kaaba-inspired marker in gold.
-        val hubFill = MaterialTheme.colorScheme.surface
+        val hubFill = FluentTheme.colors.surface
         Canvas(Modifier.fillMaxSize()) {
             val radius = size.minDimension / 2f
             val center = Offset(size.width / 2f, size.height / 2f)

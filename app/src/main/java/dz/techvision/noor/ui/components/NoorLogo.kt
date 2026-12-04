@@ -1,12 +1,13 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,35 +18,31 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dz.techvision.noor.R
-import dz.techvision.noor.ui.theme.LocalNoorIsDark
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.noorCaption
 import dz.techvision.noor.ui.theme.noorLargeTitle
+import dz.techvision.noor.ui.fluent.*
 
 /**
- * The Noor mark: an eight-point khatam star with a gold centre, drawn as a
- * vector so it stays sharp from a 16dp in-list icon up to a full-bleed splash.
+ * The NOOR mark: the supplied crescent-and-star artwork, generated into
+ * density-aware assets by `tools/branding/GenerateIcons.java`.
  *
- * Two colour variants exist because the mark sits on both the light page and
- * the midnight page; the variant follows the *resolved* theme, so pinning Dark
- * while the system is Light still picks the light-on-dark artwork.
- *
- * [onDarkSurface] forces the light artwork for the places that sit on a deep
- * blue backdrop regardless of the user's theme (onboarding).
+ * One asset serves both themes because the mark carries its own deep teal and
+ * gold colours and reads on both the light and dark page. It is never redrawn
+ * or recoloured here; the artwork stays exactly as supplied.
  */
 @Composable
 fun NoorLogo(
     modifier: Modifier = Modifier,
     size: Dp = NoorDimens.Logo,
-    onDarkSurface: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") onDarkSurface: Boolean = false,
 ) {
-    val dark = LocalNoorIsDark.current
     Image(
-        painter = painterResource(
-            if (dark || onDarkSurface) R.drawable.noor_mark_dark else R.drawable.noor_mark,
-        ),
+        painter = painterResource(R.drawable.noor_logo),
         contentDescription = null,
-        modifier = modifier.size(size),
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape),
         contentScale = ContentScale.Fit,
     )
 }
@@ -59,10 +56,10 @@ fun NoorWordmark(
     modifier: Modifier = Modifier,
     onDarkSurface: Boolean = false,
 ) {
-    Text(
+    FluentText(
         text = stringResource(R.string.app_name),
-        style = MaterialTheme.typography.noorLargeTitle,
-        color = if (onDarkSurface) Color.White else MaterialTheme.colorScheme.primary,
+        style = FluentTheme.typography.noorLargeTitle,
+        color = if (onDarkSurface) Color.White else FluentTheme.colors.primary,
         modifier = modifier,
     )
 }
@@ -109,13 +106,13 @@ fun NoorFullLogo(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             NoorWordmark(onDarkSurface = onDarkSurface)
             if (tagline != null) {
-                Text(
+                FluentText(
                     text = tagline,
-                    style = MaterialTheme.typography.noorCaption,
+                    style = FluentTheme.typography.noorCaption,
                     color = if (onDarkSurface) {
                         Color.White.copy(alpha = 0.74f)
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        FluentTheme.colors.onSurfaceVariant
                     },
                 )
             }

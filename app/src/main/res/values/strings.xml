@@ -339,4 +339,69 @@
     <string name="notification_exact_alarm_status_allowed">يمكن ضبط المنبهات الدقيقة</string>
     <string name="notification_exact_alarm_status_blocked">المنبهات الدقيقة غير مسموح بها — قد يتأخر التنبيه</string>
     <string name="notification_exact_alarm_grant">السماح</string>
+
+    <!-- NOOR update system and app sharing -->
+    <string name="settings_section_updates">التحديثات والمشاركة</string>
+    <string name="settings_update_title">تحديث التطبيق</string>
+    <string name="settings_update_current_version">الإصدار المثبّت %1$s</string>
+    <string name="settings_update_available_badge">يتوفر تحديث</string>
+    <string name="settings_update_mandatory_badge">مطلوب</string>
+    <string name="settings_share_title">مشاركة التطبيق</string>
+    <string name="settings_share_subtitle">أخبر الآخرين عن نور</string>
+    <string name="share_chooser_title">مشاركة نور</string>
+    <string name="share_message">اكتشف نور!
+
+حمّل التطبيق:
+%1$s</string>
+    <string name="share_unavailable">لا يوجد تطبيق لمشاركة نور.</string>
+    <string name="update_screen_title">تحديث التطبيق</string>
+    <string name="update_current_version_label">الإصدار المثبّت</string>
+    <string name="update_current_version_value">الإصدار %1$s (رقم البناء %2$d)</string>
+    <string name="update_latest_version_label">أحدث إصدار</string>
+    <string name="update_released_on_label">تاريخ النشر</string>
+    <string name="update_download_size_label">حجم التنزيل</string>
+    <string name="update_release_notes_title">ما الجديد</string>
+    <string name="update_no_release_notes">لا توجد ملاحظات لهذا الإصدار.</string>
+    <string name="update_checking">جارٍ التحقق من التحديثات…</string>
+    <string name="update_check_again">تحقق مرة أخرى</string>
+    <string name="update_last_checked">آخر تحقق %1$s</string>
+    <string name="update_never_checked">لم يتم التحقق بعد</string>
+    <string name="update_available_title">الإصدار %1$s متاح</string>
+    <string name="update_up_to_date_title">لديك أحدث إصدار</string>
+    <string name="update_up_to_date_body">نور %1$s هو أحدث إصدار.</string>
+    <string name="update_mandatory_notice">هذا التحديث مطلوب لمواصلة استخدام نور.</string>
+    <string name="update_download_install">تنزيل وتثبيت</string>
+    <string name="update_retry_update">إعادة المحاولة</string>
+    <string name="update_cancel">إلغاء</string>
+    <string name="update_retry">إعادة المحاولة</string>
+    <string name="update_downloading">جارٍ التنزيل… %1$s من %2$s</string>
+    <string name="update_downloading_unknown">جارٍ التنزيل… %1$s</string>
+    <string name="update_awaiting_confirmation">أكّد التثبيت في نافذة أندرويد.</string>
+    <string name="update_install_permission_title">اسمح بالتثبيت من نور</string>
+    <string name="update_install_permission_body">يحتاج أندرويد إلى إذنك لتثبيت التحديث الذي تم تنزيله.</string>
+    <string name="update_open_permission_settings">فتح الإعدادات</string>
+    <string name="update_error_title">تعذّر إكمال التحديث</string>
+    <string name="update_error_network_title">تعذّر الوصول إلى GitHub</string>
+    <string name="update_error_network_body">تحقق من اتصالك وحاول مرة أخرى. لم يتم اتخاذ أي قرار بشأن التحديث.</string>
+    <string name="update_error_offline_mandatory">أنت غير متصل. تم تأكيد تحديث مطلوب سابقًا ولا يزال مطلوبًا.</string>
+    <string name="update_error_metadata_title">معلومات الإصدار غير مكتملة</string>
+    <string name="update_error_metadata_body">الإصدار المنشور يفتقد بيانات تحديث صالحة، لذلك لم يُعرض. %1$s</string>
+    <string name="update_error_no_release_title">لا يوجد إصدار منشور</string>
+    <string name="update_error_no_release_body">لم يتم العثور على إصدار منشور لنور.</string>
+    <string name="update_error_http_title">استجابة غير متوقعة من GitHub</string>
+    <string name="update_error_http_body">أعاد GitHub رمز الحالة %1$d. حاول مرة أخرى لاحقًا.</string>
+    <string name="update_error_rate_limit_title">تم تقييد الطلبات مؤقتًا</string>
+    <string name="update_error_rate_limit_body">يقوم GitHub بتقييد الطلبات مؤقتًا. حاول مرة أخرى بعد قليل.</string>
+    <string name="update_error_download">فشل التنزيل. يمكنك إعادة المحاولة بأمان.</string>
+    <string name="update_error_checksum">الملف الذي تم تنزيله لا يطابق بصمة التحقق المنشورة، لذلك حُذف.</string>
+    <string name="update_error_package">الملف الذي تم تنزيله ليس حزمة نور.</string>
+    <string name="update_error_downgrade">سيؤدي هذا الملف إلى خفض إصدار نور، لذلك رُفض.</string>
+    <string name="update_error_signature">الملف الذي تم تنزيله غير موقّع بمفتاح نور. تم منع التثبيت.</string>
+    <string name="update_error_install">تعذّر على أندرويد تثبيت التحديث.</string>
+    <string name="update_error_install_detail">تعذّر على أندرويد تثبيت التحديث: %1$s</string>
+    <string name="update_mandatory_screen_title">التحديث مطلوب</string>
+    <string name="update_mandatory_screen_body">لم يعد الإصدار المثبّت من نور مدعومًا. ثبّت الإصدار %1$s للمتابعة.</string>
+    <string name="update_mandatory_why">يتضمن هذا التحديث تغييرات مطلوبة ولا يمكن تجاوزه.</string>
+    <string name="update_mandatory_required_version">رقم البناء المطلوب: %1$d</string>
+    <string name="update_mandatory_footer">يُفتح التطبيق تلقائيًا بعد تثبيت الإصدار المطلوب.</string>
 </resources>

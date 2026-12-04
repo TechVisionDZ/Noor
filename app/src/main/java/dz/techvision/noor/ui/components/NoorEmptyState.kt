@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,10 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +19,7 @@ import dz.techvision.noor.ui.theme.NoorAccent
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.noorSecondary
 import dz.techvision.noor.ui.theme.noorTitle
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * Polished empty / "coming soon" state.
@@ -45,16 +43,16 @@ fun NoorEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shape = MaterialTheme.shapes.extraLarge,
+        FluentSurface(
+            color = FluentTheme.colors.primaryContainer,
+            shape = FluentTheme.shapes.extraLarge,
             modifier = Modifier.size(NoorDimens.IconCircle + 20.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
+                FluentIcon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = FluentTheme.colors.onPrimaryContainer,
                     modifier = Modifier.size(NoorDimens.Xl),
                 )
             }
@@ -62,19 +60,19 @@ fun NoorEmptyState(
 
         Spacer(Modifier.height(NoorDimens.Lg))
 
-        Text(
+        FluentText(
             text = title,
-            style = MaterialTheme.typography.noorTitle,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = FluentTheme.typography.noorTitle,
+            color = FluentTheme.colors.onSurface,
             textAlign = TextAlign.Center,
         )
 
         if (description != null) {
             Spacer(Modifier.height(NoorDimens.Sm))
-            Text(
+            FluentText(
                 text = description,
-                style = MaterialTheme.typography.noorSecondary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.noorSecondary,
+                color = FluentTheme.colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(max = NoorDimens.ReadableWidthMax),
             )
@@ -88,7 +86,7 @@ fun NoorEmptyState(
         Spacer(Modifier.height(NoorDimens.Lg))
         NoorOrnamentalDivider(
             modifier = Modifier.widthIn(max = 140.dp),
-            color = MaterialTheme.colorScheme.outline,
+            color = FluentTheme.colors.outline,
             accent = NoorAccent.Decorative,
         )
     }

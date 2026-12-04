@@ -44,6 +44,8 @@ import dz.techvision.noor.presentation.settings.PermissionsDetailsScreen
 import dz.techvision.noor.presentation.settings.PrivacyPolicyScreen
 import dz.techvision.noor.presentation.settings.SettingsScreen
 import dz.techvision.noor.presentation.tasbih.TasbihScreen
+import dz.techvision.noor.presentation.update.UpdateScreen
+import dz.techvision.noor.presentation.update.UpdateViewModel
 import dz.techvision.noor.presentation.tasbih.TasbihViewModel
 import dz.techvision.noor.services.ServiceLocator
 
@@ -54,6 +56,7 @@ fun NoorNavHost(
     contentPadding: PaddingValues,
     settings: AppSettings,
     prayerViewModel: PrayerViewModel,
+    updateViewModel: UpdateViewModel,
     onLanguageSelected: (Language) -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
     onCalculationMethodSelected: (CalculationMethod) -> Unit = {},
@@ -251,8 +254,11 @@ fun NoorNavHost(
                 )
             }
             composable(NoorDestinations.SETTINGS) {
+                val updateState by updateViewModel.state.collectAsStateWithLifecycle()
                 SettingsScreen(
                     language = currentSettings.language,
+                    updateState = updateState,
+                    onOpenUpdate = { navController.navigate(NoorDestinations.SETTINGS_UPDATE) },
                     themeMode = currentSettings.themeMode,
                     calculationMethod = currentSettings.calculationMethod,
                     asrSchool = currentSettings.asrSchool,
@@ -269,6 +275,13 @@ fun NoorNavHost(
                     onOpenPrivacy = { navController.navigate(NoorDestinations.SETTINGS_PRIVACY) },
                     onOpenPermissions = { navController.navigate(NoorDestinations.SETTINGS_PERMISSIONS) },
                     onOpenNotifications = { navController.navigate(NoorDestinations.SETTINGS_NOTIFICATIONS) },
+                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                )
+            }
+            composable(NoorDestinations.SETTINGS_UPDATE) {
+                UpdateScreen(
+                    viewModel = updateViewModel,
+                    onBack = { navController.popBackStack() },
                     modifier = Modifier.fillMaxSize().padding(currentContentPadding),
                 )
             }

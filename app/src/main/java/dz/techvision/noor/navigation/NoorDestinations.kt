@@ -29,6 +29,7 @@ object NoorDestinations {
     const val QIBLA = "qibla"
     const val TASBIH = "tasbih"
     const val SETTINGS = "settings"
+    const val SETTINGS_UPDATE = "settings/update"
     const val SETTINGS_ABOUT = "settings/about"
     const val SETTINGS_PRIVACY = "settings/privacy"
     const val SETTINGS_PERMISSIONS = "settings/permissions"

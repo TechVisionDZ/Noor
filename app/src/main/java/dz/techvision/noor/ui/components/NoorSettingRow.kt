@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -14,10 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,12 +24,13 @@ import androidx.compose.ui.unit.dp
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.noorBody
 import dz.techvision.noor.ui.theme.noorCaption
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * A tappable row used in Settings: icon chip, title (and optional subtitle),
  * trailing slot, and a disclosure chevron when clickable.
  *
- * Colours come from the active [MaterialTheme.colorScheme] rather than from
+ * Colours come from the active [FluentTheme.colors] rather than from
  * `isSystemInDarkTheme()`, so a row stays correct when the user pins Light or
  * Dark independently of the system setting.
  */
@@ -45,16 +43,16 @@ fun NoorSettingRow(
     onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
 ) {
-    val shape = MaterialTheme.shapes.medium
+    val shape = FluentTheme.shapes.medium
 
-    Surface(
+    FluentSurface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = FluentTheme.colors.surfaceContainerLow,
+        contentColor = FluentTheme.colors.onSurface,
         border = BorderStroke(
             NoorDimens.Hairline,
-            MaterialTheme.colorScheme.outlineVariant,
+            FluentTheme.colors.outlineVariant,
         ),
     ) {
         Row(
@@ -70,37 +68,29 @@ fun NoorSettingRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = CircleShape,
-                    modifier = Modifier.size(NoorDimens.Md + 10.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(NoorDimens.Md),
-                        )
-                    }
-                }
+                FluentIconTile(
+                    imageVector = icon,
+                    contentDescription = null,
+                    size = 40.dp,
+                    iconSize = 20.dp,
+                )
                 Spacer(Modifier.width(NoorDimens.Md))
             }
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FluentText(
                     text = title,
-                    style = MaterialTheme.typography.noorBody,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = FluentTheme.typography.noorBody,
+                    color = FluentTheme.colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (subtitle != null) {
                     Spacer(Modifier.height(2.dp))
-                    Text(
+                    FluentText(
                         text = subtitle,
-                        style = MaterialTheme.typography.noorCaption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.noorCaption,
+                        color = FluentTheme.colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -112,11 +102,11 @@ fun NoorSettingRow(
                 trailing()
             } else if (onClick != null) {
                 Spacer(Modifier.width(NoorDimens.Sm))
-                Icon(
+                FluentIcon(
                     // AutoMirrored so the chevron points the right way in RTL.
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    tint = FluentTheme.colors.onSurfaceVariant.copy(alpha = 0.7f),
                 )
             }
         }

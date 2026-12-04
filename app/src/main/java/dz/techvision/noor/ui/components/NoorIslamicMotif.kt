@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.MaterialTheme
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * A restrained geometric lattice — an eight-point-star rhythm drawn with
@@ -21,7 +21,7 @@ import androidx.compose.material3.MaterialTheme
 @Composable
 fun NoorIslamicMotif(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.primary,
+    color: Color = FluentTheme.colors.primary,
     alpha: Float = 0.05f,
 ) {
     Canvas(modifier = modifier) {

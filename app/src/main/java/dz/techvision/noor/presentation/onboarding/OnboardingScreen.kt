@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.onboarding
+package dz.techvision.noor.presentation.onboarding
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,10 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -57,6 +54,7 @@ import dz.techvision.noor.ui.theme.noorLargeTitle
 import dz.techvision.noor.ui.theme.noorSecondary
 import dz.techvision.noor.ui.theme.noorTitle
 import kotlinx.coroutines.launch
+import dz.techvision.noor.ui.fluent.*
 
 private const val ONBOARDING_PAGE_COUNT = 3
 
@@ -158,9 +156,9 @@ private fun BrandPage() {
 
         Spacer(Modifier.height(NoorDimens.Lg))
 
-        Text(
+        FluentText(
             text = stringResource(R.string.onboarding_tagline),
-            style = MaterialTheme.typography.noorSecondary,
+            style = FluentTheme.typography.noorSecondary,
             color = Color.White.copy(alpha = 0.82f),
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = NoorDimens.ReadableWidthMax),
@@ -180,9 +178,9 @@ private fun FeaturesPage() {
     ) {
         Spacer(Modifier.height(NoorDimens.Lg))
 
-        Text(
+        FluentText(
             text = stringResource(R.string.onboarding_features_title),
-            style = MaterialTheme.typography.noorLargeTitle,
+            style = FluentTheme.typography.noorLargeTitle,
             color = Color.White,
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -220,11 +218,11 @@ private fun FeaturesPage() {
  *  because it derives its colours from the app theme rather than the backdrop. */
 @Composable
 private fun FeatureRow(icon: ImageVector, title: String, description: String) {
-    Surface(
+    FluentSurface(
         modifier = Modifier
             .fillMaxWidth()
             .widthIn(max = NoorDimens.ReadableWidthMax),
-        shape = MaterialTheme.shapes.medium,
+        shape = FluentTheme.shapes.medium,
         color = Color.White.copy(alpha = 0.08f),
         contentColor = Color.White,
         border = BorderStroke(NoorDimens.Hairline, Color.White.copy(alpha = 0.16f)),
@@ -234,14 +232,14 @@ private fun FeatureRow(icon: ImageVector, title: String, description: String) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NoorDimens.Md),
         ) {
-            Surface(
+            FluentSurface(
                 color = Color.White.copy(alpha = 0.14f),
                 shape = CircleShape,
                 contentColor = heroAccent(),
                 modifier = Modifier.size(NoorDimens.Md + 10.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(
+                    FluentIcon(
                         imageVector = icon,
                         contentDescription = null,
                         modifier = Modifier.size(NoorDimens.Md),
@@ -250,17 +248,17 @@ private fun FeatureRow(icon: ImageVector, title: String, description: String) {
             }
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FluentText(
                     text = title,
-                    style = MaterialTheme.typography.noorTitle,
+                    style = FluentTheme.typography.noorTitle,
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(2.dp))
-                Text(
+                FluentText(
                     text = description,
-                    style = MaterialTheme.typography.noorCaption,
+                    style = FluentTheme.typography.noorCaption,
                     color = Color.White.copy(alpha = 0.74f),
                 )
             }
@@ -283,9 +281,9 @@ private fun LanguagePage(
     ) {
         Spacer(Modifier.height(NoorDimens.Xl))
 
-        Text(
+        FluentText(
             text = stringResource(R.string.onboarding_language_title),
-            style = MaterialTheme.typography.noorLargeTitle,
+            style = FluentTheme.typography.noorLargeTitle,
             color = Color.White,
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = NoorDimens.ReadableWidthMax),
@@ -315,7 +313,7 @@ private fun OnboardingLanguageChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Surface(
+    FluentSurface(
         modifier = Modifier.clickable(onClick = onClick),
         shape = CircleShape,
         color = if (selected) Color.White else Color.White.copy(alpha = 0.10f),
@@ -325,9 +323,9 @@ private fun OnboardingLanguageChip(
             if (selected) Color.White else Color.White.copy(alpha = 0.28f),
         ),
     ) {
-        Text(
+        FluentText(
             text = label,
-            style = MaterialTheme.typography.noorLabel,
+            style = FluentTheme.typography.noorLabel,
             color = if (selected) NoorHeroBottom else Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

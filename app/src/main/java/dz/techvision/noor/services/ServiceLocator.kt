@@ -33,10 +33,18 @@ import dz.techvision.noor.domain.repository.ReadingProgressRepository
 import dz.techvision.noor.domain.repository.SettingsRepository
 import dz.techvision.noor.domain.repository.TasbihRepository
 import dz.techvision.noor.domain.usecase.ObserveSettingsUseCase
+import dz.techvision.noor.update.ApkDownloadManager
+import dz.techvision.noor.update.ApkInstallationManager
+import dz.techvision.noor.update.ApkIntegrityVerifier
+import dz.techvision.noor.update.GitHubReleaseRepository
+import dz.techvision.noor.update.UpdateConfig
+import dz.techvision.noor.update.UpdateManager
+import dz.techvision.noor.update.UpdatePreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 
 /**
  * Minimal manual dependency container. Keeps Phase 0 free of a DI
@@ -166,5 +174,33 @@ object ServiceLocator {
 
     /** Lightweight; constructed per Qibla screen so sensors only run while it is open. */
     fun headingSensor(context: Context): HeadingSensor = HeadingSensor(context)
+
+    // ---------------------------------------------------------------------
+    // Application updates (GitHub Releases)
+    // ---------------------------------------------------------------------
+
+    /**
+     * Dedicated client: update traffic has its own timeouts and must never be
+     * logged, so location-redacted prayer logging and download streaming stay
+     * independent.
+     */
+    private val updateHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(UpdateConfig.CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(UpdateConfig.DOWNLOAD_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /** One manager for the whole process, so the mandatory gate survives screens. */
+    val updateManager: UpdateManager by lazy {
+        UpdateManager(
+            context = appContext,
+            repository = GitHubReleaseRepository(updateHttpClient),
+            downloadManager = ApkDownloadManager(appContext, updateHttpClient),
+            verifier = ApkIntegrityVerifier(appContext),
+            installer = ApkInstallationManager(appContext),
+            preferences = UpdatePreferences(appContext),
+        )
+    }
 }
 

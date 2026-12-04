@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -18,10 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,6 +36,7 @@ import dz.techvision.noor.ui.theme.NoorGlassBorderDark
 import dz.techvision.noor.ui.theme.NoorGlassBorderLight
 import dz.techvision.noor.ui.theme.NoorGlassDark
 import dz.techvision.noor.ui.theme.NoorGlassLight
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * The Noor bottom navigation.
@@ -56,9 +54,9 @@ fun NoorBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val dark = LocalNoorIsDark.current
-    val scheme = MaterialTheme.colorScheme
+    val scheme = FluentTheme.colors
 
-    Surface(
+    FluentSurface(
         modifier = modifier.fillMaxWidth(),
         color = if (dark) NoorGlassDark else NoorGlassLight,
         contentColor = scheme.onSurface,
@@ -98,7 +96,7 @@ private fun NoorBottomBarItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = FluentTheme.colors
 
     val contentColor by animateColorAsState(
         targetValue = if (selected) scheme.primary else scheme.onSurfaceVariant,
@@ -136,11 +134,11 @@ private fun NoorBottomBarItem(
             modifier = Modifier
                 .width(indicatorWidth.coerceAtLeast(NoorDimens.BottomBarIndicatorWidth))
                 .height(NoorDimens.BottomBarIndicatorHeight)
-                .clip(MaterialTheme.shapes.extraLarge)
+                .clip(FluentTheme.shapes.extraLarge)
                 .background(indicatorColor),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
+            FluentIcon(
                 imageVector = icon.icon,
                 contentDescription = null,
                 tint = contentColor,
@@ -150,9 +148,9 @@ private fun NoorBottomBarItem(
 
         Spacer(Modifier.height(3.dp))
 
-        Text(
+        FluentText(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
+            style = FluentTheme.typography.labelSmall,
             color = contentColor,
             textAlign = TextAlign.Center,
             maxLines = 1,

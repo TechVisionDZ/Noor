@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,20 +9,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.Dp
+import dz.techvision.noor.ui.fluent.FluentTheme
 import dz.techvision.noor.ui.theme.NoorDimens
 
 /**
  * Standard full-screen container.
  *
- * Draws a very soft vertical wash instead of a flat fill — enough to stop the
- * page reading as a dead rectangle, shallow enough that no text contrast is
- * affected. Applies the Noor spacing rhythm and, when [scrollable], the
- * vertical scroll.
+ * A flat Fluent canvas: layering is expressed by the cards and surfaces placed
+ * on top, not by a background gradient, so text contrast is predictable in
+ * both themes.
  */
 @Composable
 fun NoorScreenContainer(
@@ -32,15 +30,10 @@ fun NoorScreenContainer(
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(NoorDimens.Lg),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(scheme.background, scheme.surfaceContainerLow),
-                ),
-            ),
+            .background(FluentTheme.colors.background),
     ) {
         Column(
             modifier = Modifier
@@ -59,4 +52,3 @@ fun NoorScreenContainer(
         }
     }
 }
-

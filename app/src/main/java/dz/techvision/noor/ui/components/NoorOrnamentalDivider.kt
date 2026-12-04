@@ -1,9 +1,9 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.dp
 import dz.techvision.noor.ui.theme.NoorDimens
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * Section divider: a pair of hairline rules meeting a small diamond.
@@ -22,7 +23,7 @@ import dz.techvision.noor.ui.theme.NoorDimens
 @Composable
 fun NoorOrnamentalDivider(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.outline,
+    color: Color = FluentTheme.colors.outline,
     accent: Color = color,
 ) {
     Canvas(

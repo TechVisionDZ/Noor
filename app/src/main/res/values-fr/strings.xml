@@ -339,4 +339,69 @@
     <string name="notification_exact_alarm_status_blocked">Les alarmes exactes sont bloquées — les alertes de prière peuvent être retardées</string>
     <string name="notification_exact_alarm_grant">Autoriser</string>
     <string name="adhan_audio_attribution">Enregistrement de l\'Adhan : Beautiful_adhan.ogg par Adam-synagda · Wikimedia Commons · CC0 1.0 Universal</string>
+
+    <!-- NOOR update system and app sharing -->
+    <string name="settings_section_updates">Mises à jour et partage</string>
+    <string name="settings_update_title">Mettre à jour l\'application</string>
+    <string name="settings_update_current_version">Version installée %1$s</string>
+    <string name="settings_update_available_badge">Mise à jour disponible</string>
+    <string name="settings_update_mandatory_badge">Obligatoire</string>
+    <string name="settings_share_title">Partager l\'application</string>
+    <string name="settings_share_subtitle">Faire découvrir NOOR</string>
+    <string name="share_chooser_title">Partager NOOR</string>
+    <string name="share_message">Découvrez NOOR !
+
+Téléchargez l\'application :
+%1$s</string>
+    <string name="share_unavailable">Aucune application disponible pour partager NOOR.</string>
+    <string name="update_screen_title">Mise à jour</string>
+    <string name="update_current_version_label">Version installée</string>
+    <string name="update_current_version_value">Version %1$s (build %2$d)</string>
+    <string name="update_latest_version_label">Dernière version</string>
+    <string name="update_released_on_label">Publiée le</string>
+    <string name="update_download_size_label">Taille du téléchargement</string>
+    <string name="update_release_notes_title">Nouveautés</string>
+    <string name="update_no_release_notes">Cette version n\'a pas de notes.</string>
+    <string name="update_checking">Recherche de mises à jour…</string>
+    <string name="update_check_again">Vérifier à nouveau</string>
+    <string name="update_last_checked">Dernière vérification %1$s</string>
+    <string name="update_never_checked">Pas encore vérifié</string>
+    <string name="update_available_title">La version %1$s est disponible</string>
+    <string name="update_up_to_date_title">Vous êtes à jour</string>
+    <string name="update_up_to_date_body">NOOR %1$s est la dernière version.</string>
+    <string name="update_mandatory_notice">Cette mise à jour est obligatoire pour continuer à utiliser NOOR.</string>
+    <string name="update_download_install">Télécharger et installer</string>
+    <string name="update_retry_update">Réessayer</string>
+    <string name="update_cancel">Annuler</string>
+    <string name="update_retry">Réessayer</string>
+    <string name="update_downloading">Téléchargement… %1$s sur %2$s</string>
+    <string name="update_downloading_unknown">Téléchargement… %1$s</string>
+    <string name="update_awaiting_confirmation">Confirmez l\'installation dans la fenêtre Android.</string>
+    <string name="update_install_permission_title">Autoriser l\'installation depuis NOOR</string>
+    <string name="update_install_permission_body">Android a besoin de votre autorisation pour installer la mise à jour téléchargée.</string>
+    <string name="update_open_permission_settings">Ouvrir les réglages</string>
+    <string name="update_error_title">La mise à jour n\'a pas pu être terminée</string>
+    <string name="update_error_network_title">Impossible de joindre GitHub</string>
+    <string name="update_error_network_body">Vérifiez votre connexion et réessayez. Aucune décision de mise à jour n\'a été prise.</string>
+    <string name="update_error_offline_mandatory">Vous êtes hors ligne. Une mise à jour obligatoire a été confirmée précédemment et reste obligatoire.</string>
+    <string name="update_error_metadata_title">Les informations de version sont incomplètes</string>
+    <string name="update_error_metadata_body">La version publiée ne contient pas de métadonnées valides ; elle n\'a pas été proposée. %1$s</string>
+    <string name="update_error_no_release_title">Aucune version publiée</string>
+    <string name="update_error_no_release_body">Aucune version publiée de NOOR n\'a été trouvée.</string>
+    <string name="update_error_http_title">Réponse inattendue de GitHub</string>
+    <string name="update_error_http_body">GitHub a renvoyé le statut %1$d. Réessayez plus tard.</string>
+    <string name="update_error_rate_limit_title">Requêtes temporairement limitées</string>
+    <string name="update_error_rate_limit_body">GitHub limite temporairement les requêtes. Réessayez dans un moment.</string>
+    <string name="update_error_download">Le téléchargement a échoué. Vous pouvez réessayer sans risque.</string>
+    <string name="update_error_checksum">Le fichier téléchargé ne correspond pas à son empreinte publiée et a été supprimé.</string>
+    <string name="update_error_package">Le fichier téléchargé n\'est pas un paquet NOOR.</string>
+    <string name="update_error_downgrade">Ce fichier rétrograderait NOOR, il a donc été refusé.</string>
+    <string name="update_error_signature">Le fichier téléchargé n\'est pas signé par la clé de NOOR. L\'installation a été bloquée.</string>
+    <string name="update_error_install">Android n\'a pas pu installer la mise à jour.</string>
+    <string name="update_error_install_detail">Android n\'a pas pu installer la mise à jour : %1$s</string>
+    <string name="update_mandatory_screen_title">Mise à jour obligatoire</string>
+    <string name="update_mandatory_screen_body">Votre version installée de NOOR n\'est plus prise en charge. Installez la version %1$s pour continuer.</string>
+    <string name="update_mandatory_why">Cette mise à jour contient des changements obligatoires et ne peut pas être ignorée.</string>
+    <string name="update_mandatory_required_version">Numéro de build requis : %1$d</string>
+    <string name="update_mandatory_footer">L\'application se débloque dès que la version requise est installée.</string>
 </resources>

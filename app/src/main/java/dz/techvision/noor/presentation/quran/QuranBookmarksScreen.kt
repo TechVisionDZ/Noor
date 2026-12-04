@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.quran
+package dz.techvision.noor.presentation.quran
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,12 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,6 +31,7 @@ import dz.techvision.noor.services.ServiceLocator
 import dz.techvision.noor.ui.components.NoorEmptyState
 import dz.techvision.noor.ui.components.NoorScreenContainer
 import dz.techvision.noor.ui.theme.NoorDimens
+import dz.techvision.noor.ui.fluent.*
 
 /** Locally saved ayah bookmarks, ordered newest first. */
 @Composable
@@ -61,21 +57,21 @@ fun QuranBookmarksScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
         ) {
-            IconButton(
+            FluentIconButton(
                 onClick = onBack,
                 modifier = Modifier
                     .size(48.dp)
                     .testTag("bookmarks_back_button"),
             ) {
-                Icon(
+                FluentIcon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = stringResource(R.string.quran_bookmarks_back),
                 )
             }
-            Text(
+            FluentText(
                 text = stringResource(R.string.quran_bookmarks_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.titleLarge,
+                color = FluentTheme.colors.onSurface,
             )
         }
 
@@ -89,15 +85,15 @@ fun QuranBookmarksScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    CircularProgressIndicator(
+                    FluentCircularProgressIndicator(
                         modifier = Modifier.size(NoorDimens.Xl),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = FluentTheme.colors.primary,
                     )
                     Spacer(Modifier.size(NoorDimens.Md))
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.quran_bookmarks_loading),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.bodyMedium,
+                        color = FluentTheme.colors.onSurfaceVariant,
                     )
                 }
             }
@@ -125,10 +121,10 @@ fun QuranBookmarksScreen(
             }
 
             is QuranBookmarksUiState.Ready -> {
-                Text(
+                FluentText(
                     text = stringResource(R.string.quran_bookmarks_count_fmt, current.items.size),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.labelMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
                 LazyColumn(
                     modifier = Modifier
@@ -173,10 +169,10 @@ private fun BookmarkRow(
         item.bookmark.ref.ayahNumberInSurah,
     )
 
-    Surface(
+    FluentSurface(
         onClick = onOpen,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.medium,
+        color = FluentTheme.colors.surfaceContainerLow,
+        shape = FluentTheme.shapes.medium,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("bookmark_${item.bookmark.ref.globalAyahNumber}")
@@ -193,33 +189,33 @@ private fun BookmarkRow(
                     .weight(1f)
                     .padding(end = NoorDimens.Sm),
             ) {
-                Text(
+                FluentText(
                     text = item.surah?.nameArabic ?: surahLabel,
-                    style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Rtl),
-                    color = MaterialTheme.colorScheme.primary,
+                    style = FluentTheme.typography.titleSmall.copy(textDirection = TextDirection.Rtl),
+                    color = FluentTheme.colors.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
+                FluentText(
                     text = stringResource(
                         R.string.quran_ayah_number_fmt,
                         item.bookmark.ref.ayahNumberInSurah,
                     ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.labelSmall,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
-            IconButton(
+            FluentIconButton(
                 onClick = onRemove,
                 modifier = Modifier
                     .size(48.dp)
                     .testTag("bookmark_remove_${item.bookmark.ref.globalAyahNumber}")
                     .semantics { contentDescription = removeLabel },
             ) {
-                Icon(
+                FluentIcon(
                     imageVector = Icons.Rounded.Bookmark,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = FluentTheme.colors.primary,
                 )
             }
         }

@@ -20,17 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -50,8 +40,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import dz.techvision.noor.R
 import dz.techvision.noor.services.PrayerAlarmScheduler
 import dz.techvision.noor.ui.theme.NoorDimens
-
-@OptIn(ExperimentalMaterial3Api::class)
+import dz.techvision.noor.ui.fluent.*
 @Composable
 fun PermissionsDetailsScreen(
     onBack: () -> Unit,
@@ -114,14 +103,14 @@ fun PermissionsDetailsScreen(
         context.startActivity(intent)
     }
 
-    Scaffold(
+    FluentScaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_permissions_menu_title)) },
+            FluentTopBar(
+                title = { FluentText(stringResource(R.string.settings_permissions_menu_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
+                    FluentIconButton(onClick = onBack) {
+                        FluentIcon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
                         )
@@ -187,10 +176,10 @@ private fun PermissionCard(
     onOpenSettings: () -> Unit,
     showActions: Boolean = true,
 ) {
-    Card(
+    FluentCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        colors = FluentCardDefaults.cardColors(
+            containerColor = FluentTheme.colors.surfaceVariant.copy(alpha = 0.5f),
         ),
     ) {
         Column(
@@ -202,32 +191,32 @@ private fun PermissionCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                FluentText(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = FluentTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = FluentTheme.colors.onSurface,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
+                    FluentIcon(
                         imageVector = if (isGranted) Icons.Rounded.CheckCircle else Icons.Rounded.Warning,
                         contentDescription = null,
-                        tint = if (isGranted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        tint = if (isGranted) FluentTheme.colors.primary else FluentTheme.colors.error,
                         modifier = Modifier.padding(end = NoorDimens.Xs),
                     )
-                    Text(
+                    FluentText(
                         text = if (isGranted) stringResource(R.string.permission_status_granted) else stringResource(R.string.permission_status_denied),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = FluentTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = if (isGranted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        color = if (isGranted) FluentTheme.colors.primary else FluentTheme.colors.error,
                     )
                 }
             }
 
-            Text(
+            FluentText(
                 text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.bodyMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
 
             if (showActions) {
@@ -237,18 +226,18 @@ private fun PermissionCard(
                     horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
                 ) {
                     if (!isGranted) {
-                        Button(
+                        FluentButton(
                             onClick = onRequest,
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text(stringResource(R.string.permission_action_request))
+                            FluentText(stringResource(R.string.permission_action_request))
                         }
                     }
-                    OutlinedButton(
+                    FluentOutlinedButton(
                         onClick = onOpenSettings,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text(stringResource(R.string.permission_action_settings))
+                        FluentText(stringResource(R.string.permission_action_settings))
                     }
                 }
             }

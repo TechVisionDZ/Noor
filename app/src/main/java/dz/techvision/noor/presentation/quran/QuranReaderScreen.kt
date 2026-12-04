@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.quran
+package dz.techvision.noor.presentation.quran
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -29,13 +29,7 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +68,7 @@ import dz.techvision.noor.ui.theme.NoorFonts
 import dz.techvision.noor.ui.theme.noorDisplay
 import dz.techvision.noor.ui.theme.noorQuranArabic
 import dz.techvision.noor.ui.theme.noorTitle
+import dz.techvision.noor.ui.fluent.*
 
 /** Header + trailing attribution occupy the first and last items of the list. */
 private const val LEADING_HEADER_ITEMS = 1
@@ -236,38 +231,38 @@ private fun ReaderTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
     ) {
-        IconButton(
+        FluentIconButton(
             onClick = onBack,
             modifier = Modifier
                 .size(48.dp)
                 .testTag("reader_back_button"),
         ) {
-            Icon(
+            FluentIcon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = stringResource(R.string.quran_reader_back),
             )
         }
         Column(modifier = Modifier.weight(1f)) {
             if (state is QuranReaderUiState.Ready) {
-                Text(
+                FluentText(
                     text = state.surah.nameArabic,
-                    style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Rtl),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = FluentTheme.typography.titleLarge.copy(textDirection = TextDirection.Rtl),
+                    color = FluentTheme.colors.onSurface,
                     maxLines = 1,
                 )
             } else {
-                Text(
+                FluentText(
                     text = stringResource(R.string.quran_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = FluentTheme.typography.titleLarge,
+                    color = FluentTheme.colors.onSurface,
                     maxLines = 1,
                 )
             }
             if (surahNumber > 0) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.quran_surah_number_fmt, surahNumber),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodySmall,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
         }
@@ -283,15 +278,15 @@ private fun ReaderLoadingState() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        CircularProgressIndicator(
+        FluentCircularProgressIndicator(
             modifier = Modifier.size(NoorDimens.Xl),
-            color = MaterialTheme.colorScheme.primary,
+            color = FluentTheme.colors.primary,
         )
         Spacer(Modifier.size(NoorDimens.Md))
-        Text(
+        FluentText(
             text = stringResource(R.string.quran_reader_loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.bodyMedium,
+            color = FluentTheme.colors.onSurfaceVariant,
         )
     }
 }
@@ -397,23 +392,23 @@ private fun ReaderHeader(surah: Surah) {
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
+        FluentText(
             text = surah.nameArabic,
-            style = MaterialTheme.typography.noorDisplay.copy(textDirection = TextDirection.Rtl),
-            color = MaterialTheme.colorScheme.onSurface,
+            style = FluentTheme.typography.noorDisplay.copy(textDirection = TextDirection.Rtl),
+            color = FluentTheme.colors.onSurface,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.size(NoorDimens.Xs))
-        Text(
+        FluentText(
             text = surah.nameTransliteration,
-            style = MaterialTheme.typography.noorTitle,
-            color = MaterialTheme.colorScheme.primary,
+            style = FluentTheme.typography.noorTitle,
+            color = FluentTheme.colors.primary,
             textAlign = TextAlign.Center,
         )
-        Text(
+        FluentText(
             text = surah.nameEnglish,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.bodyMedium,
+            color = FluentTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.size(NoorDimens.Md))
@@ -421,21 +416,21 @@ private fun ReaderHeader(surah: Surah) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
         ) {
-            Text(
+            FluentText(
                 text = stringResource(R.string.quran_ayah_count_fmt, surah.ayahCount),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.labelMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
-            Text(
+            FluentText(
                 text = stringResource(surah.revelationType.labelRes()),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.labelMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
             if (surah.startPage > 0) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.quran_start_page_fmt, surah.startPage),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.labelMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
         }
@@ -473,20 +468,20 @@ private fun AyahItem(
             .fillMaxWidth()
             .testTag("ayah_row_${ayah.ayahNumberInSurah}"),
     ) {
-        Surface(
+        FluentSurface(
             onClick = onClick,
             color = if (isCurrent) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.40f)
+                FluentTheme.colors.primaryContainer.copy(alpha = 0.40f)
             } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
+                FluentTheme.colors.surfaceContainerLow
             },
-            shape = MaterialTheme.shapes.medium,
+            shape = FluentTheme.shapes.medium,
             border = if (isCurrent) {
                 null
             } else {
                 BorderStroke(
                     NoorDimens.Hairline,
-                    MaterialTheme.colorScheme.outlineVariant,
+                    FluentTheme.colors.outlineVariant,
                 )
             },
             modifier = Modifier
@@ -511,20 +506,20 @@ private fun AyahItem(
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.Start,
                 ) {
-                    Text(
+                    FluentText(
                         text = ayah.textUthmani,
-                        style = MaterialTheme.typography.noorQuranArabic.copy(
+                        style = FluentTheme.typography.noorQuranArabic.copy(
                             textDirection = TextDirection.Rtl,
                         ),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = FluentTheme.colors.onSurface,
                         textAlign = TextAlign.Start,
                     )
                     if (ayah.hasSajdah) {
                         Spacer(Modifier.size(NoorDimens.Xs))
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.quran_sajda),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = FluentTheme.typography.labelSmall,
+                            color = FluentTheme.colors.primary,
                         )
                     }
                 }
@@ -545,9 +540,9 @@ private fun AyahItem(
             }
         }
         if (showDivider) {
-            HorizontalDivider(
+            FluentDivider(
                 modifier = Modifier.padding(horizontal = 52.dp),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f),
+                color = FluentTheme.colors.outlineVariant.copy(alpha = 0.38f),
                 thickness = 1.dp,
             )
         }
@@ -561,17 +556,17 @@ private fun AyahActionButton(
     testTag: String,
     onClick: () -> Unit,
 ) {
-    IconButton(
+    FluentIconButton(
         onClick = onClick,
         modifier = Modifier
             .size(48.dp)
             .testTag(testTag)
             .semantics { contentDescription = label },
     ) {
-        Icon(
+        FluentIcon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = FluentTheme.colors.primary,
             modifier = Modifier.size(NoorDimens.Icon),
         )
     }
@@ -580,36 +575,16 @@ private fun AyahActionButton(
 @Composable
 private fun AyahNumberMarker(number: Int, isCurrent: Boolean, currentLabel: String) {
     val markerDescription = stringResource(R.string.quran_ayah_number_fmt, number)
-    Surface(
-        shape = CircleShape,
-        color = if (isCurrent) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.primaryContainer
-        },
-        contentColor = if (isCurrent) {
-            MaterialTheme.colorScheme.onPrimary
-        } else {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        },
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-        ),
+    FluentSurahNumberBadge(
+        number = number,
+        size = 40.dp,
+        isCurrent = isCurrent,
         modifier = Modifier
-            .size(40.dp)
             .clearAndSetSemantics {
                 contentDescription = markerDescription
                 this.stateDescription = if (isCurrent) currentLabel else ""
             },
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = number.toString(),
-                style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr),
-            )
-        }
-    }
+    )
 }
 
 @Composable
@@ -621,16 +596,16 @@ private fun SourceAttribution() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
     ) {
-        Text(
+        FluentText(
             text = stringResource(R.string.quran_source_attribution),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.bodySmall,
+            color = FluentTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Text(
+        FluentText(
             text = stringResource(R.string.quran_source_copyright),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.labelSmall,
+            color = FluentTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }

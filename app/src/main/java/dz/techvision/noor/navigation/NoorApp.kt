@@ -1,11 +1,10 @@
-﻿package dz.techvision.noor.navigation
+package dz.techvision.noor.navigation
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -17,12 +16,16 @@ import dz.techvision.noor.domain.model.LocationMode
 import dz.techvision.noor.domain.model.ThemeMode
 import dz.techvision.noor.presentation.SettingsUiState
 import dz.techvision.noor.presentation.prayer.PrayerViewModel
+import dz.techvision.noor.presentation.update.MandatoryUpdateScreen
+import dz.techvision.noor.presentation.update.UpdateViewModel
 import dz.techvision.noor.ui.components.NoorBottomBar
+import dz.techvision.noor.ui.fluent.FluentScaffold
 
 @Composable
 fun NoorApp(
     settingsState: SettingsUiState,
     prayerViewModel: PrayerViewModel,
+    updateViewModel: UpdateViewModel,
     onLanguageSelected: (Language) -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
     onCalculationMethodSelected: (CalculationMethod) -> Unit = {},
@@ -43,6 +46,23 @@ fun NoorApp(
         is SettingsUiState.Ready -> state.settings
     }
 
+    val gate by updateViewModel.gate.collectAsStateWithLifecycle()
+
+    // Re-verify the installed build and run a throttled check whenever the app
+    // comes to the foreground, including after returning from the installer.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        updateViewModel.onResumed()
+    }
+
+    val activeGate = gate
+    if (activeGate != null && !activeGate.isSatisfied) {
+        MandatoryUpdateScreen(
+            viewModel = updateViewModel,
+            gate = activeGate,
+        )
+        return
+    }
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -52,9 +72,9 @@ fun NoorApp(
         if (settings.onboardingComplete) NoorDestinations.HOME
         else NoorDestinations.ONBOARDING
 
-    Scaffold(
-        bottomBar = {
-            if (showsBottomBar) {
+    FluentScaffold(
+        bottomBar = if (showsBottomBar) {
+            {
                 NoorBottomBar(
                     currentRoute = currentRoute,
                     onTabSelected = { route ->
@@ -68,6 +88,8 @@ fun NoorApp(
                     },
                 )
             }
+        } else {
+            null
         },
     ) { innerPadding ->
         NoorNavHost(
@@ -76,6 +98,7 @@ fun NoorApp(
             contentPadding = innerPadding,
             settings = settings,
             prayerViewModel = prayerViewModel,
+            updateViewModel = updateViewModel,
             onLanguageSelected = onLanguageSelected,
             onThemeSelected = onThemeSelected,
             onCalculationMethodSelected = onCalculationMethodSelected,

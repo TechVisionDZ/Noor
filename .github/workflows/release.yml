@@ -1,9 +1,21 @@
-﻿name: Release NOOR Android
+name: Release NOOR Android
 
 on:
   push:
     tags:
       - 'v*'
+
+# One run per tag. A re-pushed tag waits for the running release instead of
+# building a second one: the workflow reuses the same draft release.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  APK_ASSET_NAME: app-release.apk
+  MANIFEST_ASSET_NAME: noor-update.json
+  EXPECTED_PACKAGE: dz.techvision.noor
+  EXPECTED_FINGERPRINT: 6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d
 
 jobs:
   release:
@@ -46,6 +58,7 @@ jobs:
             exit 1
           fi
 
+          # NOOR_RELEASE_STORE_FILE is a Base64-encoded keystore, not a path.
           echo "$NOOR_RELEASE_STORE_FILE" | base64 -d > release.keystore
           export NOOR_RELEASE_STORE_FILE="$(pwd)/release.keystore"
           ./gradlew :app:assembleRelease :app:bundleRelease
@@ -53,10 +66,10 @@ jobs:
       - name: Verify APK Signature and Metadata
         id: metadata
         env:
-          EXPECTED_FINGERPRINT: "6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d"
-          EXPECTED_PACKAGE: "dz.techvision.noor"
+          EXPECTED_FINGERPRINT: ${{ env.EXPECTED_FINGERPRINT }}
+          EXPECTED_PACKAGE: ${{ env.EXPECTED_PACKAGE }}
+          APK_PATH: app/build/outputs/apk/release/app-release.apk
         run: |
-          APK_PATH="app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$APK_PATH" ]; then
             echo "Error: Release APK not found at $APK_PATH"
             exit 1
@@ -75,9 +88,9 @@ jobs:
           python3 -c "
           import subprocess, re, sys, hashlib, os
 
-          apk_path = '$APK_PATH'
-          expected_pkg = '$EXPECTED_PACKAGE'
-          expected_fingerprint = '$EXPECTED_FINGERPRINT'
+          apk_path = os.environ['APK_PATH']
+          expected_pkg = os.environ['EXPECTED_PACKAGE']
+          expected_fingerprint = os.environ['EXPECTED_FINGERPRINT']
           apksigner_path = '$APKSIGNER'
           aapt_path = '$AAPT'
 
@@ -132,13 +145,14 @@ jobs:
               print('Error: Signing certificate SHA-256 fingerprint does not match trusted production identity.', file=sys.stderr)
               sys.exit(1)
 
-          # 3. Calculate SHA-256 Checksum
+          # 3. Calculate SHA-256 Checksum of the signed APK
           sha256_hash = hashlib.sha256()
           with open(apk_path, 'rb') as f:
               for byte_block in iter(lambda: f.read(65536), b''):
                   sha256_hash.update(byte_block)
           apk_sha256 = sha256_hash.hexdigest()
           print(f'APK SHA-256: {apk_sha256}')
+          print(f'APK size: {os.path.getsize(apk_path)} bytes')
 
           # Write GitHub outputs
           github_output_path = os.environ.get('GITHUB_OUTPUT')
@@ -151,24 +165,78 @@ jobs:
           print('SUCCESS: APK verified successfully.')
           "
 
-      - name: Create GitHub Release and Upload Assets
+      - name: Generate noor-update.json
+        id: manifest
+        run: |
+          set -euo pipefail
+          python3 tools/release/generate_manifest.py \
+            --apk "app/build/outputs/apk/release/${APK_ASSET_NAME}" \
+            --tag "$GITHUB_REF_NAME" \
+            --version-name "${{ steps.metadata.outputs.versionName }}" \
+            --version-code "${{ steps.metadata.outputs.versionCode }}" \
+            --notes-file "release-notes/${GITHUB_REF_NAME}.md" \
+            --policy-file "release-notes/${GITHUB_REF_NAME}.policy" \
+            --apk-asset-name "$APK_ASSET_NAME" \
+            --repository "$GITHUB_REPOSITORY" \
+            --output "$MANIFEST_ASSET_NAME" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Create Draft Release and Upload Assets
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_name }}
+          name: NOOR ${{ steps.metadata.outputs.versionName }}
+          body_path: release-notes/${{ github.ref_name }}.md
+          draft: true
+          prerelease: false
+          fail_on_unmatched_files: true
+          overwrite_files: true
           files: |
             app/build/outputs/apk/release/app-release.apk
-          body: |
-            # NOOR ${{ steps.metadata.outputs.versionName }}
-
-            Official release of NOOR, a privacy-focused Islamic companion for Android.
-
-            ### Version Metadata
-            * **Version Name**: `${{ steps.metadata.outputs.versionName }}`
-            * **Version Code**: `${{ steps.metadata.outputs.versionCode }}`
-            * **Application ID**: `dz.techvision.noor`
-
-            ### SHA-256 Checksum
-            \`\`\`
-            ${{ steps.metadata.outputs.sha256 }}
-            \`\`\`
+            noor-update.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Draft Release Assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          DOWNLOAD_DIR="$RUNNER_TEMP/draft-release"
+          mkdir -p "$DOWNLOAD_DIR"
+
+          # Release metadata for the draft, including asset names, sizes and digests.
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${GITHUB_REF_NAME}" > "$DOWNLOAD_DIR/release.json"
+
+          # Download both assets back from the release, not from the workspace.
+          gh release download "$GITHUB_REF_NAME" \
+            --dir "$DOWNLOAD_DIR" \
+            --pattern "$APK_ASSET_NAME" \
+            --pattern "$MANIFEST_ASSET_NAME" \
+            --clobber
+
+          BUILD_TOOLS_DIR=$(find $ANDROID_SDK_ROOT/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+
+          python3 tools/release/verify_release.py \
+            --release-json "$DOWNLOAD_DIR/release.json" \
+            --apk "$DOWNLOAD_DIR/${APK_ASSET_NAME}" \
+            --manifest "$DOWNLOAD_DIR/${MANIFEST_ASSET_NAME}" \
+            --notes-file "release-notes/${GITHUB_REF_NAME}.md" \
+            --tag "$GITHUB_REF_NAME" \
+            --version-name "${{ steps.metadata.outputs.versionName }}" \
+            --version-code "${{ steps.metadata.outputs.versionCode }}" \
+            --expected-package "$EXPECTED_PACKAGE" \
+            --expected-fingerprint "$EXPECTED_FINGERPRINT" \
+            --apk-asset-name "$APK_ASSET_NAME" \
+            --manifest-asset-name "$MANIFEST_ASSET_NAME" \
+            --aapt "$BUILD_TOOLS_DIR/aapt" \
+            --apksigner "$BUILD_TOOLS_DIR/apksigner"
+
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Only reached when every verification step above succeeded. Until this
+          # point the release is a draft, which the app treats as "no release".
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

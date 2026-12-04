@@ -1,15 +1,10 @@
-﻿package dz.techvision.noor.ui.components
+package dz.techvision.noor.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -17,6 +12,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dz.techvision.noor.ui.theme.NoorDimens
+import dz.techvision.noor.ui.fluent.*
 
 private val noorButtonShape: Shape = NoorGlassShapes.Medium
 
@@ -36,10 +32,10 @@ fun NoorPrimaryButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     testTag: String? = null,
-    containerColor: Color = MaterialTheme.colorScheme.primary,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
+    containerColor: Color = FluentTheme.colors.primary,
+    contentColor: Color = FluentTheme.colors.onPrimary,
 ) {
-    Button(
+    FluentButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
@@ -47,25 +43,25 @@ fun NoorPrimaryButton(
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
         enabled = enabled && !loading,
         shape = noorButtonShape,
-        elevation = ButtonDefaults.buttonElevation(
+        elevation = FluentButtonDefaults.buttonElevation(
             defaultElevation = NoorDimens.ElMd,
             pressedElevation = NoorDimens.ElSm,
         ),
-        colors = ButtonDefaults.buttonColors(
+        colors = FluentButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor,
-            disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+            disabledContainerColor = FluentTheme.colors.onSurface.copy(alpha = 0.12f),
+            disabledContentColor = FluentTheme.colors.onSurface.copy(alpha = 0.38f),
         ),
     ) {
         if (loading) {
-            CircularProgressIndicator(
+            FluentCircularProgressIndicator(
                 modifier = Modifier.size(20.dp),
                 color = contentColor,
                 strokeWidth = 2.dp,
             )
         } else {
-            Text(text = text, style = MaterialTheme.typography.labelLarge)
+            FluentText(text = text, style = FluentTheme.typography.labelLarge)
         }
     }
 }
@@ -81,7 +77,7 @@ fun NoorSecondaryButton(
     enabled: Boolean = true,
     testTag: String? = null,
 ) {
-    OutlinedButton(
+    FluentOutlinedButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
@@ -89,11 +85,11 @@ fun NoorSecondaryButton(
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
         enabled = enabled,
         shape = noorButtonShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary,
+        border = BorderStroke(1.dp, FluentTheme.colors.outline),
+        colors = FluentButtonDefaults.outlinedButtonColors(
+            contentColor = FluentTheme.colors.primary,
         ),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
+        FluentText(text = text, style = FluentTheme.typography.labelLarge)
     }
 }

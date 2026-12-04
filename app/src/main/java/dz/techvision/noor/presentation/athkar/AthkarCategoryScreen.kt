@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.athkar
+package dz.techvision.noor.presentation.athkar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,11 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -45,6 +41,7 @@ import dz.techvision.noor.ui.components.NoorGlassCard
 import dz.techvision.noor.ui.components.NoorOrnamentalDivider
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.noorDisplay
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * The adhkar of one category, in source order.
@@ -130,24 +127,24 @@ private fun CategoryHeader(
 
     Column(modifier = Modifier.padding(horizontal = NoorDimens.Lg, vertical = NoorDimens.Md)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
+            FluentIconButton(
                 onClick = onBack,
                 modifier = Modifier
                     .size(48.dp)
                     .testTag("athkar_back")
                     .semantics { contentDescription = backLabel },
             ) {
-                Icon(
+                FluentIcon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = FluentTheme.colors.onSurface,
                 )
             }
             Spacer(Modifier.size(NoorDimens.Sm))
-            Text(
+            FluentText(
                 text = title,
-                style = MaterialTheme.typography.noorDisplay,
-                color = MaterialTheme.colorScheme.primary,
+                style = FluentTheme.typography.noorDisplay,
+                color = FluentTheme.colors.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -170,31 +167,31 @@ private fun CategoryHeader(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                FluentText(
                     text = summary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 val resetLabel = stringResource(R.string.athkar_reset_category)
-                IconButton(
+                FluentIconButton(
                     onClick = onReset,
                     modifier = Modifier
                         .size(48.dp)
                         .testTag("athkar_reset_category")
                         .semantics { contentDescription = resetLabel },
                 ) {
-                    Icon(
+                    FluentIcon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = FluentTheme.colors.primary,
                     )
                 }
             }
             // Drawn only when there is a target to progress towards: a bar that can
             // never move would read as 0% and imply a requirement that does not exist.
             if (ready.hasPrescribedCounts) {
-                LinearProgressIndicator(
+                FluentProgressIndicator(
                     progress = {
                         if (ready.prescribedCount == 0) 0f
                         else ready.completedCount.toFloat() / ready.prescribedCount
@@ -202,8 +199,8 @@ private fun CategoryHeader(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("athkar_category_progress"),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = FluentTheme.colors.primary,
+                    trackColor = FluentTheme.colors.surfaceContainerHigh,
                 )
             }
             Spacer(Modifier.size(NoorDimens.Sm))
@@ -256,35 +253,35 @@ private fun DhikrCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                FluentText(
                     text = if (target == null) {
                         stringResource(R.string.athkar_no_prescribed_count)
                     } else {
                         stringResource(R.string.athkar_repeat_of_fmt, target)
                     },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = FluentTheme.typography.labelMedium,
+                    color = FluentTheme.colors.primary,
                 )
                 Spacer(Modifier.weight(1f))
                 if (item.isComplete) {
-                    Icon(
+                    FluentIcon(
                         imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = FluentTheme.colors.primary,
                         modifier = Modifier.size(NoorDimens.Icon),
                     )
                 } else {
-                    IconButton(
+                    FluentIconButton(
                         onClick = onReset,
                         modifier = Modifier
                             .size(48.dp)
                             .testTag("athkar_reset_${dhikr.id}")
                             .semantics { contentDescription = resetLabel },
                     ) {
-                        Icon(
+                        FluentIcon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = FluentTheme.colors.onSurfaceVariant,
                         )
                     }
                 }
@@ -294,31 +291,31 @@ private fun DhikrCard(
 
             // Arabic is always laid out right-to-left, whichever UI language is active.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Text(
+                FluentText(
                     text = dhikr.arabicText,
-                    style = MaterialTheme.typography.noorDisplay.copy(
+                    style = FluentTheme.typography.noorDisplay.copy(
                         textDirection = TextDirection.Rtl,
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = FluentTheme.colors.onSurface,
                     textAlign = TextAlign.Start,
                 )
             }
 
             if (dhikr.translation != null) {
                 Spacer(Modifier.size(NoorDimens.Sm))
-                Text(
+                FluentText(
                     text = dhikr.translation,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
 
             if (dhikr.reference != null) {
                 Spacer(Modifier.size(NoorDimens.Sm))
-                Text(
+                FluentText(
                     text = dhikr.reference,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.labelSmall,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
 
@@ -327,21 +324,21 @@ private fun DhikrCard(
             // A progress bar exists only for a prescribed count. item.fraction is null
             // exactly when there is no target, so nothing here can render a stuck 0%.
             item.fraction?.let { fraction ->
-                LinearProgressIndicator(
+                FluentProgressIndicator(
                     progress = { fraction },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("athkar_dhikr_progress_${dhikr.id}"),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = FluentTheme.colors.primary,
+                    trackColor = FluentTheme.colors.surfaceContainerHigh,
                 )
                 Spacer(Modifier.size(NoorDimens.Xs))
             }
 
-            Text(
+            FluentText(
                 text = counterLabel,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.labelMedium,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }

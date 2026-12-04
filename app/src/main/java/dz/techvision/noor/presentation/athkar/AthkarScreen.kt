@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.athkar
+package dz.techvision.noor.presentation.athkar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,10 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,6 +28,7 @@ import dz.techvision.noor.ui.components.NoorSectionTitle
 import dz.techvision.noor.ui.components.NoorScreenContainer
 import dz.techvision.noor.ui.theme.NoorDimens
 import dz.techvision.noor.ui.theme.noorTitle
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * Athkar index: one card per category with the user's progress through it.
@@ -87,10 +85,10 @@ fun AthkarScreen(
                         onClick = { onOpenCategory(item.category.id) },
                     )
                 }
-                Text(
+                FluentText(
                     text = stringResource(R.string.athkar_source_attribution),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodySmall,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
         }
@@ -102,10 +100,10 @@ private fun AthkarLoadingPlaceholder() {
     Column(verticalArrangement = Arrangement.spacedBy(NoorDimens.Md)) {
         repeat(3) {
             NoorGlassCard(onClick = null) {
-                Text(
+                FluentText(
                     text = stringResource(R.string.athkar_loading),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
             }
         }
@@ -143,39 +141,39 @@ private fun AthkarCategoryCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FluentText(
                     text = title,
-                    style = MaterialTheme.typography.noorTitle,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = FluentTheme.typography.noorTitle,
+                    color = FluentTheme.colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.size(NoorDimens.Xs))
-                Text(
+                FluentText(
                     text = summary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = FluentTheme.typography.bodyMedium,
+                    color = FluentTheme.colors.onSurfaceVariant,
                 )
                 Spacer(Modifier.size(NoorDimens.Sm))
                 // Shown only against a real denominator, so the bar can never imply
                 // progress towards a count the corpus does not prescribe.
                 if (item.progress.hasPrescribedCounts) {
-                    LinearProgressIndicator(
+                    FluentProgressIndicator(
                         progress = { item.progress.fraction },
                         modifier = Modifier
                             .fillMaxWidth()
                             .clearAndSetSemantics { }
                             .testTag("athkar_category_progress_${item.category.id}"),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = FluentTheme.colors.primary,
+                        trackColor = FluentTheme.colors.surfaceContainerHigh,
                     )
                 }
             }
             Spacer(Modifier.size(NoorDimens.Md))
-            Icon(
+            FluentIcon(
                 imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = FluentTheme.colors.primary,
             )
         }
     }

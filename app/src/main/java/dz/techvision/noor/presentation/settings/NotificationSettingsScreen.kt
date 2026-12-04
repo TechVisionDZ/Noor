@@ -19,18 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -50,8 +39,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import dz.techvision.noor.R
 import dz.techvision.noor.services.PrayerAlarmScheduler
 import dz.techvision.noor.ui.theme.NoorDimens
-
-@OptIn(ExperimentalMaterial3Api::class)
+import dz.techvision.noor.ui.fluent.*
 @Composable
 fun NotificationSettingsScreen(
     notificationsEnabled: Boolean,
@@ -102,28 +90,40 @@ fun NotificationSettingsScreen(
         PrayerAlarmScheduler.canScheduleExactAlarms(context)
     }
 
+    val areSystemNotificationsEnabled = remember(permissionTrigger) {
+        androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
     val openSystemNotificationSettings = {
         val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
             putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            if (context !is android.app.Activity) {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
         }
         try {
             context.startActivity(intent)
         } catch (e: Exception) {
-            val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.fromParts("package", context.packageName, null)
-            }
-            context.startActivity(fallback)
+            try {
+                val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                    if (context !is android.app.Activity) {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                }
+                context.startActivity(fallback)
+            } catch (ignored: Exception) {}
         }
     }
 
-    Scaffold(
+    FluentScaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_notifications_menu_title)) },
+            FluentTopBar(
+                title = { FluentText(stringResource(R.string.settings_notifications_menu_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
+                    FluentIconButton(onClick = onBack) {
+                        FluentIcon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
                         )
@@ -141,10 +141,10 @@ fun NotificationSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(NoorDimens.Md),
         ) {
             // Master notifications card
-            Card(
+            FluentCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                colors = FluentCardDefaults.cardColors(
+                    containerColor = FluentTheme.colors.surfaceVariant.copy(alpha = 0.5f),
                 ),
             ) {
                 Column(
@@ -160,32 +160,32 @@ fun NotificationSettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
                         ) {
-                            Icon(
+                            FluentIcon(
                                 imageVector = Icons.Rounded.Notifications,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = FluentTheme.colors.primary,
                             )
-                            Text(
+                            FluentText(
                                 text = stringResource(R.string.notification_master_switch),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = FluentTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = FluentTheme.colors.onSurface,
                             )
                         }
-                        Switch(
+                        FluentSwitch(
                             checked = notificationsEnabled,
                             onCheckedChange = onNotificationsEnabledChanged,
                         )
                     }
 
-                    Text(
-                        text = if (hasSystemPermission) {
-                            stringResource(R.string.notification_system_status_allowed)
-                        } else {
-                            stringResource(R.string.notification_system_status_blocked)
+                    FluentText(
+                        text = when {
+                            !areSystemNotificationsEnabled -> stringResource(R.string.notification_system_status_blocked)
+                            hasSystemPermission -> stringResource(R.string.notification_system_status_allowed)
+                            else -> stringResource(R.string.notification_system_status_blocked)
                         },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (hasSystemPermission) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        style = FluentTheme.typography.bodyMedium,
+                        color = if (areSystemNotificationsEnabled && hasSystemPermission) FluentTheme.colors.primary else FluentTheme.colors.error,
                     )
 
                     Spacer(Modifier.height(NoorDimens.Xs))
@@ -195,71 +195,74 @@ fun NotificationSettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
                     ) {
                         if (!hasSystemPermission) {
-                            Button(
+                            FluentButton(
                                 onClick = {
                                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                 },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text(stringResource(R.string.permission_action_request))
+                                FluentText(stringResource(R.string.permission_action_request))
                             }
                         }
-                        OutlinedButton(
+                        FluentOutlinedButton(
                             onClick = openSystemNotificationSettings,
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text(stringResource(R.string.notification_open_system_settings))
+                            FluentText(stringResource(R.string.notification_open_system_settings))
                         }
                     }
                 }
             }
 
             if (notificationsEnabled) {
-                Card(
+                FluentCard(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    colors = FluentCardDefaults.cardColors(
+                        containerColor = FluentTheme.colors.surfaceVariant.copy(alpha = 0.5f),
                     ),
                 ) {
                     Column(
                         modifier = Modifier.padding(NoorDimens.Md),
                         verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
                     ) {
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.notification_exact_alarm_title),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = FluentTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = FluentTheme.colors.onSurface,
                         )
-                        Text(
+                        FluentText(
                             text = if (canScheduleExactAlarms) {
                                 stringResource(R.string.notification_exact_alarm_status_allowed)
                             } else {
                                 stringResource(R.string.notification_exact_alarm_status_blocked)
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = FluentTheme.typography.bodyMedium,
                             color = if (canScheduleExactAlarms) {
-                                MaterialTheme.colorScheme.primary
+                                FluentTheme.colors.primary
                             } else {
-                                MaterialTheme.colorScheme.error
+                                FluentTheme.colors.error
                             },
                         )
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.notification_exact_alarm_summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = FluentTheme.typography.bodySmall,
+                            color = FluentTheme.colors.onSurfaceVariant,
                         )
                         if (!canScheduleExactAlarms) {
-                            Button(
+                            FluentButton(
                                 onClick = {
                                     runCatching {
-                                        context.startActivity(
-                                            PrayerAlarmScheduler.exactAlarmSettingsIntent(context),
-                                        )
+                                        val intent = PrayerAlarmScheduler.exactAlarmSettingsIntent(context).apply {
+                                            if (context !is android.app.Activity) {
+                                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            }
+                                        }
+                                        context.startActivity(intent)
                                     }.onFailure { openSystemNotificationSettings() }
                                 },
                             ) {
-                                Text(stringResource(R.string.notification_exact_alarm_grant))
+                                FluentText(stringResource(R.string.notification_exact_alarm_grant))
                             }
                         }
                     }
@@ -268,10 +271,10 @@ fun NotificationSettingsScreen(
 
             if (notificationsEnabled) {
                 // General reminders toggle
-                Card(
+                FluentCard(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    colors = FluentCardDefaults.cardColors(
+                        containerColor = FluentTheme.colors.surfaceVariant.copy(alpha = 0.5f),
                     ),
                 ) {
                     Column(
@@ -283,13 +286,13 @@ fun NotificationSettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
+                            FluentText(
                                 text = stringResource(R.string.notification_prayer_reminders),
-                                style = MaterialTheme.typography.bodyLarge,
+                                style = FluentTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = FluentTheme.colors.onSurface,
                             )
-                            Switch(
+                            FluentSwitch(
                                 checked = prayerRemindersEnabled,
                                 onCheckedChange = onPrayerRemindersChanged,
                             )
@@ -299,26 +302,26 @@ fun NotificationSettingsScreen(
 
                 if (prayerRemindersEnabled) {
                     // Per-prayer Adhan settings card
-                    Card(
+                    FluentCard(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        colors = FluentCardDefaults.cardColors(
+                            containerColor = FluentTheme.colors.surfaceVariant.copy(alpha = 0.5f),
                         ),
                     ) {
                         Column(
                             modifier = Modifier.padding(NoorDimens.Md),
                             verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
                         ) {
-                            Text(
+                            FluentText(
                                 text = "Adhan by Prayer",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = FluentTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = FluentTheme.colors.primary,
                             )
-                            Text(
+                            FluentText(
                                 text = "Enable or disable Adhan and sound for each individual prayer",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = FluentTheme.typography.bodySmall,
+                                color = FluentTheme.colors.onSurfaceVariant,
                             )
 
                             Spacer(Modifier.height(NoorDimens.Xs))
@@ -346,13 +349,13 @@ private fun PrayerAdhanRow(title: String, enabled: Boolean, onCheckedChange: (Bo
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        FluentText(
             text = title,
-            style = MaterialTheme.typography.bodyMedium,
+            style = FluentTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = FluentTheme.colors.onSurface,
         )
-        Switch(
+        FluentSwitch(
             checked = enabled,
             onCheckedChange = onCheckedChange,
         )

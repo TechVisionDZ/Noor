@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.tasbih
+package dz.techvision.noor.presentation.tasbih
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,15 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +47,7 @@ import dz.techvision.noor.ui.theme.NoorGold
 import dz.techvision.noor.ui.theme.noorBody
 import dz.techvision.noor.ui.theme.noorDisplay
 import dz.techvision.noor.ui.theme.noorLabel
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * The Tasbih counter: one large tap target, the remaining count, and the three
@@ -95,7 +88,7 @@ fun TasbihScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val undoLabel = stringResource(R.string.tasbih_undo_desc)
-            FilledTonalIconButton(
+            FluentFilledTonalIconButton(
                 onClick = viewModel::decrement,
                 enabled = state.canDecrement,
                 modifier = Modifier
@@ -103,27 +96,27 @@ fun TasbihScreen(
                     .testTag("tasbih_undo")
                     .semantics { contentDescription = undoLabel },
             ) {
-                Icon(
+                FluentIcon(
                     imageVector = Icons.Rounded.Remove,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = FluentTheme.colors.onPrimaryContainer,
                 )
             }
 
             Box(modifier = Modifier.weight(1f))
 
             val resetLabel = stringResource(R.string.tasbih_reset_desc)
-            FilledTonalIconButton(
+            FluentFilledTonalIconButton(
                 onClick = viewModel::reset,
                 modifier = Modifier
                     .size(56.dp)
                     .testTag("tasbih_reset")
                     .semantics { contentDescription = resetLabel },
             ) {
-                Icon(
+                FluentIcon(
                     imageVector = Icons.Rounded.Refresh,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = FluentTheme.colors.onPrimaryContainer,
                 )
             }
         }
@@ -171,27 +164,27 @@ private fun TasbihCounter(
     ) {
         // Track and progress share the same geometry so the ring stays put while
         // the count changes. The whole ring is the tap target.
-        CircularProgressIndicator(
+        FluentCircularProgressIndicator(
             progress = { 1f },
             modifier = Modifier.size(248.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = FluentTheme.colors.surfaceContainerHigh,
             strokeWidth = 10.dp,
         )
-        CircularProgressIndicator(
+        FluentCircularProgressIndicator(
             progress = { fraction },
             modifier = Modifier
                 .size(248.dp)
                 .testTag("tasbih_progress"),
             // A brand-blue sweep; the completed ring turns gold so finishing a
             // set is visible without reading the number.
-            color = if (isComplete) NoorGold else MaterialTheme.colorScheme.primary,
+            color = if (isComplete) NoorGold else FluentTheme.colors.primary,
             strokeWidth = 10.dp,
         )
         Box(
             modifier = Modifier
                 .size(216.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .background(FluentTheme.colors.surfaceContainerLow)
                 .clickable(onClick = onIncrement)
                 .testTag("tasbih_tap_area")
                 .semantics {
@@ -200,23 +193,23 @@ private fun TasbihCounter(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Text(
+            FluentText(
                 text = count.toString(),
-                style = MaterialTheme.typography.noorDisplay,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.noorDisplay,
+                color = FluentTheme.colors.onSurface,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.testTag("tasbih_count"),
             )
         }
     }
 
-    Text(
+    FluentText(
         text = progressLabel,
-        style = MaterialTheme.typography.noorBody,
+        style = FluentTheme.typography.noorBody,
         color = if (isComplete) {
-            MaterialTheme.colorScheme.primary
+            FluentTheme.colors.primary
         } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
+            FluentTheme.colors.onSurfaceVariant
         },
         textAlign = TextAlign.Center,
         modifier = Modifier
@@ -234,10 +227,10 @@ private fun TargetSelector(
 ) {
     NoorGlassCard(onClick = null, modifier = Modifier.fillMaxWidth()) {
         Column {
-            Text(
+            FluentText(
                 text = stringResource(R.string.tasbih_target_title),
-                style = MaterialTheme.typography.noorLabel,
-                color = MaterialTheme.colorScheme.primary,
+                style = FluentTheme.typography.noorLabel,
+                color = FluentTheme.colors.primary,
             )
             Spacer(Modifier.size(NoorDimens.Sm))
             Row(
@@ -246,18 +239,18 @@ private fun TargetSelector(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 presets.forEach { preset ->
-                    FilterChip(
+                    FluentFilterChip(
                         selected = preset == target,
                         onClick = { onSelect(preset) },
-                        label = { Text(preset.toString()) },
+                        label = { FluentText(preset.toString()) },
                         modifier = Modifier.testTag("tasbih_target_$preset"),
                     )
                 }
-                TextButton(
+                FluentTextButton(
                     onClick = onCustom,
                     modifier = Modifier.testTag("tasbih_target_custom"),
                 ) {
-                    Text(
+                    FluentText(
                         text = if (TasbihSession.PRESETS.contains(target)) {
                             stringResource(R.string.tasbih_target_custom)
                         } else {
@@ -280,32 +273,32 @@ private fun CustomTargetDialog(
     val parsed = text.trim().toIntOrNull()
     val isValid = parsed != null && parsed in TasbihSession.MIN_TARGET..TasbihSession.MAX_TARGET
 
-    AlertDialog(
+    FluentAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.tasbih_target_dialog_title)) },
+        title = { FluentText(stringResource(R.string.tasbih_target_dialog_title)) },
         text = {
-            OutlinedTextField(
+            FluentOutlinedTextField(
                 value = text,
                 onValueChange = { input -> text = input.filter { it.isDigit() }.take(5) },
                 singleLine = true,
                 isError = text.isNotEmpty() && !isValid,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                label = { Text(stringResource(R.string.tasbih_target_dialog_label)) },
+                label = { FluentText(stringResource(R.string.tasbih_target_dialog_label)) },
                 modifier = Modifier.testTag("tasbih_target_input"),
             )
         },
         confirmButton = {
-            TextButton(
+            FluentTextButton(
                 onClick = { parsed?.let(onConfirm) },
                 enabled = isValid,
                 modifier = Modifier.testTag("tasbih_target_confirm"),
             ) {
-                Text(stringResource(R.string.action_save))
+                FluentText(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
+            FluentTextButton(onClick = onDismiss) {
+                FluentText(stringResource(R.string.action_cancel))
             }
         },
     )

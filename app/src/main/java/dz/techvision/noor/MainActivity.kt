@@ -13,6 +13,7 @@ import dz.techvision.noor.navigation.NoorApp
 import dz.techvision.noor.presentation.MainViewModel
 import dz.techvision.noor.presentation.SettingsUiState
 import dz.techvision.noor.presentation.prayer.PrayerViewModel
+import dz.techvision.noor.presentation.update.UpdateViewModel
 import dz.techvision.noor.services.NotificationChannels
 import dz.techvision.noor.services.ServiceLocator
 import dz.techvision.noor.ui.theme.NoorTheme
@@ -43,6 +44,10 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
+            val updateViewModel: UpdateViewModel = viewModel {
+                UpdateViewModel(ServiceLocator.updateManager)
+            }
+
             val themeMode = (settingsState as? SettingsUiState.Ready)
                 ?.settings?.themeMode
                 ?: ThemeMode.DEFAULT
@@ -50,6 +55,7 @@ class MainActivity : AppCompatActivity() {
                 NoorApp(
                     settingsState = settingsState,
                     prayerViewModel = prayerViewModel,
+                    updateViewModel = updateViewModel,
                     onLanguageSelected = viewModel::setLanguage,
                     onThemeSelected = viewModel::setThemeMode,
                     onCalculationMethodSelected = viewModel::setPrayerCalculationMethod,

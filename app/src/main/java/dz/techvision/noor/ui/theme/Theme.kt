@@ -1,88 +1,34 @@
-﻿package dz.techvision.noor.ui.theme
+package dz.techvision.noor.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import dz.techvision.noor.domain.model.ThemeMode
+import dz.techvision.noor.ui.fluent.FluentDarkColors
+import dz.techvision.noor.ui.fluent.FluentLightColors
+import dz.techvision.noor.ui.fluent.FluentTheme
+import dz.techvision.noor.ui.fluent.LocalFluentColors
+import dz.techvision.noor.ui.fluent.LocalFluentContentColor
+import dz.techvision.noor.ui.fluent.LocalFluentIsDark
+import dz.techvision.noor.ui.fluent.LocalFluentTypography
+import dz.techvision.noor.ui.fluent.NoorFluentTypography
 
 /**
  * Whether the *resolved* Noor theme is dark.
  */
 val LocalNoorIsDark = staticCompositionLocalOf { false }
 
-private val LightColors = lightColorScheme(
-    primary = NoorEmerald700,
-    onPrimary = Color.White,
-    primaryContainer = LightPrimaryContainer,
-    onPrimaryContainer = OnLightPrimaryContainer,
-    inversePrimary = NoorEmerald300,
-    secondary = NoorEmerald600,
-    onSecondary = Color.White,
-    secondaryContainer = LightPrimaryContainer,
-    onSecondaryContainer = LightOnSecondaryContainer,
-    tertiary = NoorGoldText,
-    onTertiary = Color.White,
-    tertiaryContainer = NoorGoldContainerLight,
-    onTertiaryContainer = NoorOnGoldContainer,
-    background = NoorEmerald50,
-    onBackground = NoorInk,
-    surface = NoorEmerald50,
-    onSurface = NoorInk,
-    surfaceBright = LightSurfaceBright,
-    surfaceContainerLowest = LightSurfaceContainerLowest,
-    surfaceContainerLow = LightSurfaceContainerLow,
-    surfaceContainer = LightSurfaceContainer,
-    surfaceContainerHigh = LightSurfaceContainerHigh,
-    surfaceContainerHighest = LightSurfaceContainerHighest,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = NoorInkMuted,
-    outline = NoorOutlineLight,
-    outlineVariant = NoorHairlineLight,
-    scrim = LightScrimEmerald,
-)
-
-private val DarkColors = darkColorScheme(
-    primary = DarkPrimary,
-    onPrimary = OnDarkPrimary,
-    primaryContainer = NoorForest600,
-    onPrimaryContainer = DarkOnSecondaryContainer,
-    inversePrimary = NoorEmerald700,
-    secondary = NoorEmerald300,
-    onSecondary = Color(0xFF04180C),
-    secondaryContainer = NoorForest600,
-    onSecondaryContainer = DarkOnSecondaryContainer,
-    tertiary = NoorGoldLight,
-    onTertiary = Color(0xFF382B05),
-    tertiaryContainer = NoorGoldContainerDark,
-    onTertiaryContainer = NoorOnGoldContainerDark,
-    background = NoorForest900,
-    onBackground = NoorOnDark,
-    surface = NoorForest900,
-    onSurface = NoorOnDark,
-    surfaceBright = DarkSurfaceBright,
-    surfaceContainerLowest = DarkSurfaceContainerLowest,
-    surfaceContainerLow = DarkSurfaceContainerLow,
-    surfaceContainer = DarkSurfaceContainer,
-    surfaceContainerHigh = DarkSurfaceContainerHigh,
-    surfaceContainerHighest = DarkSurfaceContainerHighest,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = NoorOnDarkMuted,
-    outline = NoorOutlineDark,
-    outlineVariant = NoorHairlineDark,
-    scrim = DarkScrimEmerald,
-)
-
 /**
- * Applies the Noor Material 3 theme with Deep Emerald & Warm Gold brand direction.
+ * Applies the NOOR Fluent theme.
+ *
+ * Material 3 is not used here: colours, the type ramp and shapes are provided
+ * through Fluent composition locals, so every screen reads one design system.
+ * The user's stored theme mode is preserved and still drives light/dark.
  */
 @Composable
 fun NoorTheme(
@@ -94,17 +40,18 @@ fun NoorTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
+    val colors = if (darkTheme) FluentDarkColors else FluentLightColors
 
     NoorSystemBars(darkTheme)
 
-    CompositionLocalProvider(LocalNoorIsDark provides darkTheme) {
-        MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
-            typography = NoorTypography,
-            shapes = NoorShapes,
-            content = content,
-        )
-    }
+    CompositionLocalProvider(
+        LocalNoorIsDark provides darkTheme,
+        LocalFluentIsDark provides darkTheme,
+        LocalFluentColors provides colors,
+        LocalFluentTypography provides NoorFluentTypography,
+        LocalFluentContentColor provides colors.onBackground,
+        content = content,
+    )
 }
 
 @Composable
@@ -112,7 +59,8 @@ private fun NoorSystemBars(darkTheme: Boolean) {
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as Activity).window
+            val activity = view.context as? Activity ?: return@SideEffect
+            val window = activity.window
             WindowCompat.getInsetsController(window, view).apply {
                 isAppearanceLightStatusBars = !darkTheme
                 isAppearanceLightNavigationBars = !darkTheme

@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.home
+package dz.techvision.noor.presentation.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -18,11 +18,7 @@ import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -57,6 +53,7 @@ import dz.techvision.noor.ui.theme.noorDisplay
 import dz.techvision.noor.ui.theme.noorLabel
 import dz.techvision.noor.ui.theme.noorSecondary
 import dz.techvision.noor.ui.theme.noorTitle
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * The Noor dashboard and the app's visual centrepiece.
@@ -130,10 +127,10 @@ private fun HomeHeader() {
     Column(modifier = Modifier.fillMaxWidth()) {
         NoorLockup()
         Spacer(Modifier.size(NoorDimens.Xs))
-        Text(
+        FluentText(
             text = stringResource(R.string.home_header_tagline),
-            style = MaterialTheme.typography.noorCaption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.noorCaption,
+            color = FluentTheme.colors.onSurfaceVariant,
         )
     }
 }
@@ -160,9 +157,9 @@ private fun HomeHeroSection(
                     .testTag("home_prayer_card"),
             ) {
                 Column {
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.home_greeting),
-                        style = MaterialTheme.typography.noorTitle,
+                        style = FluentTheme.typography.noorTitle,
                         color = Color.White.copy(alpha = 0.92f),
                         modifier = Modifier.testTag("home_greeting"),
                     )
@@ -173,9 +170,9 @@ private fun HomeHeroSection(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.prayer_next_title),
-                            style = MaterialTheme.typography.noorLabel,
+                            style = FluentTheme.typography.noorLabel,
                             color = heroAccent(),
                         )
                         state.locationLabel?.let { label ->
@@ -190,31 +187,31 @@ private fun HomeHeroSection(
                         verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(
+                        FluentText(
                             text = stringResource(next.prayer.labelRes),
-                            style = MaterialTheme.typography.noorDisplay,
+                            style = FluentTheme.typography.noorDisplay,
                             color = Color.White,
                         )
-                        Text(
+                        FluentText(
                             text = NoorFormatters.prayerTime(next.time),
-                            style = MaterialTheme.typography.displaySmall,
+                            style = FluentTheme.typography.displaySmall,
                             color = Color.White,
                         )
                     }
 
                     Spacer(Modifier.size(NoorDimens.Sm))
 
-                    Surface(
-                        shape = MaterialTheme.shapes.extraLarge,
+                    FluentSurface(
+                        shape = FluentTheme.shapes.extraLarge,
                         color = Color.White.copy(alpha = 0.12f),
                         contentColor = Color.White,
                     ) {
-                        Text(
+                        FluentText(
                             text = stringResource(
                                 R.string.prayer_remaining_fmt,
                                 NoorFormatters.countdown(next.remaining),
                             ),
-                            style = MaterialTheme.typography.noorLabel,
+                            style = FluentTheme.typography.noorLabel,
                             color = Color.White,
                             modifier = Modifier
                                 .padding(horizontal = NoorDimens.Md, vertical = 6.dp)
@@ -235,8 +232,8 @@ private fun HomeHeroSection(
 /** A quiet translucent pill for the resolved location inside the hero. */
 @Composable
 private fun HeroLocationChip(label: String) {
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
+    FluentSurface(
+        shape = FluentTheme.shapes.extraLarge,
         color = Color.White.copy(alpha = 0.14f),
         contentColor = Color.White,
     ) {
@@ -245,15 +242,15 @@ private fun HeroLocationChip(label: String) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
         ) {
-            Icon(
+            FluentIcon(
                 imageVector = Icons.Rounded.Place,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.85f),
                 modifier = Modifier.size(14.dp),
             )
-            Text(
+            FluentText(
                 text = label,
-                style = MaterialTheme.typography.noorCaption,
+                style = FluentTheme.typography.noorCaption,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -271,17 +268,17 @@ private fun HomePrayerEnableCard(onOpen: () -> Unit) {
             .testTag("home_prayer_card"),
     ) {
         Column {
-            Text(
+            FluentText(
                 text = stringResource(R.string.home_greeting),
-                style = MaterialTheme.typography.noorTitle,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.noorTitle,
+                color = FluentTheme.colors.onSurface,
                 modifier = Modifier.testTag("home_greeting"),
             )
             Spacer(Modifier.size(NoorDimens.Xs))
-            Text(
+            FluentText(
                 text = stringResource(R.string.home_prayer_enable_hint),
-                style = MaterialTheme.typography.noorSecondary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.noorSecondary,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -296,19 +293,19 @@ private fun HomePrayerUnavailableCard(isDetecting: Boolean, onOpen: () -> Unit) 
             .testTag("home_prayer_card"),
     ) {
         Column {
-            Text(
+            FluentText(
                 text = stringResource(R.string.home_greeting),
-                style = MaterialTheme.typography.noorTitle,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.noorTitle,
+                color = FluentTheme.colors.onSurface,
                 modifier = Modifier.testTag("home_greeting"),
             )
             Spacer(Modifier.size(NoorDimens.Xs))
-            Text(
+            FluentText(
                 text = stringResource(
                     if (isDetecting) R.string.prayer_loading else R.string.home_prayer_fallback,
                 ),
-                style = MaterialTheme.typography.noorSecondary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.noorSecondary,
+                color = FluentTheme.colors.onSurfaceVariant,
                 modifier = Modifier.testTag("home_prayer_countdown"),
             )
         }
@@ -384,18 +381,18 @@ private fun HomePracticeCard(
         modifier = modifier.testTag(testTag),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(NoorDimens.Md),
     ) {
-        Text(
+        FluentText(
             text = title,
-            style = MaterialTheme.typography.noorCaption,
-            color = MaterialTheme.colorScheme.primary,
+            style = FluentTheme.typography.noorCaption,
+            color = FluentTheme.colors.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.size(NoorDimens.Xs))
-        Text(
+        FluentText(
             text = body,
-            style = MaterialTheme.typography.noorTitle,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = FluentTheme.typography.noorTitle,
+            color = FluentTheme.colors.onSurface,
         )
     }
 }
@@ -426,26 +423,26 @@ private fun HomeQuranSection(
                     .testTag("home_continue_reading"),
             ) {
                 Column {
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.home_continue_reading),
-                        style = MaterialTheme.typography.noorCaption,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = FluentTheme.typography.noorCaption,
+                        color = FluentTheme.colors.primary,
                     )
                     Spacer(Modifier.size(NoorDimens.Xs))
-                    Text(
+                    FluentText(
                         text = target.surah?.nameArabic ?: surahLabel,
-                        style = MaterialTheme.typography.noorTitle,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = FluentTheme.typography.noorTitle,
+                        color = FluentTheme.colors.onSurface,
                     )
                     Spacer(Modifier.size(2.dp))
-                    Text(
+                    FluentText(
                         text = stringResource(
                             R.string.home_continue_reading_fmt,
                             surahLabel,
                             target.ayahNumberInSurah,
                         ),
-                        style = MaterialTheme.typography.noorSecondary,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.noorSecondary,
+                        color = FluentTheme.colors.onSurfaceVariant,
                     )
                 }
             }
@@ -463,44 +460,44 @@ private fun HomeQuranSection(
                     .testTag("home_now_playing"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
+                FluentIcon(
                     imageVector = if (nowPlaying.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = FluentTheme.colors.primary,
                     modifier = Modifier.size(NoorDimens.Icon),
                 )
                 Spacer(Modifier.size(NoorDimens.Sm))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    FluentText(
                         text = stringResource(
                             R.string.home_now_playing_fmt,
                             reciterName,
                             nowPlaying.ayahNumberInSurah,
                         ),
-                        style = MaterialTheme.typography.noorSecondary,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = FluentTheme.typography.noorSecondary,
+                        color = FluentTheme.colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
+                    FluentText(
                         text = stringResource(R.string.quran_audio_streaming_note),
-                        style = MaterialTheme.typography.noorCaption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FluentTheme.typography.noorCaption,
+                        color = FluentTheme.colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                IconButton(
+                FluentIconButton(
                     onClick = onTogglePlayback,
                     modifier = Modifier
                         .size(NoorDimens.MinTouchTarget)
                         .testTag("home_now_playing_toggle")
                         .semantics { contentDescription = playLabel },
                 ) {
-                    Icon(
+                    FluentIcon(
                         imageVector = if (nowPlaying.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = FluentTheme.colors.primary,
                     )
                 }
             }
@@ -590,28 +587,28 @@ private fun HomeDailySection() {
  */
 @Composable
 private fun NoorDailyPlaceholderCard(title: String, body: String) {
-    Surface(
+    FluentSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(NoorDimens.Hairline, MaterialTheme.colorScheme.outlineVariant),
+        shape = FluentTheme.shapes.medium,
+        color = FluentTheme.colors.surfaceContainerLow.copy(alpha = 0.6f),
+        contentColor = FluentTheme.colors.onSurface,
+        border = BorderStroke(NoorDimens.Hairline, FluentTheme.colors.outlineVariant),
     ) {
         Column(
             modifier = Modifier
                 .widthIn(max = NoorDimens.ReadableWidthMax)
                 .padding(NoorDimens.Md),
         ) {
-            Text(
+            FluentText(
                 text = title,
-                style = MaterialTheme.typography.noorLabel,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = FluentTheme.typography.noorLabel,
+                color = FluentTheme.colors.onSurface,
             )
             Spacer(Modifier.size(NoorDimens.Xs))
-            Text(
+            FluentText(
                 text = body,
-                style = MaterialTheme.typography.noorSecondary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.noorSecondary,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }

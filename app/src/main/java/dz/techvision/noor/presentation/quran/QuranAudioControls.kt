@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.quran
+package dz.techvision.noor.presentation.quran
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,17 +16,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,12 +37,12 @@ import dz.techvision.noor.domain.model.quran.QuranAudioPlaybackState
 import dz.techvision.noor.domain.model.quran.Reciter
 import dz.techvision.noor.ui.components.NoorGlassCard
 import dz.techvision.noor.ui.theme.NoorDimens
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * Compact player shown under the reader. Play/pause acts on the ayah the reader is
  * focused on; prev/next step through the surah; repeat restarts the surah when it ends.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuranAudioBar(
     state: QuranAudioPlaybackState,
@@ -79,10 +69,10 @@ fun QuranAudioBar(
             .testTag("quran_audio_bar"),
     ) {
         state.error?.let { error ->
-            Text(
+            FluentText(
                 text = stringResource(error.messageRes),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                style = FluentTheme.typography.bodySmall,
+                color = FluentTheme.colors.error,
                 modifier = Modifier.testTag("quran_audio_error"),
             )
         }
@@ -133,19 +123,19 @@ fun QuranAudioBar(
             onSeek = onSeek,
         )
 
-        Text(
+        FluentText(
             text = stringResource(R.string.quran_audio_streaming_note),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.labelSmall,
+            color = FluentTheme.colors.onSurfaceVariant,
         )
     }
 
     if (showReciterSheet) {
-        val sheetState = rememberModalBottomSheetState()
-        ModalBottomSheet(
+        val sheetState = rememberFluentBottomSheetState()
+        FluentBottomSheet(
             onDismissRequest = { showReciterSheet = false },
             sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = FluentTheme.colors.surface,
         ) {
             ReciterPicker(
                 reciters = reciters,
@@ -170,11 +160,11 @@ private fun AudioControlButton(
     loading: Boolean = false,
 ) {
     val contentColor = when {
-        active -> MaterialTheme.colorScheme.primary
-        enabled -> MaterialTheme.colorScheme.onSurface
-        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+        active -> FluentTheme.colors.primary
+        enabled -> FluentTheme.colors.onSurface
+        else -> FluentTheme.colors.onSurfaceVariant.copy(alpha = 0.45f)
     }
-    IconButton(
+    FluentIconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier
@@ -183,13 +173,13 @@ private fun AudioControlButton(
             .semantics { contentDescription = label },
     ) {
         if (loading) {
-            CircularProgressIndicator(
+            FluentCircularProgressIndicator(
                 modifier = Modifier.size(NoorDimens.Icon),
                 strokeWidth = 2.dp,
                 color = contentColor,
             )
         } else {
-            Icon(
+            FluentIcon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = contentColor,
@@ -213,7 +203,7 @@ private fun AudioSeekRow(
         formatAudioTimestamp(duration),
     )
     Column(modifier = Modifier.fillMaxWidth()) {
-        Slider(
+        FluentSlider(
             value = position.toFloat(),
             onValueChange = { onSeek(it.toLong()) },
             valueRange = 0f..duration.coerceAtLeast(1L).toFloat(),
@@ -223,10 +213,10 @@ private fun AudioSeekRow(
                 .testTag("quran_audio_seek")
                 .clearAndSetSemantics { contentDescription = positionLabel },
         )
-        Text(
+        FluentText(
             text = positionLabel,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.labelSmall,
+            color = FluentTheme.colors.onSurfaceVariant,
         )
     }
 }
@@ -235,11 +225,11 @@ private fun AudioSeekRow(
 private fun ReciterButton(reciter: Reciter, onClick: () -> Unit) {
     val reciterName = stringResource(reciter.nameKey.labelRes)
     val label = stringResource(R.string.quran_audio_reciter_fmt, reciterName)
-    Surface(
+    FluentSurface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = FluentTheme.shapes.extraLarge,
+        color = FluentTheme.colors.primaryContainer.copy(alpha = 0.65f),
+        contentColor = FluentTheme.colors.onPrimaryContainer,
         modifier = Modifier
             .heightIn(min = 48.dp)
             .testTag("quran_audio_reciter_button")
@@ -250,21 +240,21 @@ private fun ReciterButton(reciter: Reciter, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column {
-                Text(
+                FluentText(
                     text = stringResource(R.string.quran_audio_reciter_label),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = FluentTheme.typography.labelSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
+                FluentText(
                     text = stringResource(reciter.nameKey.labelRes),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = FluentTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.size(NoorDimens.Xs))
-            Icon(
+            FluentIcon(
                 imageVector = Icons.Rounded.ExpandMore,
                 contentDescription = null,
                 modifier = Modifier.size(NoorDimens.Md),
@@ -284,25 +274,25 @@ private fun ReciterPicker(
             .fillMaxWidth()
             .padding(bottom = NoorDimens.Xl),
     ) {
-        Text(
+        FluentText(
             text = stringResource(R.string.quran_audio_reciter_sheet_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = FluentTheme.typography.titleLarge,
+            color = FluentTheme.colors.onSurface,
             modifier = Modifier.padding(horizontal = NoorDimens.Lg),
         )
         Spacer(Modifier.size(NoorDimens.Xs))
-        Text(
+        FluentText(
             text = stringResource(R.string.quran_audio_reciter_sheet_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.bodySmall,
+            color = FluentTheme.colors.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = NoorDimens.Lg),
         )
         Spacer(Modifier.size(NoorDimens.Sm))
         reciters.forEach { reciter ->
             val selectedLabel = stringResource(R.string.quran_audio_reciter_selected)
-            Surface(
+            FluentSurface(
                 onClick = { onSelected(reciter) },
-                color = MaterialTheme.colorScheme.surface,
+                color = FluentTheme.colors.surface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
@@ -315,21 +305,21 @@ private fun ReciterPicker(
                         .padding(horizontal = NoorDimens.Lg, vertical = NoorDimens.Sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RadioButton(
+                    FluentRadioButton(
                         selected = reciter.id == selected.id,
                         onClick = { onSelected(reciter) },
                     )
                     Spacer(Modifier.width(NoorDimens.Md))
                     Column {
-                        Text(
+                        FluentText(
                             text = stringResource(reciter.nameKey.labelRes),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = FluentTheme.typography.bodyLarge,
+                            color = FluentTheme.colors.onSurface,
                         )
-                        Text(
+                        FluentText(
                             text = stringResource(reciter.style.labelRes),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = FluentTheme.typography.labelSmall,
+                            color = FluentTheme.colors.onSurfaceVariant,
                         )
                     }
                 }

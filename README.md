@@ -1,19 +1,19 @@
 # NOOR (نور) — Islamic Prayer Companion
 
 <p align="center">
-  <a href="https://github.com/nnou64396/Noor/releases/tag/v1.3.1"><img src="https://img.shields.io/badge/Release-v1.3.1-emerald.svg" alt="Latest Stable Release"></a>
+  <a href="https://github.com/nnou64396/Noor/releases/latest"><img src="https://img.shields.io/badge/Release-v1.4.0-emerald.svg" alt="Latest Stable Release"></a>
   <a href="https://github.com/nnou64396/Noor/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-blue.svg" alt="License"></a>
   <a href="https://developer.android.com/about/versions/16"><img src="https://img.shields.io/badge/Min%20SDK-36%20(Android%2016)-green.svg" alt="Min SDK"></a>
   <a href="https://developer.android.com/about/versions"><img src="https://img.shields.io/badge/Target%20SDK-37-brightgreen.svg" alt="Target SDK"></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.2.10-purple.svg" alt="Kotlin"></a>
-  <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-blueviolet.svg" alt="Jetpack Compose"></a>
+  <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Fluent%202-blueviolet.svg" alt="Jetpack Compose"></a>
 </p>
 
 ---
 
 ## About Noor
 
-**Noor** (نور) is a quiet, privacy-focused Android Islamic prayer companion application designed to enrich daily spiritual practice. Built entirely with modern native Android technologies—including Jetpack Compose, Material 3, and Kotlin coroutines—Noor brings together accurate prayer times, Qibla direction, offline Quran reading and audio recitation, daily Athkar, and a digital Tasbih counter into a seamless, elegant user experience.
+**Noor** (نور) is a quiet, privacy-focused Android Islamic prayer companion application designed to enrich daily spiritual practice. Built entirely with modern native Android technologies—including Jetpack Compose, a bespoke Microsoft Fluent Design 2 interface, and Kotlin coroutines—Noor brings together accurate prayer times, Qibla direction, offline Quran reading and audio recitation, daily Athkar, and a digital Tasbih counter into a seamless, elegant user experience.
 
 ---
 
@@ -41,8 +41,17 @@
 - **Tasbih Counter**: Digital dhikr counter supporting customizable session targets and persistent history.
 
 ### ⚙️ Localization & Customization
-- **Multi-Language Support**: Full native support for Arabic, English, and French interfaces (`locales_config.xml`).
-- **Theme Modes**: Seamless switching between Light, Dark, and System theme preferences.
+- **Multi-Language Support**: Full native support for Arabic, English, French and Russian interfaces (`locales_config.xml`).
+- **Theme Modes**: Seamless switching between Light, Dark, and System theme preferences, each with independently tuned Fluent colour tokens.
+
+### 🔄 In-App Updates (GitHub Releases)
+- **Update App**: A dedicated Settings entry surfaces the installed version and any published release, with full release notes, download size and a secure one-tap update.
+- **Verified installs**: SHA-256, package identity, no-downgrade and signing-certificate checks run before Android's own installer is invoked.
+- **Mandatory updates**: A release manifest can declare a minimum supported version code; older builds get a non-dismissible update gate that cannot be bypassed with Back or navigation.
+- **Offline-safe policy**: A failed network check never creates a mandatory update, and a previously confirmed requirement survives restarts without locking a user out after they have updated.
+
+### 📤 Share App
+- **Native share sheet**: A single Settings action shares NOOR — name, description and the official download link — through WhatsApp, Telegram, email, Messages and any other installed target.
 
 ---
 
@@ -67,10 +76,12 @@ Noor’s notification and Adhan system is engineered for absolute reliability on
 
 ## Design & Visual Identity
 
-Noor’s visual language is inspired by traditional Islamic aesthetics harmonized with Material 3 principles:
-- **Emerald Green & Forest Green**: Primary brand tones evoking tranquility, nature, and sacred spaces.
-- **Gold & Ivory**: Accent highlights providing warm contrast, readability, and refined elegance.
-- **Dynamic Color**: Adaptive theming supporting system-wide color palettes while preserving signature Islamic color accents.
+Noor uses a hand-built **Microsoft Fluent Design 2** interface implemented natively in Jetpack Compose — no Material 3 component is used anywhere in the UI. The system lives in `ui/fluent`:
+- **Design tokens**: `FluentColors`, `FluentTypography`, `FluentShapes`, `FluentSpacing`, `FluentElevation`, `FluentMotion` and the `FluentTheme` access point.
+- **Native components**: `FluentButton`, `FluentCard`, `FluentSurface`, `FluentTextField`, `FluentSwitch`, `FluentSlider`, `FluentTopBar`, `FluentNavigationBar`, `FluentDialog`, `FluentBottomSheet`, empty/loading/error states and more — drawn with Compose foundation primitives, state layers and Fluent motion.
+- **Layered neutrals**: A flat canvas, solid content layers, 1dp strokes and shallow depth instead of heavy shadows.
+- **Deep teal & warm gold**: The brand palette of the supplied NOOR mark, applied to both light and dark token sets.
+- **Motion**: Short, purposeful transitions (120–300 ms) with Fluent easing curves.
 
 ---
 
@@ -78,7 +89,7 @@ Noor’s visual language is inspired by traditional Islamic aesthetics harmonize
 
 - **Application Package**: `dz.techvision.noor`
 - **Language**: Kotlin 2.2.10
-- **UI Toolkit**: Jetpack Compose 1.12.0 with Material 3
+- **UI Toolkit**: Jetpack Compose 1.12.0 with a custom Fluent Design 2 system (`ui/fluent`)
 - **Architecture**: MVVM with Repository pattern & Service Locator
 - **Persistence**: Room 2.8.5 (offline databases & asset importers) & DataStore Preferences
 - **Network**: Retrofit 3.0.0 & OkHttp 4.12.0 with secure logging and coordinate hashing
@@ -97,7 +108,12 @@ Noor’s visual language is inspired by traditional Islamic aesthetics harmonize
 ## Installation & Releases
 
 You can download the latest stable release APK directly from GitHub:
-👉 **[Latest GitHub Release (v1.3.1)](https://github.com/nnou64396/Noor/releases/tag/v1.3.1)**
+👉 **[Latest GitHub Release (v1.4.0)](https://github.com/nnou64396/Noor/releases/latest)**
+
+Installed copies of NOOR can also update themselves: **Settings → Update App**
+checks GitHub Releases, verifies the APK and installs it through Android's own
+installer. Publishing a release (including the mandatory-update policy) is
+documented in **[UPDATE_SYSTEM.md](UPDATE_SYSTEM.md)**.
 
 ### APK Sideloading
 1. Download the signed `app-release.apk` from the [Releases page](https://github.com/nnou64396/Noor/releases/tag/v1.3.1).

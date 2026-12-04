@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.presentation.qibla
+package dz.techvision.noor.presentation.qibla
 
 import android.Manifest
 import android.content.Intent
@@ -15,10 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -48,6 +45,7 @@ import dz.techvision.noor.ui.theme.noorCaption
 import dz.techvision.noor.ui.theme.noorLargeTitle
 import dz.techvision.noor.ui.theme.noorSecondary
 import dz.techvision.noor.ui.theme.noorTitle
+import dz.techvision.noor.ui.fluent.*
 
 /**
  * Qibla destination.
@@ -125,16 +123,16 @@ private fun QiblaScreenContent(
     modifier: Modifier = Modifier,
 ) {
     NoorScreenContainer(modifier = modifier.testTag("qibla_screen")) {
-        Text(
+        FluentText(
             text = stringResource(R.string.qibla_title),
-            style = MaterialTheme.typography.noorLargeTitle,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = FluentTheme.typography.noorLargeTitle,
+            color = FluentTheme.colors.onSurface,
         )
         Spacer(Modifier.size(NoorDimens.Xs))
-        Text(
+        FluentText(
             text = stringResource(R.string.qibla_subtitle),
-            style = MaterialTheme.typography.noorSecondary,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FluentTheme.typography.noorSecondary,
+            color = FluentTheme.colors.onSurfaceVariant,
         )
 
         Spacer(Modifier.size(NoorDimens.Md))
@@ -163,18 +161,18 @@ private fun QiblaScreenContent(
                     QiblaLoadingCard()
                 } else {
                     NoorGlassCard(modifier = Modifier.fillMaxWidth()) {
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.location_unavailable_title),
-                            style = MaterialTheme.typography.noorTitle,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = FluentTheme.typography.noorTitle,
+                            color = FluentTheme.colors.onSurface,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(Modifier.size(NoorDimens.Sm))
-                        Text(
+                        FluentText(
                             text = stringResource(R.string.location_unavailable_body),
-                            style = MaterialTheme.typography.noorSecondary,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = FluentTheme.typography.noorSecondary,
+                            color = FluentTheme.colors.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -233,10 +231,10 @@ private fun QiblaScreenContent(
 
                         if (state.accuracyLow) {
                             Spacer(Modifier.size(NoorDimens.Md))
-                            Text(
+                            FluentText(
                                 text = stringResource(R.string.qibla_calibrate_hint),
-                                style = MaterialTheme.typography.noorCaption,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = FluentTheme.typography.noorCaption,
+                                color = FluentTheme.colors.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                             )
                         }
@@ -257,27 +255,27 @@ private fun QiblaStat(
     emphasised: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    FluentSurface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
+        shape = FluentTheme.shapes.medium,
         color = if (emphasised) {
-            MaterialTheme.colorScheme.primaryContainer
+            FluentTheme.colors.primaryContainer
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            FluentTheme.colors.surfaceContainerLow
         },
         contentColor = if (emphasised) {
-            MaterialTheme.colorScheme.onPrimaryContainer
+            FluentTheme.colors.onPrimaryContainer
         } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
+            FluentTheme.colors.onSurfaceVariant
         },
     ) {
-        Text(
+        FluentText(
             text = text,
-            style = MaterialTheme.typography.noorCaption,
+            style = FluentTheme.typography.noorCaption,
             color = if (emphasised) {
-                MaterialTheme.colorScheme.onPrimaryContainer
+                FluentTheme.colors.onPrimaryContainer
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                FluentTheme.colors.onSurfaceVariant
             },
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -294,16 +292,16 @@ private fun QiblaLoadingCard() {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            CircularProgressIndicator(
+            FluentCircularProgressIndicator(
                 modifier = Modifier.size(NoorDimens.Xl),
-                color = MaterialTheme.colorScheme.primary,
+                color = FluentTheme.colors.primary,
                 strokeWidth = 3.dp,
             )
             Spacer(Modifier.size(NoorDimens.Md))
-            Text(
+            FluentText(
                 text = stringResource(R.string.location_detecting),
-                style = MaterialTheme.typography.noorSecondary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = FluentTheme.typography.noorSecondary,
+                color = FluentTheme.colors.onSurfaceVariant,
             )
         }
     }
