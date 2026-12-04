@@ -5,11 +5,14 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to target (e.g. v1.4.0)'
+        required: false
+        default: 'v1.4.0'
 
-# One run per tag. A re-pushed tag waits for the running release instead of
-# building a second one: the workflow reuses the same draft release.
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release-${{ github.event.inputs.release_tag != '' && github.event.inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
 
 env:
@@ -25,8 +28,21 @@ jobs:
       contents: write
 
     steps:
+      - name: Determine Release Tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.release_tag }}" ]; then
+            echo "RELEASE_TAG=${{ github.event.inputs.release_tag }}" >> $GITHUB_ENV
+            echo "CHECKOUT_REF=${{ github.event.inputs.release_tag }}" >> $GITHUB_ENV
+          else
+            echo "RELEASE_TAG=${{ github.ref_name }}" >> $GITHUB_ENV
+            echo "CHECKOUT_REF=${{ github.ref }}" >> $GITHUB_ENV
+          fi
+
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CHECKOUT_REF }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -59,7 +75,6 @@ jobs:
             exit 1
           fi
 
-          # NOOR_RELEASE_STORE_FILE is a Base64-encoded keystore, not a path.
           echo "$NOOR_RELEASE_STORE_FILE" | base64 -d > release.keystore
           export NOOR_RELEASE_STORE_FILE="$(pwd)/release.keystore"
           ./gradlew :app:assembleRelease :app:bundleRelease
@@ -70,13 +85,13 @@ jobs:
           EXPECTED_FINGERPRINT: ${{ env.EXPECTED_FINGERPRINT }}
           EXPECTED_PACKAGE: ${{ env.EXPECTED_PACKAGE }}
           APK_PATH: app/build/outputs/apk/release/app-release.apk
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
         run: |
           if [ ! -f "$APK_PATH" ]; then
             echo "Error: Release APK not found at $APK_PATH"
             exit 1
           fi
 
-          # Locate Android SDK build-tools aapt and apksigner
           BUILD_TOOLS_DIR=$(find $ANDROID_SDK_ROOT/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
           AAPT="$BUILD_TOOLS_DIR/aapt"
           APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
@@ -95,7 +110,6 @@ jobs:
           apksigner_path = '$APKSIGNER'
           aapt_path = '$AAPT'
 
-          # 1. Extract Badging metadata
           try:
               badging_bytes = subprocess.check_output([aapt_path, 'dump', 'badging', apk_path])
           except Exception as e:
@@ -120,14 +134,13 @@ jobs:
               print(f'Error: Package name mismatch. Expected {expected_pkg}, got {pkg_name}', file=sys.stderr)
               sys.exit(1)
 
-          tag_ref = os.environ.get('GITHUB_REF_NAME', '')
+          tag_ref = os.environ.get('RELEASE_TAG', '')
           expected_tag = 'v' + version_name
           if tag_ref != expected_tag:
               print(f'Error: Git tag {tag_ref!r} does not match the built APK version {expected_tag!r}. Refusing to publish.', file=sys.stderr)
               sys.exit(1)
           print(f'Tag/version match verified: {tag_ref}')
 
-          # 2. Verify Signature & Cert Fingerprint
           try:
               cert_bytes = subprocess.check_output([apksigner_path, 'verify', '--print-certs', apk_path])
           except Exception as e:
@@ -146,7 +159,6 @@ jobs:
               print('Error: Signing certificate SHA-256 fingerprint does not match trusted production identity.', file=sys.stderr)
               sys.exit(1)
 
-          # 3. Calculate SHA-256 Checksum of the signed APK
           sha256_hash = hashlib.sha256()
           with open(apk_path, 'rb') as f:
               for byte_block in iter(lambda: f.read(65536), b''):
@@ -155,7 +167,6 @@ jobs:
           print(f'APK SHA-256: {apk_sha256}')
           print(f'APK size: {os.path.getsize(apk_path)} bytes')
 
-          # Write GitHub outputs
           github_output_path = os.environ.get('GITHUB_OUTPUT')
           if github_output_path:
               with open(github_output_path, 'a') as gh_out:
@@ -172,11 +183,11 @@ jobs:
           set -euo pipefail
           python3 tools/release/generate_manifest.py \
             --apk "app/build/outputs/apk/release/${APK_ASSET_NAME}" \
-            --tag "$GITHUB_REF_NAME" \
+            --tag "$RELEASE_TAG" \
             --version-name "${{ steps.metadata.outputs.versionName }}" \
             --version-code "${{ steps.metadata.outputs.versionCode }}" \
-            --notes-file "release-notes/${GITHUB_REF_NAME}.md" \
-            --policy-file "release-notes/${GITHUB_REF_NAME}.policy" \
+            --notes-file "release-notes/${RELEASE_TAG}.md" \
+            --policy-file "release-notes/${RELEASE_TAG}.policy" \
             --apk-asset-name "$APK_ASSET_NAME" \
             --repository "$GITHUB_REPOSITORY" \
             --output "$MANIFEST_ASSET_NAME" \
@@ -185,9 +196,9 @@ jobs:
       - name: Create Draft Release and Upload Assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
           name: NOOR ${{ steps.metadata.outputs.versionName }}
-          body_path: release-notes/${{ github.ref_name }}.md
+          body_path: release-notes/${{ env.RELEASE_TAG }}.md
           draft: true
           prerelease: false
           fail_on_unmatched_files: true
@@ -206,13 +217,9 @@ jobs:
           DOWNLOAD_DIR="$RUNNER_TEMP/draft-release"
           mkdir -p "$DOWNLOAD_DIR"
 
-          # Release metadata for the draft, including asset names, sizes and digests.
-          # Note: GET /repos/{owner}/{repo}/releases/tags/{tag} returns 404 for draft releases,
-          # so we query /releases and select by tag_name.
-          gh api "repos/${GITHUB_REPOSITORY}/releases" --jq ".[] | select(.tag_name == \"${GITHUB_REF_NAME}\")" > "$DOWNLOAD_DIR/release.json"
+          gh api "repos/${GITHUB_REPOSITORY}/releases" --jq ".[] | select(.tag_name == \"${RELEASE_TAG}\")" > "$DOWNLOAD_DIR/release.json"
 
-          # Download both assets back from the release, not from the workspace.
-          gh release download "$GITHUB_REF_NAME" \
+          gh release download "$RELEASE_TAG" \
             --repo "${GITHUB_REPOSITORY}" \
             --dir "$DOWNLOAD_DIR" \
             --pattern "$APK_ASSET_NAME" \
@@ -225,8 +232,8 @@ jobs:
             --release-json "$DOWNLOAD_DIR/release.json" \
             --apk "$DOWNLOAD_DIR/${APK_ASSET_NAME}" \
             --manifest "$DOWNLOAD_DIR/${MANIFEST_ASSET_NAME}" \
-            --notes-file "release-notes/${GITHUB_REF_NAME}.md" \
-            --tag "$GITHUB_REF_NAME" \
+            --notes-file "release-notes/${RELEASE_TAG}.md" \
+            --tag "$RELEASE_TAG" \
             --version-name "${{ steps.metadata.outputs.versionName }}" \
             --version-code "${{ steps.metadata.outputs.versionCode }}" \
             --expected-package "$EXPECTED_PACKAGE" \
@@ -241,6 +248,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          # Only reached when every verification step above succeeded. Until this
-          # point the release is a draft, which the app treats as "no release".
-          gh release edit "$GITHUB_REF_NAME" --repo "${GITHUB_REPOSITORY}" --draft=false --latest
+          gh release edit "$RELEASE_TAG" --repo "${GITHUB_REPOSITORY}" --draft=false --latest
