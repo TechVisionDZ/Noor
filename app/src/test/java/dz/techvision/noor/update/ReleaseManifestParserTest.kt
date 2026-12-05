@@ -29,7 +29,7 @@ class ReleaseManifestParserTest {
           "apkAssetName": "app-release.apk",
           "apkSha256": "$sha256",
           "apkSizeBytes": 12345678,
-          "releaseUrl": "https://github.com/nnou64396/Noor/releases/tag/v1.4.0"
+          "releaseUrl": "https://github.com/TechVisionDZ/Noor/releases/tag/v1.4.0"
         }
     """.trimIndent()
 
@@ -102,7 +102,7 @@ class ReleaseManifestParserTest {
         val parsed = ReleaseManifestParser.parse(manifest()) as ManifestParseResult.Valid
         val release = ReleaseManifestParser.toReleaseInfo(
             manifest = parsed.manifest,
-            apkUrl = "https://github.com/nnou64396/Noor/releases/download/v1.4.0/app-release.apk",
+            apkUrl = "https://github.com/TechVisionDZ/Noor/releases/download/v1.4.0/app-release.apk",
             fallbackReleaseUrl = UpdateConfig.releasesPageUrl,
             fallbackPublishedAt = null,
             fallbackTitle = null,

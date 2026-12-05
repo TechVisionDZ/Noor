@@ -1,8 +1,8 @@
 # NOOR (نور) — Islamic Prayer Companion
 
 <p align="center">
-  <a href="https://github.com/nnou64396/Noor/releases/latest"><img src="https://img.shields.io/badge/Release-v1.4.0-emerald.svg" alt="Latest Stable Release"></a>
-  <a href="https://github.com/nnou64396/Noor/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-blue.svg" alt="License"></a>
+  <a href="https://github.com/TechVisionDZ/Noor/releases/latest"><img src="https://img.shields.io/badge/Release-v1.4.0-emerald.svg" alt="Latest Stable Release"></a>
+  <a href="https://github.com/TechVisionDZ/Noor/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-blue.svg" alt="License"></a>
   <a href="https://developer.android.com/about/versions/16"><img src="https://img.shields.io/badge/Min%20SDK-36%20(Android%2016)-green.svg" alt="Min SDK"></a>
   <a href="https://developer.android.com/about/versions"><img src="https://img.shields.io/badge/Target%20SDK-37-brightgreen.svg" alt="Target SDK"></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.2.10-purple.svg" alt="Kotlin"></a>
@@ -108,7 +108,7 @@ Noor uses a hand-built **Microsoft Fluent Design 2** interface implemented nativ
 ## Installation & Releases
 
 You can download the latest stable release APK directly from GitHub:
-👉 **[Latest GitHub Release (v1.4.0)](https://github.com/nnou64396/Noor/releases/latest)**
+👉 **[Latest GitHub Release (v1.4.0)](https://github.com/TechVisionDZ/Noor/releases/latest)**
 
 Installed copies of NOOR can also update themselves: **Settings → Update App**
 checks GitHub Releases, verifies the APK and installs it through Android's own
@@ -116,7 +116,7 @@ installer. Publishing a release (including the mandatory-update policy) is
 documented in **[UPDATE_SYSTEM.md](UPDATE_SYSTEM.md)**.
 
 ### APK Sideloading
-1. Download the signed `app-release.apk` from the [Releases page](https://github.com/nnou64396/Noor/releases/tag/v1.3.1).
+1. Download the signed `app-release.apk` from the [Releases page](https://github.com/TechVisionDZ/Noor/releases/tag/v1.3.1).
 2. Enable "Install from unknown sources" in your Android settings if prompted.
 3. Open the APK file to install and launch Noor.
 
@@ -128,7 +128,7 @@ Clone the repository and build using the Gradle wrapper:
 
 ```bash
 # Clone repository
-git clone https://github.com/nnou64396/Noor.git
+git clone https://github.com/TechVisionDZ/Noor.git
 cd Noor
 
 # Build Debug APK
