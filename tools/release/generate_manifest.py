@@ -177,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--notes-file", required=True, help="release-notes/<tag>.md")
     parser.add_argument("--policy-file", default=None, help="optional release-notes/<tag>.policy")
     parser.add_argument("--apk-asset-name", default=DEFAULT_APK_ASSET_NAME)
-    parser.add_argument("--repository", required=True, help="owner/repo, e.g. nnou64396/Noor")
+    parser.add_argument("--repository", required=True, help="owner/repo, e.g. TechVisionDZ/Noor")
     parser.add_argument("--release-title", default="", help="release title; empty means v<versionName>")
     parser.add_argument("--release-url", default="", help="override the release URL")
     parser.add_argument("--output", required=True, help="path of the manifest to write")

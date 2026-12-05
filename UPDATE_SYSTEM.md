@@ -42,7 +42,7 @@ Distribution constants live in
 `app/src/main/java/dz/techvision/noor/update/UpdateConfig.kt`:
 
 ```kotlin
-GITHUB_OWNER = "nnou64396"
+GITHUB_OWNER = "TechVisionDZ"
 GITHUB_REPO  = "Noor"
 MANIFEST_ASSET_NAME = "noor-update.json"
 ```
@@ -72,7 +72,7 @@ workflow writes this manifest automatically from the signed, verified APK — se
   "apkAssetName": "app-release.apk",
   "apkSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
   "apkSizeBytes": 18234567,
-  "releaseUrl": "https://github.com/nnou64396/Noor/releases/tag/v1.4.0"
+  "releaseUrl": "https://github.com/TechVisionDZ/Noor/releases/tag/v1.4.0"
 }
 ```
 

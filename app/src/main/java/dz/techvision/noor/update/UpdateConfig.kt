@@ -10,7 +10,7 @@ package dz.techvision.noor.update
  * authenticated channel (see RELEASE.md).
  */
 object UpdateConfig {
-    const val GITHUB_OWNER = "nnou64396"
+    const val GITHUB_OWNER = "TechVisionDZ"
     const val GITHUB_REPO = "Noor"
 
     /** Published manifest asset that carries the release policy. */
