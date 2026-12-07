@@ -341,67 +341,15 @@
     <string name="adhan_audio_attribution">Adhan Recording: Beautiful_adhan.ogg by Adam-synagda · Wikimedia Commons · CC0 1.0 Universal</string>
 
     <!-- NOOR update system and app sharing -->
-    <string name="settings_section_updates">Updates and sharing</string>
-    <string name="settings_update_title">Update App</string>
-    <string name="settings_update_current_version">Installed version %1$s</string>
-    <string name="settings_update_available_badge">Update available</string>
-    <string name="settings_update_mandatory_badge">Required</string>
+
     <string name="settings_share_title">Share App</string>
     <string name="settings_share_subtitle">Tell others about NOOR</string>
     <string name="share_chooser_title">Share NOOR</string>
-    <string name="share_message">Discover NOOR!
-
-Download the application:
-%1$s</string>
+    <string name="share_message">Discover NOOR — your daily companion for the Holy Quran, prayer times, Qibla and daily remembrance.\n\nDownload NOOR from the official page:\n%1$s</string>
     <string name="share_unavailable">No app available to share NOOR.</string>
-    <string name="update_screen_title">Update App</string>
-    <string name="update_current_version_label">Installed version</string>
-    <string name="update_current_version_value">Version %1$s (build %2$d)</string>
-    <string name="update_latest_version_label">Latest version</string>
-    <string name="update_released_on_label">Released</string>
-    <string name="update_download_size_label">Download size</string>
-    <string name="update_release_notes_title">What\'s new</string>
-    <string name="update_no_release_notes">This release has no notes.</string>
-    <string name="update_checking">Checking for updates…</string>
-    <string name="update_check_again">Check again</string>
-    <string name="update_last_checked">Last checked %1$s</string>
-    <string name="update_never_checked">Not checked yet</string>
-    <string name="update_available_title">Version %1$s is available</string>
-    <string name="update_up_to_date_title">You\'re up to date</string>
-    <string name="update_up_to_date_body">NOOR %1$s is the latest version.</string>
-    <string name="update_mandatory_notice">This update is required to keep using NOOR.</string>
-    <string name="update_download_install">Download and install</string>
-    <string name="update_retry_update">Try again</string>
-    <string name="update_cancel">Cancel</string>
-    <string name="update_retry">Try again</string>
-    <string name="update_downloading">Downloading… %1$s of %2$s</string>
-    <string name="update_downloading_unknown">Downloading… %1$s</string>
-    <string name="update_awaiting_confirmation">Confirm the installation in the Android dialog.</string>
-    <string name="update_install_permission_title">Allow installs from NOOR</string>
-    <string name="update_install_permission_body">Android needs your permission to install the downloaded update.</string>
-    <string name="update_open_permission_settings">Open settings</string>
-    <string name="update_error_title">The update could not be completed</string>
-    <string name="update_error_network_title">Can\'t reach GitHub</string>
-    <string name="update_error_network_body">Check your connection and try again. No update decision was made.</string>
-    <string name="update_error_offline_mandatory">You\'re offline. A required update was confirmed earlier and is still required.</string>
-    <string name="update_error_metadata_title">Release information is incomplete</string>
-    <string name="update_error_metadata_body">The published release is missing valid update metadata, so it was not offered. %1$s</string>
-    <string name="update_error_no_release_title">No published release</string>
-    <string name="update_error_no_release_body">No published release was found for NOOR.</string>
-    <string name="update_error_http_title">Unexpected response from GitHub</string>
-    <string name="update_error_http_body">GitHub returned status %1$d. Try again later.</string>
-    <string name="update_error_rate_limit_title">Requests are temporarily limited</string>
-    <string name="update_error_rate_limit_body">GitHub is temporarily limiting requests. Try again in a little while.</string>
-    <string name="update_error_download">The download failed. You can retry safely.</string>
-    <string name="update_error_checksum">The downloaded file did not match its published checksum and was discarded.</string>
-    <string name="update_error_package">The downloaded file is not a NOOR package.</string>
-    <string name="update_error_downgrade">That file would downgrade NOOR, so it was rejected.</string>
-    <string name="update_error_signature">The downloaded file is not signed by NOOR\'s signing key. Installation was blocked.</string>
-    <string name="update_error_install">Android could not install the update.</string>
-    <string name="update_error_install_detail">Android could not install the update: %1$s</string>
-    <string name="update_mandatory_screen_title">Update required</string>
-    <string name="update_mandatory_screen_body">Your installed version of NOOR is no longer supported. Install version %1$s to continue.</string>
-    <string name="update_mandatory_why">This update contains required changes and cannot be skipped.</string>
-    <string name="update_mandatory_required_version">Required build number: %1$d</string>
-    <string name="update_mandatory_footer">The app unlocks automatically once the required version is installed.</string>
+
+    <string name="qibla_aligned">You are facing the Qibla</string>
+    <string name="athkar_repeat_action">Repeat</string>
+    <string name="notification_adhan_by_prayer">Adhan by Prayer</string>
+    <string name="notification_adhan_by_prayer_hint">Enable or disable the Adhan for each prayer individually.</string>
 </resources>

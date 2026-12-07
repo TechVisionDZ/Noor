@@ -12,7 +12,7 @@
 The original application source code, architecture implementation, business logic, localization configurations, and custom project assets within this repository are the exclusive intellectual property of TECH VISION DZ and Younes Meliani. 
 
 ### Custom UI Implementation
-The user interface features a custom implementation inspired by Microsoft Fluent Design 2 principles, built natively using Jetpack Compose primitives. TECH VISION DZ owns this implementation and custom design system (`ui/fluent`). This ownership does not extend to or claim any intellectual property rights over Microsoft Corporation's Fluent Design specifications or brand trademarks.
+The user interface features a custom implementation inspired by modern iOS interface aesthetics, built natively using Jetpack Compose primitives. TECH VISION DZ owns this implementation and custom design system (`ui/design`), including its tokens, glass surfaces, icon family and components. This ownership does not extend to or claim any intellectual property rights over Apple Inc.'s design specifications or brand trademarks.
 
 ### Brand & Identity
 The "Noor" name, project logotypes, visual branding elements, and associated original identity graphics are owned by TECH VISION DZ.

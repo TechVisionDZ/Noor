@@ -1,10 +1,13 @@
 package dz.techvision.noor.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -16,16 +19,19 @@ import dz.techvision.noor.domain.model.LocationMode
 import dz.techvision.noor.domain.model.ThemeMode
 import dz.techvision.noor.presentation.SettingsUiState
 import dz.techvision.noor.presentation.prayer.PrayerViewModel
-import dz.techvision.noor.presentation.update.MandatoryUpdateScreen
-import dz.techvision.noor.presentation.update.UpdateViewModel
 import dz.techvision.noor.ui.components.NoorBottomBar
-import dz.techvision.noor.ui.fluent.FluentScaffold
 
+/**
+ * Root composition.
+ *
+ * A single floating glass tab bar hovers over the full-bleed aurora canvas;
+ * every destination paints its own background, so the transition between tabs
+ * reads as one continuous surface rather than stacked pages.
+ */
 @Composable
 fun NoorApp(
     settingsState: SettingsUiState,
     prayerViewModel: PrayerViewModel,
-    updateViewModel: UpdateViewModel,
     onLanguageSelected: (Language) -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
     onCalculationMethodSelected: (CalculationMethod) -> Unit = {},
@@ -46,23 +52,6 @@ fun NoorApp(
         is SettingsUiState.Ready -> state.settings
     }
 
-    val gate by updateViewModel.gate.collectAsStateWithLifecycle()
-
-    // Re-verify the installed build and run a throttled check whenever the app
-    // comes to the foreground, including after returning from the installer.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        updateViewModel.onResumed()
-    }
-
-    val activeGate = gate
-    if (activeGate != null && !activeGate.isSatisfied) {
-        MandatoryUpdateScreen(
-            viewModel = updateViewModel,
-            gate = activeGate,
-        )
-        return
-    }
-
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -72,33 +61,13 @@ fun NoorApp(
         if (settings.onboardingComplete) NoorDestinations.HOME
         else NoorDestinations.ONBOARDING
 
-    FluentScaffold(
-        bottomBar = if (showsBottomBar) {
-            {
-                NoorBottomBar(
-                    currentRoute = currentRoute,
-                    onTabSelected = { route ->
-                        navController.navigate(route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                )
-            }
-        } else {
-            null
-        },
-    ) { innerPadding ->
+    Box(Modifier.fillMaxSize()) {
         NoorNavHost(
             navController = navController,
             startDestination = startDestination,
-            contentPadding = innerPadding,
+            contentPadding = PaddingValues(bottom = if (showsBottomBar) 96.dp else 0.dp),
             settings = settings,
             prayerViewModel = prayerViewModel,
-            updateViewModel = updateViewModel,
             onLanguageSelected = onLanguageSelected,
             onThemeSelected = onThemeSelected,
             onCalculationMethodSelected = onCalculationMethodSelected,
@@ -125,5 +94,21 @@ fun NoorApp(
                 }
             },
         )
+
+        if (showsBottomBar) {
+            NoorBottomBar(
+                currentRoute = currentRoute,
+                onTabSelected = { route ->
+                    navController.navigate(route) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 }

@@ -1,6 +1,8 @@
 package dz.techvision.noor.presentation.athkar
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,11 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Refresh
-
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -36,21 +34,26 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dz.techvision.noor.R
 import dz.techvision.noor.domain.model.athkar.DhikrProgress
-import dz.techvision.noor.ui.components.NoorEmptyState
-import dz.techvision.noor.ui.components.NoorGlassCard
-import dz.techvision.noor.ui.components.NoorOrnamentalDivider
-import dz.techvision.noor.ui.theme.NoorDimens
-import dz.techvision.noor.ui.theme.noorDisplay
-import dz.techvision.noor.ui.fluent.*
+import dz.techvision.noor.ui.design.GlassPane
+import dz.techvision.noor.ui.design.NoorAuroraBackground
+import dz.techvision.noor.ui.design.NoorDesign
+import dz.techvision.noor.ui.design.NoorEmptyState
+import dz.techvision.noor.ui.design.NoorIcon
+import dz.techvision.noor.ui.design.NoorIconButton
+import dz.techvision.noor.ui.design.NoorIcons
+import dz.techvision.noor.ui.design.NoorProgressBar
+import dz.techvision.noor.ui.design.NoorProgressRing
+import dz.techvision.noor.ui.design.NoorSpacing
+import dz.techvision.noor.ui.design.NoorText
+import dz.techvision.noor.ui.design.NoorTopBar
+import dz.techvision.noor.ui.design.noorPressable
 
 /**
- * The adhkar of one category, in source order.
+ * The adhkar of one category.
  *
- * Each card shows the repetition count the source prescribes, how many are left
- * and whether the dhikr is finished — or, when the source prescribes no count,
- * an honest count-only presentation with no target, no remaining figure, no
- * progress bar and no completion mark. Repetition only advances on an explicit
- * tap, and a per-card reset keeps a mis-tap easy to undo.
+ * Each dhikr is a glass card with the Arabic text in the reading voice, the
+ * translation, and a single explicit repetition control. The whole card is the
+ * tap target, and a reset is always one small action away.
  */
 @Composable
 fun AthkarCategoryScreen(
@@ -59,152 +62,117 @@ fun AthkarCategoryScreen(
     onBack: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val backLabel = stringResource(R.string.action_back)
-
-    Column(modifier = modifier.fillMaxSize().testTag("athkar_category_screen")) {
-        CategoryHeader(
-            state = state,
-            onBack = onBack,
-            backLabel = backLabel,
-            onReset = viewModel::resetCategory,
-        )
-
-        when (val current = state) {
-            AthkarCategoryUiState.Loading -> Unit
-
-            AthkarCategoryUiState.NotFound -> NoorEmptyState(
-                icon = Icons.Rounded.CheckCircle,
-                title = stringResource(R.string.athkar_title),
-                description = stringResource(R.string.athkar_category_unavailable),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("athkar_category_unavailable"),
-            )
-
-            AthkarCategoryUiState.Error -> NoorEmptyState(
-                icon = Icons.Rounded.CheckCircle,
-                title = stringResource(R.string.athkar_title),
-                description = stringResource(R.string.athkar_error),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("athkar_error"),
-            )
-
-            is AthkarCategoryUiState.Ready -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("athkar_dhikr_list"),
-                contentPadding = PaddingValues(
-                    start = NoorDimens.Lg,
-                    end = NoorDimens.Lg,
-                    top = NoorDimens.Sm,
-                    bottom = NoorDimens.Xxl,
-                ),
-                verticalArrangement = Arrangement.spacedBy(NoorDimens.Md),
-            ) {
-                items(current.items, key = { it.dhikr.id }) { item ->
-                    DhikrCard(
-                        item = item,
-                        onRepeat = { viewModel.repeat(item.dhikr) },
-                        onReset = { viewModel.resetDhikr(item.dhikr) },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoryHeader(
-    state: AthkarCategoryUiState,
-    onBack: () -> Unit,
-    backLabel: String,
-    onReset: () -> Unit,
-) {
     val ready = state as? AthkarCategoryUiState.Ready
-    val title = ready?.category?.titleResKey
-        ?: stringResource(R.string.athkar_title)
+    val colors = NoorDesign.colors
 
-    Column(modifier = Modifier.padding(horizontal = NoorDimens.Lg, vertical = NoorDimens.Md)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FluentIconButton(
-                onClick = onBack,
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("athkar_category_screen"),
+    ) {
+        NoorAuroraBackground()
+        Column(Modifier.fillMaxSize()) {
+            NoorTopBar(
+                title = ready?.category?.titleResKey ?: stringResource(R.string.athkar_title),
+                onBack = onBack,
                 modifier = Modifier
-                    .size(48.dp)
-                    .testTag("athkar_back")
-                    .semantics { contentDescription = backLabel },
-            ) {
-                FluentIcon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = null,
-                    tint = FluentTheme.colors.onSurface,
-                )
-            }
-            Spacer(Modifier.size(NoorDimens.Sm))
-            FluentText(
-                text = title,
-                style = FluentTheme.typography.noorDisplay,
-                color = FluentTheme.colors.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                    .padding(horizontal = 8.dp)
+                    .testTag("athkar_top_bar"),
+                actions = {
+                    if (ready != null && ready.totalCount > 0) {
+                        NoorIconButton(
+                            icon = NoorIcons.Refresh,
+                            contentDescription = stringResource(R.string.athkar_reset_category),
+                            onClick = viewModel::resetCategory,
+                            tint = colors.textSecondary,
+                            size = 40.dp,
+                            modifier = Modifier.testTag("athkar_reset_category"),
+                        )
+                    }
+                },
             )
-        }
 
-        if (ready != null && ready.totalCount > 0) {
-            val summary = if (ready.hasPrescribedCounts) {
-                stringResource(
-                    R.string.athkar_category_progress_prescribed_fmt,
-                    ready.completedCount,
-                    ready.prescribedCount,
-                )
-            } else {
-                // Nothing here has a prescribed count, so there is no honest "x of y"
-                // to show: say so rather than render an empty progress bar.
-                stringResource(R.string.athkar_category_no_prescribed_count)
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                FluentText(
-                    text = summary,
-                    style = FluentTheme.typography.bodyMedium,
-                    color = FluentTheme.colors.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                val resetLabel = stringResource(R.string.athkar_reset_category)
-                FluentIconButton(
-                    onClick = onReset,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .testTag("athkar_reset_category")
-                        .semantics { contentDescription = resetLabel },
-                ) {
-                    FluentIcon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = null,
-                        tint = FluentTheme.colors.primary,
+            if (ready != null && ready.totalCount > 0) {
+                val summary = if (ready.hasPrescribedCounts) {
+                    stringResource(
+                        R.string.athkar_category_progress_prescribed_fmt,
+                        ready.completedCount,
+                        ready.prescribedCount,
                     )
+                } else {
+                    stringResource(R.string.athkar_category_no_prescribed_count)
+                }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = NoorSpacing.lg)
+                        .padding(bottom = NoorSpacing.sm),
+                ) {
+                    NoorText(
+                        text = summary,
+                        style = NoorDesign.type.caption,
+                        color = colors.textTertiary,
+                    )
+                    if (ready.hasPrescribedCounts) {
+                        Spacer(Modifier.size(8.dp))
+                        NoorProgressBar(
+                            progress = if (ready.prescribedCount == 0) {
+                                0f
+                            } else {
+                                ready.completedCount.toFloat() / ready.prescribedCount
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("athkar_category_progress"),
+                        )
+                    }
                 }
             }
-            // Drawn only when there is a target to progress towards: a bar that can
-            // never move would read as 0% and imply a requirement that does not exist.
-            if (ready.hasPrescribedCounts) {
-                FluentProgressIndicator(
-                    progress = {
-                        if (ready.prescribedCount == 0) 0f
-                        else ready.completedCount.toFloat() / ready.prescribedCount
-                    },
+
+            when (val current = state) {
+                AthkarCategoryUiState.Loading -> Unit
+
+                AthkarCategoryUiState.NotFound -> NoorEmptyState(
+                    icon = NoorIcons.CheckCircle,
+                    title = stringResource(R.string.athkar_title),
+                    description = stringResource(R.string.athkar_category_unavailable),
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("athkar_category_progress"),
-                    color = FluentTheme.colors.primary,
-                    trackColor = FluentTheme.colors.surfaceContainerHigh,
+                        .fillMaxSize()
+                        .padding(NoorSpacing.lg)
+                        .testTag("athkar_category_unavailable"),
                 )
+
+                AthkarCategoryUiState.Error -> NoorEmptyState(
+                    icon = NoorIcons.CheckCircle,
+                    title = stringResource(R.string.athkar_title),
+                    description = stringResource(R.string.athkar_error),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(NoorSpacing.lg)
+                        .testTag("athkar_error"),
+                )
+
+                is AthkarCategoryUiState.Ready -> LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("athkar_dhikr_list"),
+                    contentPadding = PaddingValues(
+                        start = NoorSpacing.lg,
+                        end = NoorSpacing.lg,
+                        top = NoorSpacing.xs,
+                        bottom = NoorSpacing.xxl,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+                ) {
+                    items(current.items, key = { it.dhikr.id }) { item ->
+                        DhikrCard(
+                            item = item,
+                            onRepeat = { viewModel.repeat(item.dhikr) },
+                            onReset = { viewModel.resetDhikr(item.dhikr) },
+                        )
+                    }
+                }
             }
-            Spacer(Modifier.size(NoorDimens.Sm))
-            NoorOrnamentalDivider()
         }
     }
 }
@@ -215,11 +183,11 @@ private fun DhikrCard(
     onRepeat: () -> Unit,
     onReset: () -> Unit,
 ) {
+    val colors = NoorDesign.colors
     val dhikr = item.dhikr
     val target = DhikrProgress.targetOf(dhikr.repeatCount)
 
     val counterLabel = if (target == null) {
-        // Count only: the user keeps a real total, but the app states no target.
         stringResource(R.string.athkar_count_only_fmt, item.completedRepetitions)
     } else if (item.isComplete) {
         stringResource(R.string.athkar_completed_fmt, target, target)
@@ -230,16 +198,11 @@ private fun DhikrCard(
     val tapLabel = if (target == null) {
         stringResource(R.string.athkar_repeat_desc_no_target, item.completedRepetitions)
     } else {
-        stringResource(
-            R.string.athkar_repeat_desc,
-            target,
-            item.remaining ?: 0,
-        )
+        stringResource(R.string.athkar_repeat_desc, target, item.remaining ?: 0)
     }
     val resetLabel = stringResource(R.string.athkar_reset_dhikr)
 
-    NoorGlassCard(
-        onClick = onRepeat,
+    GlassPane(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("athkar_dhikr_${dhikr.id}")
@@ -247,100 +210,131 @@ private fun DhikrCard(
                 contentDescription = tapLabel
                 liveRegion = LiveRegionMode.Polite
             },
+        onClick = onRepeat,
     ) {
-        Column {
+        Column(Modifier.padding(NoorSpacing.md)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FluentText(
+                NoorText(
                     text = if (target == null) {
                         stringResource(R.string.athkar_no_prescribed_count)
                     } else {
                         stringResource(R.string.athkar_repeat_of_fmt, target)
                     },
-                    style = FluentTheme.typography.labelMedium,
-                    color = FluentTheme.colors.primary,
+                    style = NoorDesign.type.caption,
+                    color = colors.accent,
                 )
                 Spacer(Modifier.weight(1f))
                 if (item.isComplete) {
-                    FluentIcon(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = null,
-                        tint = FluentTheme.colors.primary,
-                        modifier = Modifier.size(NoorDimens.Icon),
-                    )
-                } else {
-                    FluentIconButton(
-                        onClick = onReset,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .testTag("athkar_reset_${dhikr.id}")
-                            .semantics { contentDescription = resetLabel },
+                    Box(
+                        Modifier
+                            .size(30.dp)
+                            .background(colors.primarySoft, CircleShape),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        FluentIcon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = null,
-                            tint = FluentTheme.colors.onSurfaceVariant,
+                        NoorIcon(
+                            NoorIcons.Check,
+                            null,
+                            tint = colors.onPrimarySoft,
+                            size = 15.dp,
                         )
                     }
+                } else {
+                    NoorIconButton(
+                        icon = NoorIcons.Refresh,
+                        contentDescription = resetLabel,
+                        onClick = onReset,
+                        tint = colors.textTertiary,
+                        size = 34.dp,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        modifier = Modifier.testTag("athkar_reset_${dhikr.id}"),
+                    )
                 }
             }
 
-            Spacer(Modifier.size(NoorDimens.Sm))
+            Spacer(Modifier.size(NoorSpacing.xs))
 
-            // Arabic is always laid out right-to-left, whichever UI language is active.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                FluentText(
+                NoorText(
                     text = dhikr.arabicText,
-                    style = FluentTheme.typography.noorDisplay.copy(
-                        textDirection = TextDirection.Rtl,
-                    ),
-                    color = FluentTheme.colors.onSurface,
+                    style = NoorDesign.type.arabicDisplay.copy(textDirection = TextDirection.Rtl),
+                    color = colors.textPrimary,
                     textAlign = TextAlign.Start,
                 )
             }
 
             if (dhikr.translation != null) {
-                Spacer(Modifier.size(NoorDimens.Sm))
-                FluentText(
+                Spacer(Modifier.size(NoorSpacing.xs))
+                NoorText(
                     text = dhikr.translation,
-                    style = FluentTheme.typography.bodyMedium,
-                    color = FluentTheme.colors.onSurfaceVariant,
+                    style = NoorDesign.type.subheadline,
+                    color = colors.textSecondary,
                 )
             }
 
             if (dhikr.reference != null) {
-                Spacer(Modifier.size(NoorDimens.Sm))
-                FluentText(
+                Spacer(Modifier.size(6.dp))
+                NoorText(
                     text = dhikr.reference,
-                    style = FluentTheme.typography.labelSmall,
-                    color = FluentTheme.colors.onSurfaceVariant,
+                    style = NoorDesign.type.caption,
+                    color = colors.textTertiary,
                 )
             }
 
-            Spacer(Modifier.size(NoorDimens.Md))
+            Spacer(Modifier.size(NoorSpacing.sm))
 
-            // A progress bar exists only for a prescribed count. item.fraction is null
-            // exactly when there is no target, so nothing here can render a stuck 0%.
-            item.fraction?.let { fraction ->
-                FluentProgressIndicator(
-                    progress = { fraction },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("athkar_dhikr_progress_${dhikr.id}"),
-                    color = FluentTheme.colors.primary,
-                    trackColor = FluentTheme.colors.surfaceContainerHigh,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+            ) {
+                item.fraction?.let { fraction ->
+                    Box(Modifier.size(38.dp)) {
+                        NoorProgressRing(
+                            progress = fraction,
+                            modifier = Modifier
+                                .size(38.dp)
+                                .testTag("athkar_dhikr_progress_${dhikr.id}"),
+                            strokeWidth = 3.dp,
+                        )
+                    }
+                }
+                NoorText(
+                    text = counterLabel,
+                    style = NoorDesign.type.footnote,
+                    color = colors.textSecondary,
                 )
-                Spacer(Modifier.size(NoorDimens.Xs))
+                Spacer(Modifier.weight(1f))
+                if (!item.isComplete) {
+                    Row(
+                        modifier = Modifier
+                            .background(colors.primarySoft, CircleShape)
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                            .noorPressable(
+                                role = androidx.compose.ui.semantics.Role.Button,
+                                onClick = onRepeat,
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        NoorIcon(
+                            NoorIcons.Plus,
+                            null,
+                            tint = colors.onPrimarySoft,
+                            size = 13.dp,
+                        )
+                        NoorText(
+                            text = stringResource(R.string.athkar_repeat_action),
+                            style = NoorDesign.type.caption,
+                            color = colors.onPrimarySoft,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
-
-            FluentText(
-                text = counterLabel,
-                style = FluentTheme.typography.labelMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
-            )
         }
     }
 }
-

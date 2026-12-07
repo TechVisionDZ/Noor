@@ -1,31 +1,17 @@
 package dz.techvision.noor.presentation.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.HelpOutline
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.Translate
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,13 +19,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import dz.techvision.noor.R
 import dz.techvision.noor.domain.model.AsrSchool
 import dz.techvision.noor.domain.model.CalculationMethod
@@ -47,27 +31,43 @@ import dz.techvision.noor.domain.model.CalculationMethodConfig
 import dz.techvision.noor.domain.model.Language
 import dz.techvision.noor.domain.model.LocationMode
 import dz.techvision.noor.domain.model.ThemeMode
-import dz.techvision.noor.ui.components.NoorScreenContainer
-import dz.techvision.noor.ui.components.NoorSectionTitle
-import dz.techvision.noor.ui.components.NoorSettingRow
-import dz.techvision.noor.ui.theme.NoorDimens
-import dz.techvision.noor.ui.theme.noorLargeTitle
-import dz.techvision.noor.update.UpdateStatus
-import dz.techvision.noor.update.UpdateUiState
-import dz.techvision.noor.ui.fluent.*
+import dz.techvision.noor.ui.design.GlassPane
+import dz.techvision.noor.ui.design.NoorBottomSheet
+import dz.techvision.noor.ui.design.NoorDesign
+import dz.techvision.noor.ui.design.NoorDialog
+import dz.techvision.noor.ui.design.NoorIcon
+import dz.techvision.noor.ui.design.NoorIcons
+import dz.techvision.noor.ui.design.NoorInsetDivider
+import dz.techvision.noor.ui.design.NoorListRow
+import dz.techvision.noor.ui.design.NoorRadio
+import dz.techvision.noor.ui.design.NoorScreen
+import dz.techvision.noor.ui.design.NoorSectionHeader
+import dz.techvision.noor.ui.design.NoorSpacing
+import dz.techvision.noor.ui.design.NoorText
+import dz.techvision.noor.ui.design.NoorTextField
+import dz.techvision.noor.ui.design.noorPressable
 
+private enum class SettingsSheet {
+    THEME, LANGUAGE, METHOD, ASR, LOCATION, NONE
+}
+
+/**
+ * Settings, reorganised as iOS-style grouped lists on glass.
+ *
+ * Each group is a single pane with hairline-inset rows; choices open a bottom
+ * sheet rather than a dialog, so the gesture to dismiss is the familiar one.
+ */
 @Composable
 fun SettingsScreen(
     language: Language,
     themeMode: ThemeMode,
     modifier: Modifier = Modifier,
-    updateState: UpdateUiState? = null,
-    onOpenUpdate: () -> Unit = {},
     calculationMethod: CalculationMethod = CalculationMethodConfig.defaultMethod,
     asrSchool: AsrSchool = AsrSchool.DEFAULT,
     locationMode: LocationMode = LocationMode.DEFAULT,
     manualLatitude: Double? = null,
     manualLongitude: Double? = null,
+    versionName: String? = null,
     onLanguageSelected: (Language) -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
     onCalculationMethodSelected: (CalculationMethod) -> Unit = {},
@@ -79,270 +79,303 @@ fun SettingsScreen(
     onOpenPermissions: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
 ) {
-    var showLanguageDialog by remember { mutableStateOf(false) }
-    var showThemeDialog by remember { mutableStateOf(false) }
-    var showCalculationMethodDialog by remember { mutableStateOf(false) }
-    var showAsrSchoolDialog by remember { mutableStateOf(false) }
-    var showLocationModeDialog by remember { mutableStateOf(false) }
-    var showManualLocationDialog by remember { mutableStateOf(false) }
-
+    var sheet by remember { mutableStateOf(SettingsSheet.NONE) }
+    var showManualLocation by remember { mutableStateOf(false) }
+    val colors = NoorDesign.colors
     val context = LocalContext.current
-    val updateStatus = updateState?.status
-    val updateBadge: (@Composable () -> Unit)? = when {
-        (updateStatus as? UpdateStatus.Available)?.mandatory == true -> {
-            {
-                FluentStatusPill(
-                    text = stringResource(R.string.settings_update_mandatory_badge),
-                    tone = dz.techvision.noor.ui.fluent.FluentStatusTone.Error,
-                )
-            }
-        }
-        updateStatus is UpdateStatus.Available -> {
-            {
-                FluentStatusPill(
-                    text = stringResource(R.string.settings_update_available_badge),
-                    tone = dz.techvision.noor.ui.fluent.FluentStatusTone.Success,
-                )
-            }
-        }
-        else -> null
-    }
-    val versionName = remember(context) {
-        runCatching {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull()
+
+    val locationSummary = if (
+        locationMode == LocationMode.MANUAL &&
+        manualLatitude != null &&
+        manualLongitude != null
+    ) {
+        stringResource(R.string.manual_location_coordinates, manualLatitude, manualLongitude)
+    } else {
+        stringResource(locationMode.displayNameRes)
     }
 
-    NoorScreenContainer(modifier = modifier) {
-        FluentText(
-            text = stringResource(R.string.nav_settings),
-            style = FluentTheme.typography.noorLargeTitle,
-            color = FluentTheme.colors.onSurface,
-        )
+    NoorScreen(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = NoorSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                NoorText(
+                    text = stringResource(R.string.nav_settings),
+                    style = NoorDesign.type.largeTitle,
+                    color = colors.textPrimary,
+                )
+                if (versionName != null) {
+                    NoorText(
+                        text = stringResource(R.string.settings_version_title) + " " + versionName,
+                        style = NoorDesign.type.caption,
+                        color = colors.textTertiary,
+                    )
+                }
+            }
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .background(colors.primarySoft, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                NoorIcon(NoorIcons.Settings, null, tint = colors.primary, size = 20.dp)
+            }
+        }
 
-        Spacer(Modifier.size(NoorDimens.Sm))
-
-        Column(verticalArrangement = Arrangement.spacedBy(NoorDimens.Md)) {
-            NoorSectionTitle(
-                title = stringResource(R.string.settings_section_appearance),
-                icon = Icons.Rounded.Palette,
-            )
-            NoorSettingRow(
+        SettingsGroup(title = stringResource(R.string.settings_section_appearance)) {
+            NoorListRow(
                 title = stringResource(R.string.pref_theme),
                 subtitle = stringResource(themeMode.displayNameRes),
-                icon = Icons.Rounded.Palette,
-                onClick = { showThemeDialog = true },
+                icon = NoorIcons.Palette,
+                onClick = { sheet = SettingsSheet.THEME },
             )
+        }
 
-            NoorSectionTitle(
-                title = stringResource(R.string.settings_section_language),
-                icon = Icons.Rounded.Translate,
-            )
-            NoorSettingRow(
+        SettingsGroup(title = stringResource(R.string.settings_section_language)) {
+            NoorListRow(
                 title = stringResource(R.string.pref_language),
                 subtitle = stringResource(language.displayNameRes),
-                icon = Icons.Rounded.Translate,
-                onClick = { showLanguageDialog = true },
+                icon = NoorIcons.Globe,
+                onClick = { sheet = SettingsSheet.LANGUAGE },
             )
+        }
 
-            NoorSectionTitle(
-                title = stringResource(R.string.settings_section_prayer),
-                icon = Icons.Rounded.LocationOn,
-            )
-            NoorSettingRow(
+        SettingsGroup(title = stringResource(R.string.settings_section_prayer)) {
+            NoorListRow(
                 title = stringResource(R.string.pref_prayer_calculation_method),
                 subtitle = stringResource(calculationMethod.displayNameRes),
-                icon = Icons.Rounded.LocationOn,
-                onClick = { showCalculationMethodDialog = true },
+                icon = NoorIcons.Calendar,
+                onClick = { sheet = SettingsSheet.METHOD },
             )
-            NoorSettingRow(
+            NoorInsetDivider(startIndent = 66.dp)
+            NoorListRow(
                 title = stringResource(R.string.pref_prayer_asr_school),
                 subtitle = stringResource(asrSchool.displayNameRes),
-                icon = Icons.Rounded.LocationOn,
-                onClick = { showAsrSchoolDialog = true },
+                icon = NoorIcons.Clock,
+                onClick = { sheet = SettingsSheet.ASR },
             )
-            NoorSettingRow(
+            NoorInsetDivider(startIndent = 66.dp)
+            NoorListRow(
                 title = stringResource(R.string.pref_prayer_location),
-                subtitle = if (
-                    locationMode == LocationMode.MANUAL &&
-                    manualLatitude != null && manualLongitude != null
-                ) {
-                    stringResource(
-                        R.string.manual_location_coordinates,
-                        manualLatitude,
-                        manualLongitude,
-                    )
-                } else {
-                    stringResource(locationMode.displayNameRes)
-                },
-                icon = Icons.Rounded.LocationOn,
-                onClick = { showLocationModeDialog = true },
+                subtitle = locationSummary,
+                icon = NoorIcons.Location,
+                onClick = { sheet = SettingsSheet.LOCATION },
             )
+        }
 
-            // Privacy, Permissions, Notifications sections
-            NoorSectionTitle(
-                title = stringResource(R.string.settings_privacy_menu_title),
-                icon = Icons.Rounded.Lock,
-            )
-            NoorSettingRow(
+        SettingsGroup(title = stringResource(R.string.settings_privacy_menu_title)) {
+            NoorListRow(
                 title = stringResource(R.string.settings_privacy_menu_title),
                 subtitle = stringResource(R.string.privacy_policy_header),
-                icon = Icons.Rounded.Lock,
+                icon = NoorIcons.Shield,
                 onClick = onOpenPrivacy,
             )
-            NoorSettingRow(
+            NoorInsetDivider(startIndent = 66.dp)
+            NoorListRow(
                 title = stringResource(R.string.settings_permissions_menu_title),
                 subtitle = stringResource(R.string.permissions_screen_title),
-                icon = Icons.Rounded.Security,
+                icon = NoorIcons.Shield,
                 onClick = onOpenPermissions,
             )
-            NoorSettingRow(
+            NoorInsetDivider(startIndent = 66.dp)
+            NoorListRow(
                 title = stringResource(R.string.settings_notifications_menu_title),
                 subtitle = stringResource(R.string.notification_master_switch),
-                icon = Icons.Rounded.Notifications,
+                icon = NoorIcons.Bell,
                 onClick = onOpenNotifications,
             )
+        }
 
-            NoorSectionTitle(
-                title = stringResource(R.string.settings_section_updates),
-                icon = Icons.Rounded.SystemUpdate,
-            )
-            NoorSettingRow(
-                title = stringResource(R.string.settings_update_title),
-                subtitle = stringResource(
-                    R.string.settings_update_current_version,
-                    versionName ?: "—",
-                ),
-                icon = Icons.Rounded.SystemUpdate,
-                onClick = onOpenUpdate,
-                trailing = updateBadge,
-            )
-            NoorSettingRow(
+        SettingsGroup(title = stringResource(R.string.settings_section_about)) {
+            NoorListRow(
                 title = stringResource(R.string.settings_share_title),
                 subtitle = stringResource(R.string.settings_share_subtitle),
-                icon = Icons.Rounded.Share,
+                icon = NoorIcons.Share,
                 onClick = { ShareApp.share(context) },
             )
-
-            NoorSectionTitle(
-                title = stringResource(R.string.settings_section_about),
-                icon = Icons.Rounded.Info,
-            )
-            NoorSettingRow(
+            NoorInsetDivider(startIndent = 66.dp)
+            NoorListRow(
                 title = stringResource(R.string.settings_about_title),
                 subtitle = stringResource(R.string.settings_about_body),
-                icon = Icons.Rounded.Info,
+                icon = NoorIcons.Info,
                 onClick = onOpenAbout,
             )
-            NoorSettingRow(
+            NoorInsetDivider(startIndent = 66.dp)
+            NoorListRow(
                 title = stringResource(R.string.settings_version_title),
-                subtitle = versionName,
-                icon = Icons.AutoMirrored.Rounded.HelpOutline,
+                subtitle = versionName ?: "—",
+                icon = NoorIcons.Star,
+                showChevron = false,
             )
+        }
 
-            Spacer(Modifier.height(NoorDimens.Md))
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = NoorDimens.Md),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
-            ) {
-                FluentText(
-                    text = stringResource(R.string.developer_credit),
-                    style = FluentTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = FluentTheme.colors.primary,
-                    textAlign = TextAlign.Center,
-                )
-                FluentText(
-                    text = "${stringResource(R.string.app_name)} • v${versionName ?: "1.3.1"}",
-                    style = FluentTheme.typography.bodySmall,
-                    color = FluentTheme.colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = NoorSpacing.md),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            NoorText(
+                text = stringResource(R.string.developer_credit),
+                style = NoorDesign.type.footnote,
+                color = colors.accent,
+                textAlign = TextAlign.Center,
+            )
+            NoorText(
+                text = "${stringResource(R.string.app_name)} • v${versionName ?: "1.5.0"}",
+                style = NoorDesign.type.caption,
+                color = colors.textTertiary,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 
-    if (showThemeDialog) {
-        SelectionDialog(
+    // ---- Sheets ----------------------------------------------------------
+
+    if (sheet == SettingsSheet.THEME) {
+        OptionSheet(
             title = stringResource(R.string.pref_theme),
             options = ThemeMode.entries.map { stringResource(it.displayNameRes) },
             selectedIndex = ThemeMode.entries.indexOf(themeMode),
-            onOptionSelected = { index ->
+            onSelect = { index ->
                 onThemeSelected(ThemeMode.entries[index])
-                showThemeDialog = false
+                sheet = SettingsSheet.NONE
             },
-            onDismiss = { showThemeDialog = false },
+            onDismiss = { sheet = SettingsSheet.NONE },
         )
     }
 
-    if (showLanguageDialog) {
-        SelectionDialog(
+    if (sheet == SettingsSheet.LANGUAGE) {
+        OptionSheet(
             title = stringResource(R.string.pref_language),
             options = Language.entries.map { stringResource(it.displayNameRes) },
             selectedIndex = Language.entries.indexOf(language),
-            onOptionSelected = { index ->
+            onSelect = { index ->
                 onLanguageSelected(Language.entries[index])
-                showLanguageDialog = false
+                sheet = SettingsSheet.NONE
             },
-            onDismiss = { showLanguageDialog = false },
+            onDismiss = { sheet = SettingsSheet.NONE },
         )
     }
 
-    if (showCalculationMethodDialog) {
-        SelectionDialog(
+    if (sheet == SettingsSheet.METHOD) {
+        OptionSheet(
             title = stringResource(R.string.pref_prayer_calculation_method),
             options = CalculationMethod.entries.map { stringResource(it.displayNameRes) },
             selectedIndex = CalculationMethod.entries.indexOf(calculationMethod),
-            onOptionSelected = { index ->
+            onSelect = { index ->
                 onCalculationMethodSelected(CalculationMethod.entries[index])
-                showCalculationMethodDialog = false
+                sheet = SettingsSheet.NONE
             },
-            onDismiss = { showCalculationMethodDialog = false },
+            onDismiss = { sheet = SettingsSheet.NONE },
         )
     }
 
-    if (showAsrSchoolDialog) {
-        SelectionDialog(
+    if (sheet == SettingsSheet.ASR) {
+        OptionSheet(
             title = stringResource(R.string.pref_prayer_asr_school),
             options = AsrSchool.entries.map { stringResource(it.displayNameRes) },
             selectedIndex = AsrSchool.entries.indexOf(asrSchool),
-            onOptionSelected = { index ->
+            onSelect = { index ->
                 onAsrSchoolSelected(AsrSchool.entries[index])
-                showAsrSchoolDialog = false
+                sheet = SettingsSheet.NONE
             },
-            onDismiss = { showAsrSchoolDialog = false },
+            onDismiss = { sheet = SettingsSheet.NONE },
         )
     }
 
-    if (showLocationModeDialog) {
-        SelectionDialog(
+    if (sheet == SettingsSheet.LOCATION) {
+        OptionSheet(
             title = stringResource(R.string.pref_prayer_location),
             options = LocationMode.entries.map { stringResource(it.displayNameRes) },
             selectedIndex = LocationMode.entries.indexOf(locationMode),
-            onOptionSelected = { index ->
+            onSelect = { index ->
                 val selected = LocationMode.entries[index]
                 onLocationModeSelected(selected)
-                showLocationModeDialog = false
-                if (selected == LocationMode.MANUAL) showManualLocationDialog = true
+                sheet = SettingsSheet.NONE
+                if (selected == LocationMode.MANUAL) showManualLocation = true
             },
-            onDismiss = { showLocationModeDialog = false },
+            onDismiss = { sheet = SettingsSheet.NONE },
         )
     }
 
-    if (showManualLocationDialog) {
+    if (showManualLocation) {
         ManualLocationDialog(
             latitude = manualLatitude?.toString().orEmpty(),
             longitude = manualLongitude?.toString().orEmpty(),
             onSave = { latitude, longitude ->
                 onManualLocationSelected(latitude, longitude)
-                showManualLocationDialog = false
+                showManualLocation = false
             },
-            onDismiss = { showManualLocationDialog = false },
+            onDismiss = { showManualLocation = false },
         )
+    }
+}
+
+/** A labelled group of rows inside one glass pane. */
+@Composable
+private fun SettingsGroup(
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        NoorSectionHeader(title = title)
+        GlassPane(modifier = Modifier.fillMaxWidth(), elevated = false) {
+            Column(Modifier.padding(vertical = 4.dp)) {
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun OptionSheet(
+    title: String,
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = NoorDesign.colors
+    NoorBottomSheet(onDismissRequest = onDismiss, title = title) {
+        Column(Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, option ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 2.dp)
+                        .background(
+                            if (index == selectedIndex) {
+                                colors.primarySoft.copy(alpha = 0.6f)
+                            } else {
+                                androidx.compose.ui.graphics.Color.Transparent
+                            },
+                            androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                        )
+                        .noorPressable(
+                            role = androidx.compose.ui.semantics.Role.RadioButton,
+                            onClick = { onSelect(index) },
+                        )
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    NoorRadio(selected = index == selectedIndex)
+                    NoorText(
+                        text = option,
+                        style = NoorDesign.type.body,
+                        color = colors.textPrimary,
+                    )
+                }
+            }
+            Spacer(Modifier.size(NoorSpacing.sm))
+        }
     }
 }
 
@@ -356,118 +389,51 @@ private fun ManualLocationDialog(
     var latitudeText by remember(latitude) { mutableStateOf(latitude) }
     var longitudeText by remember(longitude) { mutableStateOf(longitude) }
     var invalid by remember { mutableStateOf(false) }
+    val colors = NoorDesign.colors
 
-    FluentAlertDialog(
+    NoorDialog(
         onDismissRequest = onDismiss,
-        confirmButton = {
-            FluentTextButton(
-                onClick = {
-                    val lat = latitudeText.replace(',', '.').toDoubleOrNull()
-                    val lng = longitudeText.replace(',', '.').toDoubleOrNull()
-                    if (lat != null && lng != null && lat.isFinite() && lng.isFinite() &&
-                        lat in -90.0..90.0 && lng in -180.0..180.0
-                    ) {
-                        onSave(lat, lng)
-                    } else {
-                        invalid = true
-                    }
-                },
-            ) {
-                FluentText(stringResource(R.string.action_save))
-            }
-        },
-        dismissButton = {
-            FluentTextButton(onClick = onDismiss) {
-                FluentText(stringResource(R.string.action_cancel))
-            }
-        },
-        title = { FluentText(stringResource(R.string.pref_prayer_location)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm)) {
-                FluentText(
+        title = stringResource(R.string.pref_prayer_location),
+        body = {
+            Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+                NoorText(
                     text = stringResource(R.string.manual_location_help),
-                    style = FluentTheme.typography.bodyMedium,
-                    color = FluentTheme.colors.onSurfaceVariant,
+                    style = NoorDesign.type.subheadline,
+                    color = colors.textSecondary,
                 )
-                FluentOutlinedTextField(
+                NoorTextField(
                     value = latitudeText,
                     onValueChange = { latitudeText = it; invalid = false },
-                    label = { FluentText(stringResource(R.string.latitude)) },
+                    label = stringResource(R.string.latitude),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
                 )
-                FluentOutlinedTextField(
+                NoorTextField(
                     value = longitudeText,
                     onValueChange = { longitudeText = it; invalid = false },
-                    label = { FluentText(stringResource(R.string.longitude)) },
+                    label = stringResource(R.string.longitude),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
                 )
                 if (invalid) {
-                    FluentText(
+                    NoorText(
                         text = stringResource(R.string.manual_location_invalid),
-                        color = FluentTheme.colors.error,
-                        style = FluentTheme.typography.bodySmall,
+                        style = NoorDesign.type.caption,
+                        color = colors.danger,
                     )
                 }
             }
         },
-    )
-}
-
-@Composable
-private fun SelectionDialog(
-    title: String,
-    options: List<String>,
-    selectedIndex: Int,
-    onOptionSelected: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    FluentAlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            FluentTextButton(onClick = onDismiss) {
-                FluentText(text = stringResource(R.string.dialog_ok))
-            }
-        },
-        title = { FluentText(text = title, style = FluentTheme.typography.titleLarge) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
+        confirmLabel = stringResource(R.string.action_save),
+        onConfirm = {
+            val lat = latitudeText.replace(',', '.').toDoubleOrNull()
+            val lng = longitudeText.replace(',', '.').toDoubleOrNull()
+            if (lat != null && lng != null && lat.isFinite() && lng.isFinite() &&
+                lat in -90.0..90.0 && lng in -180.0..180.0
             ) {
-                options.forEachIndexed { index, option ->
-                    val selected = index == selectedIndex
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(FluentTheme.shapes.small)
-                            .background(
-                                if (selected) {
-                                    FluentTheme.colors.primaryContainer.copy(alpha = 0.45f)
-                                } else {
-                                    Color.Transparent
-                                },
-                            )
-                            .clickable { onOptionSelected(index) }
-                            .padding(horizontal = NoorDimens.Sm, vertical = NoorDimens.Sm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        FluentRadioButton(
-                            selected = selected,
-                            onClick = { onOptionSelected(index) },
-                        )
-                        Spacer(Modifier.width(NoorDimens.Sm))
-                        FluentText(
-                            text = option,
-                            style = FluentTheme.typography.bodyLarge,
-                            color = FluentTheme.colors.onSurface,
-                        )
-                    }
-                }
+                onSave(lat, lng)
+            } else {
+                invalid = true
             }
         },
+        dismissLabel = stringResource(R.string.action_cancel),
     )
 }

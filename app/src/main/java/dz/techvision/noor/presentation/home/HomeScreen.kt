@@ -1,28 +1,22 @@
 package dz.techvision.noor.presentation.home
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.WbSunny
-
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -40,32 +34,29 @@ import dz.techvision.noor.presentation.prayer.NextPrayerUi
 import dz.techvision.noor.presentation.prayer.PrayerUiState
 import dz.techvision.noor.presentation.prayer.PrayerViewModel
 import dz.techvision.noor.presentation.quran.labelRes
-import dz.techvision.noor.ui.components.NoorGlassCard
-import dz.techvision.noor.ui.components.NoorHeroCard
-import dz.techvision.noor.ui.components.NoorLockup
-import dz.techvision.noor.ui.components.NoorQuickCard
-import dz.techvision.noor.ui.components.NoorScreenContainer
-import dz.techvision.noor.ui.components.NoorSectionTitle
-import dz.techvision.noor.ui.components.heroAccent
-import dz.techvision.noor.ui.theme.NoorDimens
-import dz.techvision.noor.ui.theme.noorCaption
-import dz.techvision.noor.ui.theme.noorDisplay
-import dz.techvision.noor.ui.theme.noorLabel
-import dz.techvision.noor.ui.theme.noorSecondary
-import dz.techvision.noor.ui.theme.noorTitle
-import dz.techvision.noor.ui.fluent.*
+import dz.techvision.noor.ui.design.GlassPane
+import dz.techvision.noor.ui.design.HeroPane
+import dz.techvision.noor.ui.design.LocalNoorContentColor
+import dz.techvision.noor.ui.design.NoorDesign
+import dz.techvision.noor.ui.design.NoorIcon
+import dz.techvision.noor.ui.design.NoorIconButton
+import dz.techvision.noor.ui.design.NoorIcons
+import dz.techvision.noor.ui.design.NoorLockup
+import dz.techvision.noor.ui.design.NoorScreen
+import dz.techvision.noor.ui.design.NoorSectionHeader
+import dz.techvision.noor.ui.design.NoorSpacing
+import dz.techvision.noor.ui.design.NoorText
+import dz.techvision.noor.ui.design.NoorTextButton
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * The Noor dashboard and the app's visual centrepiece.
+ * The NOOR dashboard.
  *
- * The hierarchy is deliberate and short: brand header, then the single premium
- * blue hero carrying the one thing that matters *now* (the next prayer and its
- * countdown), then quick access, then the optional sections. Nothing below the
- * hero competes with it.
- *
- * Prayer doubles as the quick-access entry point to the full Prayer screen, so
- * the grid below stays a comfortable two-by-two rather than a cramped row of
- * five.
+ * Reading order is the whole design: the brand lockup, then one emerald hero
+ * carrying the only time-sensitive thing on the screen — the next prayer and
+ * its countdown — then a quiet grid of destinations, then whatever the reader
+ * is in the middle of. Nothing below the hero competes with it.
  */
 @Composable
 fun HomeScreen(
@@ -79,10 +70,13 @@ fun HomeScreen(
     val prayerState by prayerViewModel.uiState.collectAsStateWithLifecycle()
     val next by prayerViewModel.nextPrayer.collectAsStateWithLifecycle()
 
-    NoorScreenContainer(modifier = modifier) {
-        HomeHeader()
+    NoorScreen(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg),
+    ) {
+        HomeHeader(onOpenSettings = { onOpenDestination(NoorDestinations.SETTINGS) })
 
-        HomeHeroSection(
+        HomeHero(
             state = prayerState,
             next = next,
             onOpen = { onOpenDestination(NoorDestinations.PRAYER) },
@@ -117,283 +111,284 @@ fun HomeScreen(
     }
 }
 
-/**
- * Compact brand header: the Noor lockup with its tagline. The greeting itself
- * lives in the hero, where it introduces the prayer information rather than
- * floating on its own.
- */
 @Composable
-private fun HomeHeader() {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        NoorLockup()
-        Spacer(Modifier.size(NoorDimens.Xs))
-        FluentText(
-            text = stringResource(R.string.home_header_tagline),
-            style = FluentTheme.typography.noorCaption,
-            color = FluentTheme.colors.onSurfaceVariant,
+private fun HomeHeader(onOpenSettings: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = NoorSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        NoorLockup(
+            modifier = Modifier.weight(1f),
+            tagline = stringResource(R.string.home_header_tagline),
+        )
+        NoorIconButton(
+            icon = NoorIcons.Settings,
+            contentDescription = stringResource(R.string.nav_settings),
+            onClick = onOpenSettings,
         )
     }
 }
 
 /**
- * The hero: one premium blue card that carries the greeting, the next prayer,
- * its time, the countdown and the resolved location. Tapping it opens Prayer.
+ * The hero pane. Its light comes from the top-right, so the eye lands on the
+ * countdown first and the location last.
  */
 @Composable
-private fun HomeHeroSection(
+private fun HomeHero(
     state: PrayerUiState,
     next: NextPrayerUi,
     onOpen: () -> Unit,
 ) {
-    when {
-        state.permission != LocationPermissionUiState.GRANTED ->
-            HomePrayerEnableCard(onOpen = onOpen)
+    val colors = NoorDesign.colors
+    HeroPane(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_prayer_card"),
+        onClick = onOpen,
+    ) {
+        Column(Modifier.padding(NoorSpacing.xl)) {
+            NoorText(
+                text = stringResource(R.string.home_greeting),
+                style = NoorDesign.type.subheadline,
+                color = colors.onHero.copy(alpha = 0.78f),
+                modifier = Modifier.testTag("home_greeting"),
+            )
 
-        next is NextPrayerUi.Ready ->
-            NoorHeroCard(
-                onClick = onOpen,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("home_prayer_card"),
-            ) {
-                Column {
-                    FluentText(
-                        text = stringResource(R.string.home_greeting),
-                        style = FluentTheme.typography.noorTitle,
-                        color = Color.White.copy(alpha = 0.92f),
-                        modifier = Modifier.testTag("home_greeting"),
+            Spacer(Modifier.size(NoorSpacing.md))
+
+            when {
+                state.permission != LocationPermissionUiState.GRANTED &&
+                    state.locationMode != dz.techvision.noor.domain.model.LocationMode.MANUAL -> {
+                    NoorText(
+                        text = stringResource(R.string.home_prayer_enable_hint),
+                        style = NoorDesign.type.body,
+                        color = colors.onHero,
                     )
-                    Spacer(Modifier.size(NoorDimens.Md))
+                }
+
+                next is NextPrayerUi.Ready -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            NoorText(
+                                text = stringResource(R.string.prayer_next_title),
+                                style = NoorDesign.type.caption,
+                                color = colors.heroAccent,
+                            )
+                            Spacer(Modifier.size(6.dp))
+                            NoorText(
+                                text = stringResource(next.prayer.labelRes),
+                                style = NoorDesign.type.title1,
+                                color = colors.onHero,
+                                maxLines = 1,
+                            )
+                        }
+                        NoorText(
+                            text = NoorFormatters.prayerTime(next.time),
+                            style = NoorDesign.type.numeric.copy(
+                                fontSize = NoorDesign.type.numeric.fontSize * 0.92f,
+                            ),
+                            color = colors.onHero,
+                        )
+                    }
+
+                    Spacer(Modifier.size(NoorSpacing.md))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
                     ) {
-                        FluentText(
-                            text = stringResource(R.string.prayer_next_title),
-                            style = FluentTheme.typography.noorLabel,
-                            color = heroAccent(),
-                        )
-                        state.locationLabel?.let { label ->
-                            HeroLocationChip(label)
-                        }
-                    }
-
-                    Spacer(Modifier.size(NoorDimens.Sm))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        FluentText(
-                            text = stringResource(next.prayer.labelRes),
-                            style = FluentTheme.typography.noorDisplay,
-                            color = Color.White,
-                        )
-                        FluentText(
-                            text = NoorFormatters.prayerTime(next.time),
-                            style = FluentTheme.typography.displaySmall,
-                            color = Color.White,
-                        )
-                    }
-
-                    Spacer(Modifier.size(NoorDimens.Sm))
-
-                    FluentSurface(
-                        shape = FluentTheme.shapes.extraLarge,
-                        color = Color.White.copy(alpha = 0.12f),
-                        contentColor = Color.White,
-                    ) {
-                        FluentText(
-                            text = stringResource(
-                                R.string.prayer_remaining_fmt,
-                                NoorFormatters.countdown(next.remaining),
-                            ),
-                            style = FluentTheme.typography.noorLabel,
-                            color = Color.White,
-                            modifier = Modifier
-                                .padding(horizontal = NoorDimens.Md, vertical = 6.dp)
+                        Box(
+                            Modifier
+                                .widthIn(min = 0.dp)
+                                .padding(end = 2.dp)
                                 .testTag("home_prayer_countdown"),
-                        )
+                        ) {
+                            CountdownPill(
+                                text = NoorFormatters.countdown(next.remaining),
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                        state.locationLabel?.let { label -> LocationChip(label) }
                     }
                 }
-            }
 
-        else ->
-            HomePrayerUnavailableCard(
-                isDetecting = state.isLocating,
-                onOpen = onOpen,
-            )
+                else -> {
+                    NoorText(
+                        text = stringResource(
+                            if (state.isLocating) {
+                                R.string.prayer_loading
+                            } else {
+                                R.string.home_prayer_fallback
+                            },
+                        ),
+                        style = NoorDesign.type.body,
+                        color = colors.onHero.copy(alpha = 0.85f),
+                        modifier = Modifier.testTag("home_prayer_countdown"),
+                    )
+                }
+            }
+        }
     }
 }
 
-/** A quiet translucent pill for the resolved location inside the hero. */
 @Composable
-private fun HeroLocationChip(label: String) {
-    FluentSurface(
-        shape = FluentTheme.shapes.extraLarge,
-        color = Color.White.copy(alpha = 0.14f),
-        contentColor = Color.White,
+private fun CountdownPill(text: String) {
+    val colors = NoorDesign.colors
+    Row(
+        modifier = Modifier
+            .padding(vertical = 1.dp)
+            .then(Modifier)
+            .padding(0.dp)
+            .widthIn(min = 96.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = NoorDimens.Sm + 2.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
+        Box(
+            Modifier
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.18f),
+                            Color.White.copy(alpha = 0.08f),
+                        ),
+                    ),
+                    CircleShape,
+                )
+                .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {
-            FluentIcon(
-                imageVector = Icons.Rounded.Place,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.85f),
-                modifier = Modifier.size(14.dp),
+            NoorText(
+                text = text,
+                style = NoorDesign.type.footnote,
+                color = colors.onHero,
             )
-            FluentText(
-                text = label,
-                style = FluentTheme.typography.noorCaption,
-                color = Color.White,
+        }
+    }
+}
+
+@Composable
+private fun LocationChip(label: String) {
+    val colors = NoorDesign.colors
+    Row(
+        modifier = Modifier
+            .background(Color.White.copy(alpha = 0.10f), CircleShape)
+            .padding(horizontal = 11.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        NoorIcon(
+            icon = NoorIcons.Location,
+            contentDescription = null,
+            tint = colors.heroAccent,
+            size = 13.dp,
+        )
+        NoorText(
+            text = label,
+            style = NoorDesign.type.caption,
+            color = colors.onHero.copy(alpha = 0.9f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Section label + a two-by-two grid of destinations. */
+@Composable
+private fun HomeQuickAccess(onOpenDestination: (String) -> Unit) {
+    Column {
+        NoorSectionHeader(
+            title = stringResource(R.string.home_quick_access),
+            trailing = {
+                NoorTextButton(
+                    text = stringResource(R.string.prayer_title),
+                    onClick = { onOpenDestination(NoorDestinations.PRAYER) },
+                )
+            },
+        )
+        Spacer(Modifier.size(NoorSpacing.sm))
+        Row(horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+            QuickTile(
+                title = stringResource(R.string.nav_quran),
+                caption = stringResource(R.string.quran_subtitle),
+                icon = NoorIcons.Book,
+                onClick = { onOpenDestination(NoorDestinations.QURAN) },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("quick_quran"),
+            )
+            QuickTile(
+                title = stringResource(R.string.nav_athkar),
+                caption = stringResource(R.string.home_practice_title),
+                icon = NoorIcons.Sparkle,
+                onClick = { onOpenDestination(NoorDestinations.ATHKAR) },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("quick_athkar"),
+            )
+        }
+        Spacer(Modifier.size(NoorSpacing.sm))
+        Row(horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+            QuickTile(
+                title = stringResource(R.string.nav_qibla),
+                caption = stringResource(R.string.qibla_subtitle),
+                icon = NoorIcons.Compass,
+                onClick = { onOpenDestination(NoorDestinations.QIBLA) },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("quick_qibla"),
+            )
+            QuickTile(
+                title = stringResource(R.string.tasbih_title),
+                caption = stringResource(R.string.tasbih_target_title),
+                icon = NoorIcons.Beads,
+                onClick = { onOpenDestination(NoorDestinations.TASBIH) },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("quick_tasbih"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickTile(
+    title: String,
+    caption: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = NoorDesign.colors
+    GlassPane(modifier = modifier, onClick = onClick) {
+        Column(Modifier.padding(NoorSpacing.md)) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .background(colors.primarySoft, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                NoorIcon(icon, null, tint = colors.onPrimarySoft, size = 20.dp)
+            }
+            Spacer(Modifier.size(NoorSpacing.sm))
+            NoorText(
+                text = title,
+                style = NoorDesign.type.headline,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            NoorText(
+                text = caption,
+                style = NoorDesign.type.caption,
+                color = colors.textTertiary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-    }
-}
-
-@Composable
-private fun HomePrayerEnableCard(onOpen: () -> Unit) {
-    NoorGlassCard(
-        onClick = onOpen,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("home_prayer_card"),
-    ) {
-        Column {
-            FluentText(
-                text = stringResource(R.string.home_greeting),
-                style = FluentTheme.typography.noorTitle,
-                color = FluentTheme.colors.onSurface,
-                modifier = Modifier.testTag("home_greeting"),
-            )
-            Spacer(Modifier.size(NoorDimens.Xs))
-            FluentText(
-                text = stringResource(R.string.home_prayer_enable_hint),
-                style = FluentTheme.typography.noorSecondary,
-                color = FluentTheme.colors.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun HomePrayerUnavailableCard(isDetecting: Boolean, onOpen: () -> Unit) {
-    NoorGlassCard(
-        onClick = onOpen,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("home_prayer_card"),
-    ) {
-        Column {
-            FluentText(
-                text = stringResource(R.string.home_greeting),
-                style = FluentTheme.typography.noorTitle,
-                color = FluentTheme.colors.onSurface,
-                modifier = Modifier.testTag("home_greeting"),
-            )
-            Spacer(Modifier.size(NoorDimens.Xs))
-            FluentText(
-                text = stringResource(
-                    if (isDetecting) R.string.prayer_loading else R.string.home_prayer_fallback,
-                ),
-                style = FluentTheme.typography.noorSecondary,
-                color = FluentTheme.colors.onSurfaceVariant,
-                modifier = Modifier.testTag("home_prayer_countdown"),
-            )
-        }
-    }
-}
-
-/**
- * One compact row summarising the practice features. It is additive: the hero,
- * quick-access and daily sections are untouched, and the whole card disappears
- * when there is nothing to report.
- */
-@Composable
-private fun HomePracticeSection(
-    state: HomePracticeUiState,
-    onOpenAthkar: () -> Unit,
-    onOpenTasbih: () -> Unit,
-) {
-    if (!state.hasContent && state.tasbih.totalCount == 0) return
-
-    Column {
-        NoorSectionTitle(
-            title = stringResource(R.string.home_practice_title),
-            icon = Icons.Rounded.BlurOn,
-        )
-        Spacer(Modifier.size(NoorDimens.Md))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NoorDimens.Md),
-        ) {
-            if (state.hasContent) {
-                val label = stringResource(
-                    R.string.home_practice_athkar_fmt,
-                    state.completedDhikr,
-                    state.totalDhikr,
-                )
-                HomePracticeCard(
-                    title = stringResource(R.string.nav_athkar),
-                    body = label,
-                    onClick = onOpenAthkar,
-                    testTag = "home_practice_athkar",
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            if (state.tasbih.totalCount > 0) {
-                val label = stringResource(
-                    R.string.home_practice_tasbih_fmt,
-                    state.tasbih.count,
-                    state.tasbih.target,
-                )
-                HomePracticeCard(
-                    title = stringResource(R.string.tasbih_title),
-                    body = label,
-                    onClick = onOpenTasbih,
-                    testTag = "home_practice_tasbih",
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomePracticeCard(
-    title: String,
-    body: String,
-    onClick: () -> Unit,
-    testTag: String,
-    modifier: Modifier = Modifier,
-) {
-    NoorGlassCard(
-        onClick = onClick,
-        modifier = modifier.testTag(testTag),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(NoorDimens.Md),
-    ) {
-        FluentText(
-            text = title,
-            style = FluentTheme.typography.noorCaption,
-            color = FluentTheme.colors.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.size(NoorDimens.Xs))
-        FluentText(
-            text = body,
-            style = FluentTheme.typography.noorTitle,
-            color = FluentTheme.colors.onSurface,
-        )
     }
 }
 
@@ -407,46 +402,69 @@ private fun HomeQuranSection(
     val nowPlaying = state.nowPlaying
     if (target == null && nowPlaying == null) return
 
+    val colors = NoorDesign.colors
+
     Column {
-        NoorSectionTitle(
-            title = stringResource(R.string.home_continue_reading),
-            icon = Icons.AutoMirrored.Rounded.MenuBook,
-        )
-        Spacer(Modifier.size(NoorDimens.Md))
+        NoorSectionHeader(title = stringResource(R.string.home_continue_reading))
+        Spacer(Modifier.size(NoorSpacing.sm))
 
         if (target != null) {
             val surahLabel = target.surah?.nameTransliteration ?: target.surahNumber.toString()
-            NoorGlassCard(
-                onClick = { onContinueReading(target) },
+            GlassPane(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("home_continue_reading"),
+                onClick = { onContinueReading(target) },
             ) {
-                Column {
-                    FluentText(
-                        text = stringResource(R.string.home_continue_reading),
-                        style = FluentTheme.typography.noorCaption,
-                        color = FluentTheme.colors.primary,
-                    )
-                    Spacer(Modifier.size(NoorDimens.Xs))
-                    FluentText(
-                        text = target.surah?.nameArabic ?: surahLabel,
-                        style = FluentTheme.typography.noorTitle,
-                        color = FluentTheme.colors.onSurface,
-                    )
-                    Spacer(Modifier.size(2.dp))
-                    FluentText(
-                        text = stringResource(
-                            R.string.home_continue_reading_fmt,
-                            surahLabel,
-                            target.ayahNumberInSurah,
-                        ),
-                        style = FluentTheme.typography.noorSecondary,
-                        color = FluentTheme.colors.onSurfaceVariant,
+                Row(
+                    Modifier.padding(NoorSpacing.md),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+                ) {
+                    Box(
+                        Modifier
+                            .size(46.dp)
+                            .background(
+                                Brush.linearGradient(listOf(colors.primary, colors.heroBottom)),
+                                CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        NoorIcon(
+                            NoorIcons.Book,
+                            null,
+                            tint = colors.onPrimary,
+                            size = 20.dp,
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        NoorText(
+                            text = target.surah?.nameArabic ?: surahLabel,
+                            style = NoorDesign.type.title3,
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        NoorText(
+                            text = stringResource(
+                                R.string.home_continue_reading_fmt,
+                                surahLabel,
+                                target.ayahNumberInSurah,
+                            ),
+                            style = NoorDesign.type.subheadline,
+                            color = colors.textTertiary,
+                            maxLines = 1,
+                        )
+                    }
+                    NoorIcon(
+                        NoorIcons.ChevronRight,
+                        null,
+                        tint = colors.textTertiary,
+                        size = 16.dp,
                     )
                 }
             }
-            Spacer(Modifier.size(NoorDimens.Sm))
+            if (nowPlaying != null) Spacer(Modifier.size(NoorSpacing.sm))
         }
 
         if (nowPlaying != null) {
@@ -454,50 +472,58 @@ private fun HomeQuranSection(
             val playLabel = stringResource(
                 if (nowPlaying.isPlaying) R.string.quran_audio_pause else R.string.quran_audio_play,
             )
-            Row(
+            GlassPane(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("home_now_playing"),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                FluentIcon(
-                    imageVector = if (nowPlaying.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = null,
-                    tint = FluentTheme.colors.primary,
-                    modifier = Modifier.size(NoorDimens.Icon),
-                )
-                Spacer(Modifier.size(NoorDimens.Sm))
-                Column(modifier = Modifier.weight(1f)) {
-                    FluentText(
-                        text = stringResource(
-                            R.string.home_now_playing_fmt,
-                            reciterName,
-                            nowPlaying.ayahNumberInSurah,
-                        ),
-                        style = FluentTheme.typography.noorSecondary,
-                        color = FluentTheme.colors.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    FluentText(
-                        text = stringResource(R.string.quran_audio_streaming_note),
-                        style = FluentTheme.typography.noorCaption,
-                        color = FluentTheme.colors.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                FluentIconButton(
-                    onClick = onTogglePlayback,
-                    modifier = Modifier
-                        .size(NoorDimens.MinTouchTarget)
-                        .testTag("home_now_playing_toggle")
-                        .semantics { contentDescription = playLabel },
+                Row(
+                    Modifier.padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                 ) {
-                    FluentIcon(
-                        imageVector = if (nowPlaying.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        tint = FluentTheme.colors.primary,
+                    Box(
+                        Modifier
+                            .size(38.dp)
+                            .background(colors.accentSoft, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        NoorIcon(
+                            if (nowPlaying.isPlaying) NoorIcons.Pause else NoorIcons.Play,
+                            null,
+                            tint = colors.onAccentSoft,
+                            size = 16.dp,
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        NoorText(
+                            text = stringResource(
+                                R.string.home_now_playing_fmt,
+                                reciterName,
+                                nowPlaying.ayahNumberInSurah,
+                            ),
+                            style = NoorDesign.type.footnote,
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        NoorText(
+                            text = stringResource(R.string.quran_audio_streaming_note),
+                            style = NoorDesign.type.caption,
+                            color = colors.textTertiary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    NoorIconButton(
+                        icon = if (nowPlaying.isPlaying) NoorIcons.Pause else NoorIcons.Play,
+                        contentDescription = playLabel,
+                        onClick = onTogglePlayback,
+                        tint = colors.primary,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag("home_now_playing_toggle")
+                            .semantics { contentDescription = playLabel },
                     )
                 }
             }
@@ -506,54 +532,79 @@ private fun HomeQuranSection(
 }
 
 @Composable
-private fun HomeQuickAccess(onOpenDestination: (String) -> Unit) {
+private fun HomePracticeSection(
+    state: HomePracticeUiState,
+    onOpenAthkar: () -> Unit,
+    onOpenTasbih: () -> Unit,
+) {
+    if (!state.hasContent && state.tasbih.totalCount == 0) return
+
     Column {
-        NoorSectionTitle(
-            title = stringResource(R.string.home_quick_access),
-            icon = Icons.Rounded.WbSunny,
-        )
-        Spacer(Modifier.size(NoorDimens.Md))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NoorDimens.Md),
-        ) {
-            NoorQuickCard(
-                title = stringResource(R.string.nav_quran),
-                icon = Icons.AutoMirrored.Rounded.MenuBook,
-                onClick = { onOpenDestination(NoorDestinations.QURAN) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("quick_quran"),
-            )
-            NoorQuickCard(
-                title = stringResource(R.string.nav_athkar),
-                icon = Icons.Rounded.Star,
-                onClick = { onOpenDestination(NoorDestinations.ATHKAR) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("quick_athkar"),
-            )
+        NoorSectionHeader(title = stringResource(R.string.home_practice_title))
+        Spacer(Modifier.size(NoorSpacing.sm))
+        Row(horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+            if (state.hasContent) {
+                PracticeTile(
+                    label = stringResource(R.string.nav_athkar),
+                    value = stringResource(
+                        R.string.home_practice_athkar_fmt,
+                        state.completedDhikr,
+                        state.totalDhikr,
+                    ),
+                    icon = NoorIcons.Sparkle,
+                    onClick = onOpenAthkar,
+                    testTag = "home_practice_athkar",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (state.tasbih.totalCount > 0) {
+                PracticeTile(
+                    label = stringResource(R.string.tasbih_title),
+                    value = stringResource(
+                        R.string.home_practice_tasbih_fmt,
+                        state.tasbih.count,
+                        state.tasbih.target,
+                    ),
+                    icon = NoorIcons.Beads,
+                    onClick = onOpenTasbih,
+                    testTag = "home_practice_tasbih",
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
-        Spacer(Modifier.size(NoorDimens.Md))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NoorDimens.Md),
-        ) {
-            NoorQuickCard(
-                title = stringResource(R.string.nav_qibla),
-                icon = Icons.Rounded.Explore,
-                onClick = { onOpenDestination(NoorDestinations.QIBLA) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("quick_qibla"),
+    }
+}
+
+@Composable
+private fun PracticeTile(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    testTag: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = NoorDesign.colors
+    GlassPane(
+        modifier = modifier.testTag(testTag),
+        onClick = onClick,
+        elevated = false,
+    ) {
+        Column(Modifier.padding(NoorSpacing.md)) {
+            NoorIcon(icon, null, tint = colors.primary, size = 18.dp)
+            Spacer(Modifier.size(10.dp))
+            NoorText(
+                text = value,
+                style = NoorDesign.type.title3,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            NoorQuickCard(
-                title = stringResource(R.string.tasbih_title),
-                icon = Icons.Rounded.BlurOn,
-                onClick = { onOpenDestination(NoorDestinations.TASBIH) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("quick_tasbih"),
+            NoorText(
+                text = label,
+                style = NoorDesign.type.caption,
+                color = colors.textTertiary,
+                maxLines = 1,
             )
         }
     }
@@ -562,54 +613,54 @@ private fun HomeQuickAccess(onOpenDestination: (String) -> Unit) {
 @Composable
 private fun HomeDailySection() {
     Column {
-        NoorSectionTitle(
-            title = stringResource(R.string.home_daily),
-            icon = Icons.Rounded.Star,
-        )
-        Spacer(Modifier.size(NoorDimens.Md))
-
-        NoorDailyPlaceholderCard(
+        NoorSectionHeader(title = stringResource(R.string.home_daily))
+        Spacer(Modifier.size(NoorSpacing.sm))
+        DailyCard(
             title = stringResource(R.string.daily_verse_title),
             body = stringResource(R.string.daily_verse_placeholder),
+            icon = NoorIcons.Sunrise,
         )
-        Spacer(Modifier.size(NoorDimens.Md))
-        NoorDailyPlaceholderCard(
+        Spacer(Modifier.size(NoorSpacing.sm))
+        DailyCard(
             title = stringResource(R.string.daily_dhikr_title),
             body = stringResource(R.string.daily_dhikr_placeholder),
+            icon = NoorIcons.Sparkle,
         )
     }
 }
 
 /**
- * Placeholder copy for content that is not bundled yet. Deliberately the
- * quietest card on the screen — a hairline and no elevation — so it reads as
- * "not yet" rather than as a broken or missing section.
+ * The quietest surface on the screen: translucent, no shadow, so a
+ * not-yet-populated section reads as calm rather than broken.
  */
 @Composable
-private fun NoorDailyPlaceholderCard(title: String, body: String) {
-    FluentSurface(
+private fun DailyCard(title: String, body: String, icon: ImageVector) {
+    val colors = NoorDesign.colors
+    GlassPane(
         modifier = Modifier.fillMaxWidth(),
-        shape = FluentTheme.shapes.medium,
-        color = FluentTheme.colors.surfaceContainerLow.copy(alpha = 0.6f),
-        contentColor = FluentTheme.colors.onSurface,
-        border = BorderStroke(NoorDimens.Hairline, FluentTheme.colors.outlineVariant),
+        tint = colors.glassTint.copy(alpha = 0.45f),
+        elevated = false,
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = NoorDimens.ReadableWidthMax)
-                .padding(NoorDimens.Md),
+        Row(
+            Modifier
+                .padding(NoorSpacing.md)
+                .widthIn(max = NoorSpacing.readingMax),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
         ) {
-            FluentText(
-                text = title,
-                style = FluentTheme.typography.noorLabel,
-                color = FluentTheme.colors.onSurface,
-            )
-            Spacer(Modifier.size(NoorDimens.Xs))
-            FluentText(
-                text = body,
-                style = FluentTheme.typography.noorSecondary,
-                color = FluentTheme.colors.onSurfaceVariant,
-            )
+            NoorIcon(icon, null, tint = colors.accent, size = 18.dp)
+            Column {
+                NoorText(
+                    text = title,
+                    style = NoorDesign.type.footnote,
+                    color = colors.textSecondary,
+                )
+                NoorText(
+                    text = body,
+                    style = NoorDesign.type.subheadline,
+                    color = colors.textPrimary,
+                )
+            }
         }
     }
 }

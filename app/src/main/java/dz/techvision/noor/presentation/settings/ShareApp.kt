@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import dz.techvision.noor.R
-import dz.techvision.noor.update.UpdateConfig
 
 /**
  * Shares NOOR through Android's own share sheet.
@@ -15,8 +14,11 @@ import dz.techvision.noor.update.UpdateConfig
  */
 object ShareApp {
 
+    /** The official NOOR page. */
+    const val NOOR_PAGE_URL: String = "https://techvisiondz.com/Noor"
+
     fun share(context: Context) {
-        val message = context.getString(R.string.share_message, UpdateConfig.releasesPageUrl)
+        val message = context.getString(R.string.share_message, NOOR_PAGE_URL)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, message)

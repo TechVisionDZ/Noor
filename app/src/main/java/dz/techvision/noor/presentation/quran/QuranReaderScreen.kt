@@ -2,10 +2,14 @@ package dz.techvision.noor.presentation.quran
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,14 +26,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -45,7 +42,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -59,20 +55,31 @@ import dz.techvision.noor.domain.model.quran.Ayah
 import dz.techvision.noor.domain.model.quran.RevelationType
 import dz.techvision.noor.domain.model.quran.Surah
 import dz.techvision.noor.services.ServiceLocator
-import dz.techvision.noor.ui.components.NoorEmptyState
-import dz.techvision.noor.ui.components.NoorOrnamentalDivider
-import dz.techvision.noor.ui.components.NoorScreenContainer
-import dz.techvision.noor.ui.components.NoorSecondaryButton
-import dz.techvision.noor.ui.theme.NoorDimens
-import dz.techvision.noor.ui.theme.NoorFonts
-import dz.techvision.noor.ui.theme.noorDisplay
-import dz.techvision.noor.ui.theme.noorQuranArabic
-import dz.techvision.noor.ui.theme.noorTitle
-import dz.techvision.noor.ui.fluent.*
+import dz.techvision.noor.ui.design.GlassPane
+import dz.techvision.noor.ui.design.NoorDesign
+import dz.techvision.noor.ui.design.NoorEmptyState
+import dz.techvision.noor.ui.design.NoorIcon
+import dz.techvision.noor.ui.design.NoorIconButton
+import dz.techvision.noor.ui.design.NoorIcons
+import dz.techvision.noor.ui.design.NoorSecondaryButton
+import dz.techvision.noor.ui.design.NoorSpacing
+import dz.techvision.noor.ui.design.NoorSpinner
+import dz.techvision.noor.ui.design.NoorText
+import dz.techvision.noor.ui.design.NoorTopBar
+import dz.techvision.noor.ui.design.OrnamentalRule
+import dz.techvision.noor.ui.design.noorPressable
 
 /** Header + trailing attribution occupy the first and last items of the list. */
 private const val LEADING_HEADER_ITEMS = 1
 
+/**
+ * The reading experience.
+ *
+ * This screen deliberately strips the interface back: no cards around every
+ * verse, no chrome beyond a translucent bar and the player. The Arabic text
+ * sits directly on the paper with generous leading, and the ayah markers are
+ * small gold lozenges — the page, not the app, should be what the reader sees.
+ */
 @Composable
 fun QuranReaderScreen(
     surahNumber: Int,
@@ -91,18 +98,12 @@ fun QuranReaderScreen(
         )
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-
     val context = LocalContext.current
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
 
-    /**
-     * Asks for POST_NOTIFICATIONS the first time the user starts recitation, so
-     * the Media3 media notification can surface. Asking is fire-and-forget:
-     * playback always proceeds, and a denial never blocks audio.
-     */
     val requestNotificationPermissionOnce: () -> Unit = {
         if (!NotificationPermissionAsked.value) {
             NotificationPermissionAsked.value = true
@@ -178,42 +179,67 @@ private fun QuranReaderScreenContent(
         }
     }
 
-    NoorScreenContainer(
-        modifier = modifier.testTag("quran_reader_screen"),
-        scrollable = false,
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("quran_reader_screen"),
     ) {
-        ReaderTopBar(
-            surahNumber = surahNumber,
-            state = state,
-            onBack = onBack,
-        )
-
-        when (val current = state) {
-            QuranReaderUiState.Loading -> ReaderLoadingState()
-            QuranReaderUiState.Empty -> ReaderEmptyState()
-            is QuranReaderUiState.Error -> ReaderErrorState(
-                error = current.kind,
-                onRetry = onRetry,
+        dz.techvision.noor.ui.design.NoorAuroraBackground()
+        Column(Modifier.fillMaxSize()) {
+            NoorTopBar(
+                title = (state as? QuranReaderUiState.Ready)?.surah?.nameArabic
+                    ?: stringResource(R.string.quran_title),
+                subtitle = if (surahNumber > 0) {
+                    stringResource(R.string.quran_surah_number_fmt, surahNumber)
+                } else {
+                    null
+                },
+                onBack = onBack,
+                modifier = Modifier.testTag("reader_top_bar").padding(horizontal = 8.dp),
             )
-            is QuranReaderUiState.Ready -> {
-                ReaderContent(
-                    state = current,
-                    listState = listState,
-                    onAyahClick = onAyahClick,
-                    onBookmarkClick = onBookmarkClick,
-                    onPlayAyah = onPlayAyah,
+
+            when (val current = state) {
+                QuranReaderUiState.Loading -> Box(
+                    Modifier
+                        .fillMaxSize()
+                        .testTag("reader_loading"),
+                    contentAlignment = Alignment.Center,
+                ) { NoorSpinner(size = 28.dp) }
+
+                QuranReaderUiState.Empty -> ReaderEmptyState()
+                is QuranReaderUiState.Error -> ReaderErrorState(
+                    error = current.kind,
+                    onRetry = onRetry,
                 )
-                current.audio?.let { playback ->
-                    QuranAudioBar(
-                        state = playback,
-                        reciters = reciters,
-                        onTogglePlayback = onTogglePlayback,
-                        onNext = onNextAyah,
-                        onPrevious = onPreviousAyah,
-                        onSeek = onSeek,
-                        onRepeatChange = onRepeatChange,
-                        onReciterSelected = onReciterSelected,
+
+                is QuranReaderUiState.Ready -> {
+                    ReaderContent(
+                        state = current,
+                        listState = listState,
+                        onAyahClick = onAyahClick,
+                        onBookmarkClick = onBookmarkClick,
+                        onPlayAyah = onPlayAyah,
                     )
+                    current.audio?.let { playback ->
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.CenterHorizontally)
+                                .padding(horizontal = 12.dp)
+                                .padding(bottom = 10.dp),
+                        ) {
+                            QuranAudioBar(
+                                state = playback,
+                                reciters = reciters,
+                                onTogglePlayback = onTogglePlayback,
+                                onNext = onNextAyah,
+                                onPrevious = onPreviousAyah,
+                                onSeek = onSeek,
+                                onRepeatChange = onRepeatChange,
+                                onReciterSelected = onReciterSelected,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -221,86 +247,20 @@ private fun QuranReaderScreenContent(
 }
 
 @Composable
-private fun ReaderTopBar(
-    surahNumber: Int,
-    state: QuranReaderUiState,
-    onBack: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
-    ) {
-        FluentIconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .size(48.dp)
-                .testTag("reader_back_button"),
-        ) {
-            FluentIcon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = stringResource(R.string.quran_reader_back),
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            if (state is QuranReaderUiState.Ready) {
-                FluentText(
-                    text = state.surah.nameArabic,
-                    style = FluentTheme.typography.titleLarge.copy(textDirection = TextDirection.Rtl),
-                    color = FluentTheme.colors.onSurface,
-                    maxLines = 1,
-                )
-            } else {
-                FluentText(
-                    text = stringResource(R.string.quran_title),
-                    style = FluentTheme.typography.titleLarge,
-                    color = FluentTheme.colors.onSurface,
-                    maxLines = 1,
-                )
-            }
-            if (surahNumber > 0) {
-                FluentText(
-                    text = stringResource(R.string.quran_surah_number_fmt, surahNumber),
-                    style = FluentTheme.typography.bodySmall,
-                    color = FluentTheme.colors.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReaderLoadingState() {
-    Column(
-        modifier = Modifier
+private fun ReaderEmptyState() {
+    Box(
+        Modifier
             .fillMaxSize()
-            .testTag("reader_loading"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .padding(NoorSpacing.lg)
+            .testTag("reader_empty"),
+        contentAlignment = Alignment.Center,
     ) {
-        FluentCircularProgressIndicator(
-            modifier = Modifier.size(NoorDimens.Xl),
-            color = FluentTheme.colors.primary,
-        )
-        Spacer(Modifier.size(NoorDimens.Md))
-        FluentText(
-            text = stringResource(R.string.quran_reader_loading),
-            style = FluentTheme.typography.bodyMedium,
-            color = FluentTheme.colors.onSurfaceVariant,
+        NoorEmptyState(
+            icon = NoorIcons.Book,
+            title = stringResource(R.string.quran_reader_empty_title),
+            description = stringResource(R.string.quran_reader_empty_body),
         )
     }
-}
-
-@Composable
-private fun ColumnScope.ReaderEmptyState() {
-    NoorEmptyState(
-        icon = Icons.AutoMirrored.Rounded.MenuBook,
-        title = stringResource(R.string.quran_reader_empty_title),
-        description = stringResource(R.string.quran_reader_empty_body),
-        modifier = Modifier
-            .weight(1f)
-            .testTag("reader_empty"),
-    )
 }
 
 @Composable
@@ -311,21 +271,24 @@ private fun ReaderErrorState(
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        NoorEmptyState(
-            icon = Icons.AutoMirrored.Rounded.MenuBook,
-            title = stringResource(R.string.quran_reader_error_title),
-            description = stringResource(readerErrorDescription(error)),
-            modifier = Modifier
+        Box(
+            Modifier
                 .weight(1f)
                 .testTag("reader_error"),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            NoorEmptyState(
+                icon = NoorIcons.Book,
+                title = stringResource(R.string.quran_reader_error_title),
+                description = stringResource(readerErrorDescription(error)),
+            )
+        }
         NoorSecondaryButton(
             text = stringResource(R.string.action_retry),
             onClick = onRetry,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = NoorDimens.Xl),
+            modifier = Modifier.padding(horizontal = NoorSpacing.xl),
         )
     }
 }
@@ -351,10 +314,12 @@ private fun ColumnScope.ReaderContent(
             .weight(1f)
             .fillMaxWidth()
             .testTag("ayah_list"),
-        verticalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(
-            top = NoorDimens.Sm,
-            bottom = NoorDimens.Xl,
+            start = NoorSpacing.lg,
+            end = NoorSpacing.lg,
+            top = NoorSpacing.xs,
+            bottom = NoorSpacing.xxl + 60.dp,
         ),
     ) {
         item(key = "surah_header") {
@@ -373,7 +338,6 @@ private fun ColumnScope.ReaderContent(
                         playback.isPlaying &&
                             playback.currentAyah?.globalAyahNumber == ayah.globalAyahNumber
                     } ?: false,
-                    showDivider = index < state.ayahs.lastIndex,
                     onClick = { onAyahClick(index) },
                     onBookmarkClick = { onBookmarkClick(ayah) },
                     onPlayClick = { onPlayAyah(ayah) },
@@ -388,54 +352,54 @@ private fun ColumnScope.ReaderContent(
 
 @Composable
 private fun ReaderHeader(surah: Surah) {
+    val colors = NoorDesign.colors
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = NoorSpacing.md, bottom = NoorSpacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        FluentText(
+        NoorText(
             text = surah.nameArabic,
-            style = FluentTheme.typography.noorDisplay.copy(textDirection = TextDirection.Rtl),
-            color = FluentTheme.colors.onSurface,
+            style = NoorDesign.type.largeTitle.copy(textDirection = TextDirection.Rtl),
+            color = colors.textPrimary,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.size(NoorDimens.Xs))
-        FluentText(
+        Spacer(Modifier.size(4.dp))
+        NoorText(
             text = surah.nameTransliteration,
-            style = FluentTheme.typography.noorTitle,
-            color = FluentTheme.colors.primary,
+            style = NoorDesign.type.footnote,
+            color = colors.accent,
             textAlign = TextAlign.Center,
         )
-        FluentText(
+        NoorText(
             text = surah.nameEnglish,
-            style = FluentTheme.typography.bodyMedium,
-            color = FluentTheme.colors.onSurfaceVariant,
+            style = NoorDesign.type.caption,
+            color = colors.textTertiary,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.size(NoorDimens.Md))
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
+        Spacer(Modifier.size(10.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            FluentText(
+            NoorText(
                 text = stringResource(R.string.quran_ayah_count_fmt, surah.ayahCount),
-                style = FluentTheme.typography.labelMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = NoorDesign.type.caption,
+                color = colors.textTertiary,
             )
-            FluentText(
+            NoorText(
                 text = stringResource(surah.revelationType.labelRes()),
-                style = FluentTheme.typography.labelMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = NoorDesign.type.caption,
+                color = colors.textTertiary,
             )
-            if (surah.startPage > 0) {
-                FluentText(
-                    text = stringResource(R.string.quran_start_page_fmt, surah.startPage),
-                    style = FluentTheme.typography.labelMedium,
-                    color = FluentTheme.colors.onSurfaceVariant,
-                )
-            }
         }
-        Spacer(Modifier.size(NoorDimens.Md))
-        NoorOrnamentalDivider()
+        Spacer(Modifier.size(NoorSpacing.md))
+        OrnamentalRule(
+            Modifier
+                .fillMaxWidth(0.5f)
+                .size(width = 140.dp, height = 18.dp),
+        )
     }
 }
 
@@ -445,11 +409,11 @@ private fun AyahItem(
     isCurrent: Boolean,
     isBookmarked: Boolean,
     isPlaying: Boolean,
-    showDivider: Boolean,
     onClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onPlayClick: () -> Unit,
 ) {
+    val colors = NoorDesign.colors
     val currentLabel = stringResource(R.string.quran_reader_current_ayah)
     val bookmarkLabel = stringResource(
         if (isBookmarked) R.string.quran_reader_bookmark_remove else R.string.quran_reader_bookmark_add,
@@ -462,150 +426,125 @@ private fun AyahItem(
         ayah.ayahNumberInSurah,
         ayah.textUthmani,
     )
+    val ayahNumberLabel = stringResource(R.string.quran_ayah_number_fmt, ayah.ayahNumberInSurah)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("ayah_row_${ayah.ayahNumberInSurah}"),
     ) {
-        FluentSurface(
-            onClick = onClick,
-            color = if (isCurrent) {
-                FluentTheme.colors.primaryContainer.copy(alpha = 0.40f)
-            } else {
-                FluentTheme.colors.surfaceContainerLow
-            },
-            shape = FluentTheme.shapes.medium,
-            border = if (isCurrent) {
-                null
-            } else {
-                BorderStroke(
-                    NoorDimens.Hairline,
-                    FluentTheme.colors.outlineVariant,
-                )
-            },
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(
+                    if (isCurrent) colors.primarySoft.copy(alpha = 0.55f) else androidx.compose.ui.graphics.Color.Transparent,
+                    RoundedCornerShape(22.dp),
+                )
+                .noorPressable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 16.dp)
                 .semantics(mergeDescendants = true) {
                     contentDescription = accessibilityLabel
                 },
         ) {
+            NoorText(
+                text = ayah.textUthmani,
+                style = NoorDesign.type.quranArabic.copy(textDirection = TextDirection.Rtl),
+                color = colors.textPrimary,
+                textAlign = TextAlign.Start,
+            )
+
+            Spacer(Modifier.size(6.dp))
+
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = NoorDimens.Md),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(NoorDimens.Md),
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                AyahNumberMarker(
-                    number = ayah.ayahNumberInSurah,
-                    isCurrent = isCurrent,
-                    currentLabel = currentLabel,
-                )
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.Start,
+                Box(
+                    modifier = Modifier
+                        .size(26.dp)
+                        .background(colors.accentSoft, CircleShape)
+                        .clearAndSetSemantics {
+                            contentDescription = ayahNumberLabel
+                            this.stateDescription = if (isCurrent) currentLabel else ""
+                        },
+                    contentAlignment = Alignment.Center,
                 ) {
-                    FluentText(
-                        text = ayah.textUthmani,
-                        style = FluentTheme.typography.noorQuranArabic.copy(
-                            textDirection = TextDirection.Rtl,
-                        ),
-                        color = FluentTheme.colors.onSurface,
-                        textAlign = TextAlign.Start,
+                    NoorText(
+                        text = ayah.ayahNumberInSurah.toString(),
+                        style = NoorDesign.type.caption.copy(letterSpacing = 0.sp),
+                        color = colors.onAccentSoft,
                     )
-                    if (ayah.hasSajdah) {
-                        Spacer(Modifier.size(NoorDimens.Xs))
-                        FluentText(
-                            text = stringResource(R.string.quran_sajda),
-                            style = FluentTheme.typography.labelSmall,
-                            color = FluentTheme.colors.primary,
+                }
+                if (ayah.hasSajdah) {
+                    NoorText(
+                        text = stringResource(R.string.quran_sajda),
+                        style = NoorDesign.type.caption,
+                        color = colors.accent,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                AnimatedVisibility(
+                    visible = isCurrent,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        NoorIconButton(
+                            icon = if (isBookmarked) NoorIcons.BookmarkFilled else NoorIcons.Bookmark,
+                            contentDescription = bookmarkLabel,
+                            onClick = onBookmarkClick,
+                            tint = if (isBookmarked) colors.primary else colors.textSecondary,
+                            size = 38.dp,
+                            modifier = Modifier
+                                .testTag("ayah_bookmark_${ayah.ayahNumberInSurah}")
+                                .semantics { contentDescription = bookmarkLabel },
+                        )
+                        NoorIconButton(
+                            icon = if (isPlaying) NoorIcons.Pause else NoorIcons.Play,
+                            contentDescription = playLabel,
+                            onClick = onPlayClick,
+                            tint = colors.primary,
+                            size = 38.dp,
+                            modifier = Modifier
+                                .testTag("ayah_play_${ayah.ayahNumberInSurah}")
+                                .semantics { contentDescription = playLabel },
                         )
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AyahActionButton(
-                        icon = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                        label = bookmarkLabel,
-                        testTag = "ayah_bookmark_${ayah.ayahNumberInSurah}",
-                        onClick = onBookmarkClick,
-                    )
-                    AyahActionButton(
-                        icon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        label = playLabel,
-                        testTag = "ayah_play_${ayah.ayahNumberInSurah}",
-                        onClick = onPlayClick,
-                    )
-                }
             }
         }
-        if (showDivider) {
-            FluentDivider(
-                modifier = Modifier.padding(horizontal = 52.dp),
-                color = FluentTheme.colors.outlineVariant.copy(alpha = 0.38f),
-                thickness = 1.dp,
-            )
-        }
-    }
-}
 
-@Composable
-private fun AyahActionButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    testTag: String,
-    onClick: () -> Unit,
-) {
-    FluentIconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(48.dp)
-            .testTag(testTag)
-            .semantics { contentDescription = label },
-    ) {
-        FluentIcon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = FluentTheme.colors.primary,
-            modifier = Modifier.size(NoorDimens.Icon),
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 6.dp)
+                .size(width = 1.dp, height = 0.8.dp)
+                .background(colors.separator.copy(alpha = 0.6f)),
         )
     }
-}
-
-@Composable
-private fun AyahNumberMarker(number: Int, isCurrent: Boolean, currentLabel: String) {
-    val markerDescription = stringResource(R.string.quran_ayah_number_fmt, number)
-    FluentSurahNumberBadge(
-        number = number,
-        size = 40.dp,
-        isCurrent = isCurrent,
-        modifier = Modifier
-            .clearAndSetSemantics {
-                contentDescription = markerDescription
-                this.stateDescription = if (isCurrent) currentLabel else ""
-            },
-    )
 }
 
 @Composable
 private fun SourceAttribution() {
+    val colors = NoorDesign.colors
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = NoorDimens.Lg),
+            .padding(top = NoorSpacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(NoorDimens.Xs),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        FluentText(
+        NoorText(
             text = stringResource(R.string.quran_source_attribution),
-            style = FluentTheme.typography.bodySmall,
-            color = FluentTheme.colors.onSurfaceVariant,
+            style = NoorDesign.type.caption,
+            color = colors.textTertiary,
             textAlign = TextAlign.Center,
         )
-        FluentText(
+        NoorText(
             text = stringResource(R.string.quran_source_copyright),
-            style = FluentTheme.typography.labelSmall,
-            color = FluentTheme.colors.onSurfaceVariant,
+            style = NoorDesign.type.caption,
+            color = colors.textTertiary.copy(alpha = 0.7f),
             textAlign = TextAlign.Center,
         )
     }
@@ -618,9 +557,7 @@ private fun RevelationType.labelRes(): Int = when (this) {
 
 /**
  * Remembers that POST_NOTIFICATIONS has already been asked for in this process.
- * Keeps the permission prompt from reappearing after the user has answered it.
  */
 private object NotificationPermissionAsked {
     var value: Boolean = false
 }
-

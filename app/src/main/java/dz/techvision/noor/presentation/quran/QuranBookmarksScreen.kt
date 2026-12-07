@@ -1,18 +1,18 @@
 package dz.techvision.noor.presentation.quran
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Bookmark
-
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -28,10 +28,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dz.techvision.noor.R
 import dz.techvision.noor.services.ServiceLocator
-import dz.techvision.noor.ui.components.NoorEmptyState
-import dz.techvision.noor.ui.components.NoorScreenContainer
-import dz.techvision.noor.ui.theme.NoorDimens
-import dz.techvision.noor.ui.fluent.*
+import dz.techvision.noor.ui.design.GlassPane
+import dz.techvision.noor.ui.design.NoorAuroraBackground
+import dz.techvision.noor.ui.design.NoorDesign
+import dz.techvision.noor.ui.design.NoorEmptyState
+import dz.techvision.noor.ui.design.NoorIconButton
+import dz.techvision.noor.ui.design.NoorIcons
+import dz.techvision.noor.ui.design.NoorSpinner
+import dz.techvision.noor.ui.design.NoorSpacing
+import dz.techvision.noor.ui.design.NoorText
+import dz.techvision.noor.ui.design.NoorTopBar
 
 /** Locally saved ayah bookmarks, ordered newest first. */
 @Composable
@@ -48,102 +54,92 @@ fun QuranBookmarksScreen(
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    NoorScreenContainer(
-        modifier = modifier.testTag("quran_bookmarks_screen"),
-        scrollable = false,
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("quran_bookmarks_screen"),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
-        ) {
-            FluentIconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .size(48.dp)
-                    .testTag("bookmarks_back_button"),
-            ) {
-                FluentIcon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.quran_bookmarks_back),
-                )
-            }
-            FluentText(
-                text = stringResource(R.string.quran_bookmarks_title),
-                style = FluentTheme.typography.titleLarge,
-                color = FluentTheme.colors.onSurface,
+        NoorAuroraBackground()
+        Column(Modifier.fillMaxSize()) {
+            NoorTopBar(
+                title = stringResource(R.string.quran_bookmarks_title),
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = 8.dp),
             )
-        }
 
-        when (val current = state) {
-            QuranBookmarksUiState.Loading -> {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
+            when (val current = state) {
+                QuranBookmarksUiState.Loading -> Box(
+                    Modifier
+                        .fillMaxSize()
                         .testTag("bookmarks_loading"),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    contentAlignment = Alignment.Center,
+                ) { NoorSpinner(size = 28.dp) }
+
+                QuranBookmarksUiState.Empty -> Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(NoorSpacing.lg)
+                        .testTag("bookmarks_empty"),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    FluentCircularProgressIndicator(
-                        modifier = Modifier.size(NoorDimens.Xl),
-                        color = FluentTheme.colors.primary,
-                    )
-                    Spacer(Modifier.size(NoorDimens.Md))
-                    FluentText(
-                        text = stringResource(R.string.quran_bookmarks_loading),
-                        style = FluentTheme.typography.bodyMedium,
-                        color = FluentTheme.colors.onSurfaceVariant,
+                    NoorEmptyState(
+                        icon = NoorIcons.Bookmark,
+                        title = stringResource(R.string.quran_bookmarks_empty_title),
+                        description = stringResource(R.string.quran_bookmarks_empty_body),
                     )
                 }
-            }
 
-            QuranBookmarksUiState.Empty -> {
-                NoorEmptyState(
-                    icon = Icons.Rounded.Bookmark,
-                    title = stringResource(R.string.quran_bookmarks_empty_title),
-                    description = stringResource(R.string.quran_bookmarks_empty_body),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("bookmarks_empty"),
-                )
-            }
-
-            QuranBookmarksUiState.Error -> {
-                NoorEmptyState(
-                    icon = Icons.Rounded.Bookmark,
-                    title = stringResource(R.string.quran_bookmarks_error_title),
-                    description = stringResource(R.string.quran_bookmarks_error_body),
-                    modifier = Modifier
-                        .weight(1f)
+                QuranBookmarksUiState.Error -> Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(NoorSpacing.lg)
                         .testTag("bookmarks_error"),
-                )
-            }
-
-            is QuranBookmarksUiState.Ready -> {
-                FluentText(
-                    text = stringResource(R.string.quran_bookmarks_count_fmt, current.items.size),
-                    style = FluentTheme.typography.labelMedium,
-                    color = FluentTheme.colors.onSurfaceVariant,
-                )
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .testTag("bookmarks_list"),
-                    verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    items(
-                        items = current.items,
-                        key = { it.bookmark.ref.globalAyahNumber },
-                    ) { item ->
-                        BookmarkRow(
-                            item = item,
-                            onOpen = {
-                                onOpenAyah(item.bookmark.ref.surahNumber, item.bookmark.ref.ayahNumberInSurah)
-                            },
-                            onRemove = { viewModel.remove(item.bookmark) },
-                        )
+                    NoorEmptyState(
+                        icon = NoorIcons.Bookmark,
+                        title = stringResource(R.string.quran_bookmarks_error_title),
+                        description = stringResource(R.string.quran_bookmarks_error_body),
+                    )
+                }
+
+                is QuranBookmarksUiState.Ready -> {
+                    NoorText(
+                        text = stringResource(
+                            R.string.quran_bookmarks_count_fmt,
+                            current.items.size,
+                        ),
+                        style = NoorDesign.type.caption,
+                        color = NoorDesign.colors.textTertiary,
+                        modifier = Modifier.padding(horizontal = NoorSpacing.lg),
+                    )
+                    Spacer(Modifier.size(NoorSpacing.xs))
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("bookmarks_list"),
+                        verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                        contentPadding = PaddingValues(
+                            start = NoorSpacing.lg,
+                            end = NoorSpacing.lg,
+                            bottom = NoorSpacing.xxl,
+                        ),
+                    ) {
+                        items(
+                            items = current.items,
+                            key = { it.bookmark.ref.globalAyahNumber },
+                        ) { item ->
+                            BookmarkRow(
+                                item = item,
+                                onOpen = {
+                                    onOpenAyah(
+                                        item.bookmark.ref.surahNumber,
+                                        item.bookmark.ref.ayahNumberInSurah,
+                                    )
+                                },
+                                onRemove = { viewModel.remove(item.bookmark) },
+                            )
+                        }
                     }
                 }
             }
@@ -157,6 +153,7 @@ private fun BookmarkRow(
     onOpen: () -> Unit,
     onRemove: () -> Unit,
 ) {
+    val colors = NoorDesign.colors
     val surahLabel = item.surah?.nameTransliteration ?: item.bookmark.ref.surahNumber.toString()
     val openLabel = stringResource(
         R.string.quran_bookmarks_open_fmt,
@@ -169,56 +166,53 @@ private fun BookmarkRow(
         item.bookmark.ref.ayahNumberInSurah,
     )
 
-    FluentSurface(
-        onClick = onOpen,
-        color = FluentTheme.colors.surfaceContainerLow,
-        shape = FluentTheme.shapes.medium,
+    GlassPane(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("bookmark_${item.bookmark.ref.globalAyahNumber}")
             .semantics(mergeDescendants = true) { contentDescription = openLabel },
+        shape = RoundedCornerShape(20.dp),
+        elevated = false,
+        onClick = onOpen,
     ) {
         Row(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
-                .padding(start = NoorDimens.Md, top = NoorDimens.Sm, bottom = NoorDimens.Sm),
+                .padding(start = NoorSpacing.md, top = NoorSpacing.xs, bottom = NoorSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
-                modifier = Modifier
+                Modifier
                     .weight(1f)
-                    .padding(end = NoorDimens.Sm),
+                    .padding(vertical = 6.dp),
             ) {
-                FluentText(
+                NoorText(
                     text = item.surah?.nameArabic ?: surahLabel,
-                    style = FluentTheme.typography.titleSmall.copy(textDirection = TextDirection.Rtl),
-                    color = FluentTheme.colors.primary,
+                    style = NoorDesign.type.title3.copy(textDirection = TextDirection.Rtl),
+                    color = colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                FluentText(
+                NoorText(
                     text = stringResource(
                         R.string.quran_ayah_number_fmt,
                         item.bookmark.ref.ayahNumberInSurah,
                     ),
-                    style = FluentTheme.typography.labelSmall,
-                    color = FluentTheme.colors.onSurfaceVariant,
+                    style = NoorDesign.type.caption,
+                    color = colors.accent,
                 )
             }
-            FluentIconButton(
+            NoorIconButton(
+                icon = NoorIcons.BookmarkFilled,
+                contentDescription = removeLabel,
                 onClick = onRemove,
+                tint = colors.primary,
+                size = 40.dp,
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 modifier = Modifier
-                    .size(48.dp)
                     .testTag("bookmark_remove_${item.bookmark.ref.globalAyahNumber}")
                     .semantics { contentDescription = removeLabel },
-            ) {
-                FluentIcon(
-                    imageVector = Icons.Rounded.Bookmark,
-                    contentDescription = null,
-                    tint = FluentTheme.colors.primary,
-                )
-            }
+            )
         }
     }
 }
-

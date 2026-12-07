@@ -1,19 +1,19 @@
 # NOOR (نور) — Islamic Prayer Companion
 
 <p align="center">
-  <a href="https://github.com/TechVisionDZ/Noor/releases/latest"><img src="https://img.shields.io/badge/Release-v1.4.0-emerald.svg" alt="Latest Stable Release"></a>
+  <a href="https://github.com/TechVisionDZ/Noor/releases/latest"><img src="https://img.shields.io/badge/Release-v1.5.0-emerald.svg" alt="Latest Stable Release"></a>
   <a href="https://github.com/TechVisionDZ/Noor/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-blue.svg" alt="License"></a>
   <a href="https://developer.android.com/about/versions/16"><img src="https://img.shields.io/badge/Min%20SDK-36%20(Android%2016)-green.svg" alt="Min SDK"></a>
   <a href="https://developer.android.com/about/versions"><img src="https://img.shields.io/badge/Target%20SDK-37-brightgreen.svg" alt="Target SDK"></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.2.10-purple.svg" alt="Kotlin"></a>
-  <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Fluent%202-blueviolet.svg" alt="Jetpack Compose"></a>
+  <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Design%20System-blueviolet.svg" alt="Jetpack Compose"></a>
 </p>
 
 ---
 
 ## About Noor
 
-**Noor** (نور) is a quiet, privacy-focused Android Islamic prayer companion application designed to enrich daily spiritual practice. Built entirely with modern native Android technologies—including Jetpack Compose, a bespoke Microsoft Fluent Design 2 interface, and Kotlin coroutines—Noor brings together accurate prayer times, Qibla direction, offline Quran reading and audio recitation, daily Athkar, and a digital Tasbih counter into a seamless, elegant user experience.
+**Noor** (نور) is a quiet, privacy-focused Android Islamic prayer companion application designed to enrich daily spiritual practice. Built entirely with modern native Android technologies—including Jetpack Compose, a bespoke glass-and-emerald design system of its own, and Kotlin coroutines—Noor brings together accurate prayer times, Qibla direction, offline Quran reading and audio recitation, daily Athkar, and a digital Tasbih counter into a seamless, elegant user experience.
 
 ---
 
@@ -42,16 +42,10 @@
 
 ### ⚙️ Localization & Customization
 - **Multi-Language Support**: Full native support for Arabic, English, French and Russian interfaces (`locales_config.xml`).
-- **Theme Modes**: Seamless switching between Light, Dark, and System theme preferences, each with independently tuned Fluent colour tokens.
-
-### 🔄 In-App Updates (GitHub Releases)
-- **Update App**: A dedicated Settings entry surfaces the installed version and any published release, with full release notes, download size and a secure one-tap update.
-- **Verified installs**: SHA-256, package identity, no-downgrade and signing-certificate checks run before Android's own installer is invoked.
-- **Mandatory updates**: A release manifest can declare a minimum supported version code; older builds get a non-dismissible update gate that cannot be bypassed with Back or navigation.
-- **Offline-safe policy**: A failed network check never creates a mandatory update, and a previously confirmed requirement survives restarts without locking a user out after they have updated.
+- **Theme Modes**: Seamless switching between Light, Dark, and System theme preferences — warm ivory by day, deep emerald glass at night.
 
 ### 📤 Share App
-- **Native share sheet**: A single Settings action shares NOOR — name, description and the official download link — through WhatsApp, Telegram, email, Messages and any other installed target.
+- **Native share sheet**: A single Settings action shares NOOR — name, description and the official page `https://techvisiondz.com/Noor` — through WhatsApp, Telegram, email, Messages and any other installed target.
 
 ---
 
@@ -76,12 +70,16 @@ Noor’s notification and Adhan system is engineered for absolute reliability on
 
 ## Design & Visual Identity
 
-Noor uses a hand-built **Microsoft Fluent Design 2** interface implemented natively in Jetpack Compose — no Material 3 component is used anywhere in the UI. The system lives in `ui/fluent`:
-- **Design tokens**: `FluentColors`, `FluentTypography`, `FluentShapes`, `FluentSpacing`, `FluentElevation`, `FluentMotion` and the `FluentTheme` access point.
-- **Native components**: `FluentButton`, `FluentCard`, `FluentSurface`, `FluentTextField`, `FluentSwitch`, `FluentSlider`, `FluentTopBar`, `FluentNavigationBar`, `FluentDialog`, `FluentBottomSheet`, empty/loading/error states and more — drawn with Compose foundation primitives, state layers and Fluent motion.
-- **Layered neutrals**: A flat canvas, solid content layers, 1dp strokes and shallow depth instead of heavy shadows.
-- **Deep teal & warm gold**: The brand palette of the supplied NOOR mark, applied to both light and dark token sets.
-- **Motion**: Short, purposeful transitions (120–300 ms) with Fluent easing curves.
+NOOR 1.5.0 introduces a completely new design system, implemented natively in Jetpack Compose without Material components. It lives in `ui/design`:
+
+- **Tokens** (`NoorFoundation.kt`): ivory and night palettes built around deep emerald and muted gold, a serif display voice paired with a calm sans UI, large corner radii and a 4dp spacing rhythm.
+- **Icons** (`NoorIcons.kt`): one hand-drawn 1.7dp line family — navigation, actions and section marks share a single visual voice.
+- **Surfaces** (`NoorSurface.kt`): `GlassPane` translucent panes, `HeroPane` emerald hero surfaces, the layered `NoorAuroraBackground` (blurred light fields plus a lattice of dots) and press feedback.
+- **Controls** (`NoorControls.kt`): buttons, chips, switches, progress ring and bar, fields, sliders, radios, dialogs, bottom sheets, list rows and section headers.
+- **Scaffold** (`NoorScaffold.kt`): `NoorScreen`, `NoorTopBar`, a floating tab bar, `NoorCard` and `NoorStatPill`.
+- **Brand** (`NoorBrand.kt`): the official NOOR mark, untouched, with wordmark and lockup treatments.
+
+The prayer screen is built around a day arc (Fajr → Isha) with the next prayer at its centre, the Quran reader is a distraction-free page with gold ayah markers and a floating glass player, and the Qibla dial pairs a glass face with a gold needle and Kaaba hub.
 
 ---
 
@@ -89,7 +87,7 @@ Noor uses a hand-built **Microsoft Fluent Design 2** interface implemented nativ
 
 - **Application Package**: `dz.techvision.noor`
 - **Language**: Kotlin 2.2.10
-- **UI Toolkit**: Jetpack Compose 1.12.0 with a custom Fluent Design 2 system (`ui/fluent`)
+- **UI Toolkit**: Jetpack Compose 1.12.0 with a custom iOS-inspired glass design system (`ui/design`)
 - **Architecture**: MVVM with Repository pattern & Service Locator
 - **Persistence**: Room 2.8.5 (offline databases & asset importers) & DataStore Preferences
 - **Network**: Retrofit 3.0.0 & OkHttp 4.12.0 with secure logging and coordinate hashing
@@ -108,15 +106,13 @@ Noor uses a hand-built **Microsoft Fluent Design 2** interface implemented nativ
 ## Installation & Releases
 
 You can download the latest stable release APK directly from GitHub:
-👉 **[Latest GitHub Release (v1.4.0)](https://github.com/TechVisionDZ/Noor/releases/latest)**
+👉 **[Latest GitHub Release (v1.5.0)](https://github.com/TechVisionDZ/Noor/releases/latest)**
 
-Installed copies of NOOR can also update themselves: **Settings → Update App**
-checks GitHub Releases, verifies the APK and installs it through Android's own
-installer. Publishing a release (including the mandatory-update policy) is
-documented in **[UPDATE_SYSTEM.md](UPDATE_SYSTEM.md)**.
+The application no longer updates itself in-app. New versions are published as
+GitHub Releases, signed automatically by the release workflow.
 
 ### APK Sideloading
-1. Download the signed `app-release.apk` from the [Releases page](https://github.com/TechVisionDZ/Noor/releases/tag/v1.3.1).
+1. Download the signed `app-release.apk` from the [Releases page](https://github.com/TechVisionDZ/Noor/releases/tag/v1.5.0).
 2. Enable "Install from unknown sources" in your Android settings if prompted.
 3. Open the APK file to install and launch Noor.
 

@@ -62,8 +62,8 @@ android {
         applicationId = "dz.techvision.noor"
         minSdk = 36
         targetSdk = 37
-        versionCode = 15
-        versionName = "1.4.0"
+        versionCode = 16
+        versionName = "1.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

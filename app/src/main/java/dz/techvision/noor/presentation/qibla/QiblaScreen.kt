@@ -7,15 +7,13 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Explore
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -32,33 +30,30 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dz.techvision.noor.R
 import dz.techvision.noor.data.local.location.AndroidLocationPermissionChecker
-import dz.techvision.noor.data.local.sensor.HeadingSensor
+import dz.techvision.noor.presentation.common.LocationPermissionCardUi
 import dz.techvision.noor.presentation.common.LocationPermissionUiState
 import dz.techvision.noor.services.ServiceLocator
-import dz.techvision.noor.ui.components.NoorEmptyState
-import dz.techvision.noor.ui.components.NoorGlassCard
-import dz.techvision.noor.ui.components.NoorLocationPermissionCard
-import dz.techvision.noor.ui.components.NoorPrimaryButton
-import dz.techvision.noor.ui.components.NoorScreenContainer
-import dz.techvision.noor.ui.theme.NoorDimens
-import dz.techvision.noor.ui.theme.noorCaption
-import dz.techvision.noor.ui.theme.noorLargeTitle
-import dz.techvision.noor.ui.theme.noorSecondary
-import dz.techvision.noor.ui.theme.noorTitle
-import dz.techvision.noor.ui.fluent.*
+import dz.techvision.noor.ui.design.GlassPane
+import dz.techvision.noor.ui.design.HeroPane
+import dz.techvision.noor.ui.design.NoorDesign
+import dz.techvision.noor.ui.design.NoorEmptyState
+import dz.techvision.noor.ui.design.NoorIcons
+import dz.techvision.noor.ui.design.NoorPrimaryButton
+import dz.techvision.noor.ui.design.NoorScreen
+import dz.techvision.noor.ui.design.NoorSpacing
+import dz.techvision.noor.ui.design.NoorSpinner
+import dz.techvision.noor.ui.design.NoorStatPill
+import dz.techvision.noor.ui.design.NoorText
+import kotlin.math.abs
+import kotlin.math.min
 
 /**
  * Qibla destination.
  *
- * The ViewModel is scoped to this nav entry, and the bottom bar saves nav
- * state when switching tabs, so the ViewModel — and its sensor — outlive the
- * moment the user leaves this screen. The rotation-vector sensor is therefore
- * driven by the *visible* lifecycle rather than by the ViewModel's existence:
- * it runs only between ON_START and ON_STOP, which covers both tapping another
- * tab and the Activity going to the background.
- *
- * None of that lifecycle wiring is touched by the redesign; the dial simply
- * gets a quieter surface and the two readings become legible stat chips.
+ * The dial lives on the emerald hero, which gives the gold needle the single
+ * highest contrast on the screen. The lifecycle wiring of the sensor is
+ * unchanged: it runs only between ON_START and ON_STOP, so leaving the tab or
+ * backgrounding the app stops it without a second registration.
  */
 @Composable
 fun QiblaScreen(modifier: Modifier = Modifier) {
@@ -88,14 +83,8 @@ fun QiblaScreen(modifier: Modifier = Modifier) {
         runCatching { context.startActivity(intent) }
     }
 
-    // The compass only runs while this screen is actually on display.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onScreenActive() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onScreenInactive() }
-
-    // Re-syncs permission and location on every resume, which is what makes
-    // returning from the system Settings screen (after granting location
-    // there) pick the new grant up. A composition-scoped effect would not
-    // fire, because composition survives the Activity being backgrounded.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onScreenEntered() }
 
     QiblaScreenContent(
@@ -122,120 +111,167 @@ private fun QiblaScreenContent(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    NoorScreenContainer(modifier = modifier.testTag("qibla_screen")) {
-        FluentText(
-            text = stringResource(R.string.qibla_title),
-            style = FluentTheme.typography.noorLargeTitle,
-            color = FluentTheme.colors.onSurface,
-        )
-        Spacer(Modifier.size(NoorDimens.Xs))
-        FluentText(
-            text = stringResource(R.string.qibla_subtitle),
-            style = FluentTheme.typography.noorSecondary,
-            color = FluentTheme.colors.onSurfaceVariant,
-        )
+    val colors = NoorDesign.colors
 
-        Spacer(Modifier.size(NoorDimens.Md))
+    NoorScreen(
+        modifier = modifier.testTag("qibla_screen"),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            NoorText(
+                text = stringResource(R.string.qibla_title),
+                style = NoorDesign.type.largeTitle,
+                color = colors.textPrimary,
+            )
+            NoorText(
+                text = stringResource(R.string.qibla_subtitle),
+                style = NoorDesign.type.subheadline,
+                color = colors.textSecondary,
+            )
+        }
 
         when {
-            !state.sensorAvailable -> {
+            !state.sensorAvailable -> GlassPane(modifier = Modifier.fillMaxWidth()) {
                 NoorEmptyState(
-                    icon = Icons.Rounded.Explore,
+                    icon = NoorIcons.Compass,
                     title = stringResource(R.string.qibla_sensor_unavailable),
                     description = stringResource(R.string.qibla_sensor_unavailable_body),
+                    modifier = Modifier.padding(NoorSpacing.lg),
                 )
             }
 
-            state.permission != LocationPermissionUiState.GRANTED -> {
-                NoorLocationPermissionCard(
+            state.permission != LocationPermissionUiState.GRANTED -> GlassPane(
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                LocationPermissionCardUi(
                     permission = state.permission,
                     body = stringResource(R.string.location_permission_body_qibla),
                     onGrant = onGrant,
                     onOpenSettings = onOpenSettings,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.padding(NoorSpacing.lg),
                 )
             }
 
             !state.locationReady -> {
                 if (state.isLocating) {
-                    QiblaLoadingCard()
+                    GlassPane(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(NoorSpacing.xxl),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+                        ) {
+                            NoorSpinner(size = 28.dp)
+                            NoorText(
+                                text = stringResource(R.string.location_detecting),
+                                style = NoorDesign.type.subheadline,
+                                color = colors.textSecondary,
+                            )
+                        }
+                    }
                 } else {
-                    NoorGlassCard(modifier = Modifier.fillMaxWidth()) {
-                        FluentText(
-                            text = stringResource(R.string.location_unavailable_title),
-                            style = FluentTheme.typography.noorTitle,
-                            color = FluentTheme.colors.onSurface,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.size(NoorDimens.Sm))
-                        FluentText(
-                            text = stringResource(R.string.location_unavailable_body),
-                            style = FluentTheme.typography.noorSecondary,
-                            color = FluentTheme.colors.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.size(NoorDimens.Lg))
-                        NoorPrimaryButton(
-                            text = stringResource(R.string.action_retry),
-                            onClick = onRetry,
-                        )
+                    GlassPane(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(NoorSpacing.lg),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+                        ) {
+                            NoorText(
+                                text = stringResource(R.string.location_unavailable_title),
+                                style = NoorDesign.type.title3,
+                                textAlign = TextAlign.Center,
+                            )
+                            NoorText(
+                                text = stringResource(R.string.location_unavailable_body),
+                                style = NoorDesign.type.subheadline,
+                                color = colors.textSecondary,
+                                textAlign = TextAlign.Center,
+                            )
+                            NoorPrimaryButton(
+                                text = stringResource(R.string.action_retry),
+                                onClick = onRetry,
+                                modifier = Modifier.padding(top = NoorSpacing.sm),
+                            )
+                        }
                     }
                 }
             }
 
             else -> {
-                NoorGlassCard(
-                    onClick = null,
-                    elevation = NoorDimens.ElNone,
+                val bearing = state.bearingToKaaba ?: 0f
+                val aligned = abs(normaliseDelta(state.headingDegrees - bearing)) <= 6f
+
+                HeroPane(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("qibla_compass"),
                 ) {
                     Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(NoorSpacing.md),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         NoorQiblaCompass(
                             headingDegrees = state.headingDegrees,
-                            bearingToKaaba = state.bearingToKaaba ?: 0f,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .size(NoorDimens.QiblaDial),
+                            bearingToKaaba = bearing,
+                            aligned = aligned,
+                            modifier = Modifier.size(300.dp),
                         )
 
-                        Spacer(Modifier.size(NoorDimens.Md))
+                        Spacer(Modifier.size(NoorSpacing.xs))
+
+                        if (aligned) {
+                            NoorText(
+                                text = stringResource(R.string.qibla_aligned),
+                                style = NoorDesign.type.headline,
+                                color = colors.heroAccent,
+                                textAlign = TextAlign.Center,
+                            )
+                            Spacer(Modifier.size(6.dp))
+                        }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
+                            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
                         ) {
-                            QiblaStat(
-                                text = stringResource(
-                                    R.string.qibla_heading_fmt,
-                                    state.headingDegrees.toInt(),
-                                ),
-                                emphasised = false,
-                                modifier = Modifier.weight(1f),
-                            )
-                            QiblaStat(
-                                text = stringResource(
-                                    R.string.qibla_kaaba_bearing_fmt,
-                                    state.bearingToKaaba?.toInt() ?: 0,
-                                ),
-                                emphasised = true,
-                                modifier = Modifier.weight(1f),
-                            )
+                            Box(Modifier.weight(1f)) {
+                                NoorStatPill(
+                                    icon = NoorIcons.Compass,
+                                    label = "",
+                                    value = stringResource(
+                                        R.string.qibla_heading_fmt,
+                                        state.headingDegrees.toInt(),
+                                    ),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            Box(Modifier.weight(1f)) {
+                                NoorStatPill(
+                                    icon = NoorIcons.Kaaba,
+                                    label = "",
+                                    value = stringResource(
+                                        R.string.qibla_kaaba_bearing_fmt,
+                                        bearing.toInt(),
+                                    ),
+                                    highlight = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
                         }
 
                         if (state.accuracyLow) {
-                            Spacer(Modifier.size(NoorDimens.Md))
-                            FluentText(
+                            Spacer(Modifier.size(NoorSpacing.sm))
+                            NoorText(
                                 text = stringResource(R.string.qibla_calibrate_hint),
-                                style = FluentTheme.typography.noorCaption,
-                                color = FluentTheme.colors.onSurfaceVariant,
+                                style = NoorDesign.type.caption,
+                                color = colors.onHero.copy(alpha = 0.75f),
                                 textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -245,65 +281,10 @@ private fun QiblaScreenContent(
     }
 }
 
-/**
- * One reading. The Kaaba bearing is the number the user is aiming at, so it
- * gets the emphasised (blue) treatment; the heading is supporting context.
- */
-@Composable
-private fun QiblaStat(
-    text: String,
-    emphasised: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    FluentSurface(
-        modifier = modifier,
-        shape = FluentTheme.shapes.medium,
-        color = if (emphasised) {
-            FluentTheme.colors.primaryContainer
-        } else {
-            FluentTheme.colors.surfaceContainerLow
-        },
-        contentColor = if (emphasised) {
-            FluentTheme.colors.onPrimaryContainer
-        } else {
-            FluentTheme.colors.onSurfaceVariant
-        },
-    ) {
-        FluentText(
-            text = text,
-            style = FluentTheme.typography.noorCaption,
-            color = if (emphasised) {
-                FluentTheme.colors.onPrimaryContainer
-            } else {
-                FluentTheme.colors.onSurfaceVariant
-            },
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = NoorDimens.Sm, vertical = 10.dp),
-        )
-    }
+/** Smallest signed difference between two compass angles. */
+private fun normaliseDelta(delta: Float): Float {
+    var d = delta % 360f
+    if (d > 180f) d -= 360f
+    if (d < -180f) d += 360f
+    return d
 }
-
-@Composable
-private fun QiblaLoadingCard() {
-    NoorGlassCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            FluentCircularProgressIndicator(
-                modifier = Modifier.size(NoorDimens.Xl),
-                color = FluentTheme.colors.primary,
-                strokeWidth = 3.dp,
-            )
-            Spacer(Modifier.size(NoorDimens.Md))
-            FluentText(
-                text = stringResource(R.string.location_detecting),
-                style = FluentTheme.typography.noorSecondary,
-                color = FluentTheme.colors.onSurfaceVariant,
-            )
-        }
-    }
-}
-

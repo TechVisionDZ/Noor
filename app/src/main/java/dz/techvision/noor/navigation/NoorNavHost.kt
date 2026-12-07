@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor.navigation
+package dz.techvision.noor.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,8 +44,6 @@ import dz.techvision.noor.presentation.settings.PermissionsDetailsScreen
 import dz.techvision.noor.presentation.settings.PrivacyPolicyScreen
 import dz.techvision.noor.presentation.settings.SettingsScreen
 import dz.techvision.noor.presentation.tasbih.TasbihScreen
-import dz.techvision.noor.presentation.update.UpdateScreen
-import dz.techvision.noor.presentation.update.UpdateViewModel
 import dz.techvision.noor.presentation.tasbih.TasbihViewModel
 import dz.techvision.noor.services.ServiceLocator
 
@@ -56,7 +54,6 @@ fun NoorNavHost(
     contentPadding: PaddingValues,
     settings: AppSettings,
     prayerViewModel: PrayerViewModel,
-    updateViewModel: UpdateViewModel,
     onLanguageSelected: (Language) -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
     onCalculationMethodSelected: (CalculationMethod) -> Unit = {},
@@ -94,7 +91,9 @@ fun NoorNavHost(
 
     val context = LocalContext.current
     val versionName = remember(context) {
-        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull()
     }
 
     val builder: NavGraphBuilder.() -> Unit = remember(navController, startDestination) {
@@ -104,7 +103,7 @@ fun NoorNavHost(
                     selectedLanguage = currentSettings.language,
                     onLanguageSelected = currentOnLanguageSelected,
                     onContinue = currentOnOnboardingComplete,
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             composable(NoorDestinations.HOME) {
@@ -130,7 +129,9 @@ fun NoorNavHost(
                     quran = quranState,
                     onTogglePlayback = homeQuranViewModel::togglePlayback,
                     practice = practiceState,
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(currentContentPadding),
                 )
             }
             composable(NoorDestinations.QURAN) {
@@ -142,7 +143,9 @@ fun NoorNavHost(
                     },
                     onSearchClick = { navController.navigate(NoorDestinations.QURAN_SEARCH) },
                     onBookmarksClick = { navController.navigate(NoorDestinations.QURAN_BOOKMARKS) },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(currentContentPadding),
                 )
             }
             composable(NoorDestinations.QURAN_SEARCH) {
@@ -153,7 +156,7 @@ fun NoorNavHost(
                             NoorDestinations.quranAyahRoute(surahNumber, ayahNumber),
                         )
                     },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             composable(NoorDestinations.QURAN_BOOKMARKS) {
@@ -164,7 +167,7 @@ fun NoorNavHost(
                             NoorDestinations.quranAyahRoute(surahNumber, ayahNumber),
                         )
                     },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             composable(
@@ -191,13 +194,15 @@ fun NoorNavHost(
                     surahNumber = surahNumber,
                     onBack = { navController.popBackStack() },
                     initialAyahNumber = requestedAyah.takeIf { it > 0 },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             composable(NoorDestinations.PRAYER) {
                 PrayerScreen(
                     viewModel = currentPrayerViewModel,
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(currentContentPadding),
                 )
             }
             composable(NoorDestinations.ATHKAR) {
@@ -208,7 +213,9 @@ fun NoorNavHost(
                     )
                 }
                 AthkarScreen(
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(currentContentPadding),
                     viewModel = athkarViewModel,
                     onOpenCategory = { categoryId ->
                         navController.navigate(NoorDestinations.athkarCategoryRoute(categoryId)) {
@@ -234,7 +241,7 @@ fun NoorNavHost(
                     )
                 }
                 AthkarCategoryScreen(
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier.fillMaxSize(),
                     viewModel = categoryViewModel,
                     onBack = { navController.popBackStack() },
                 )
@@ -244,27 +251,29 @@ fun NoorNavHost(
                     TasbihViewModel(repository = ServiceLocator.tasbihRepository)
                 }
                 TasbihScreen(
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(currentContentPadding),
                     viewModel = tasbihViewModel,
                 )
             }
             composable(NoorDestinations.QIBLA) {
                 QiblaScreen(
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(currentContentPadding),
                 )
             }
             composable(NoorDestinations.SETTINGS) {
-                val updateState by updateViewModel.state.collectAsStateWithLifecycle()
                 SettingsScreen(
                     language = currentSettings.language,
-                    updateState = updateState,
-                    onOpenUpdate = { navController.navigate(NoorDestinations.SETTINGS_UPDATE) },
                     themeMode = currentSettings.themeMode,
                     calculationMethod = currentSettings.calculationMethod,
                     asrSchool = currentSettings.asrSchool,
                     locationMode = currentSettings.locationMode,
                     manualLatitude = currentSettings.manualLatitude,
                     manualLongitude = currentSettings.manualLongitude,
+                    versionName = versionName,
                     onLanguageSelected = currentOnLanguageSelected,
                     onThemeSelected = currentOnThemeSelected,
                     onCalculationMethodSelected = currentOnCalculationMethodSelected,
@@ -275,33 +284,28 @@ fun NoorNavHost(
                     onOpenPrivacy = { navController.navigate(NoorDestinations.SETTINGS_PRIVACY) },
                     onOpenPermissions = { navController.navigate(NoorDestinations.SETTINGS_PERMISSIONS) },
                     onOpenNotifications = { navController.navigate(NoorDestinations.SETTINGS_NOTIFICATIONS) },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
-                )
-            }
-            composable(NoorDestinations.SETTINGS_UPDATE) {
-                UpdateScreen(
-                    viewModel = updateViewModel,
-                    onBack = { navController.popBackStack() },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(currentContentPadding),
                 )
             }
             composable(NoorDestinations.SETTINGS_ABOUT) {
                 AboutNoorScreen(
                     versionName = versionName,
                     onBack = { navController.popBackStack() },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             composable(NoorDestinations.SETTINGS_PRIVACY) {
                 PrivacyPolicyScreen(
                     onBack = { navController.popBackStack() },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             composable(NoorDestinations.SETTINGS_PERMISSIONS) {
                 PermissionsDetailsScreen(
                     onBack = { navController.popBackStack() },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             composable(NoorDestinations.SETTINGS_NOTIFICATIONS) {
@@ -321,7 +325,7 @@ fun NoorNavHost(
                     onMaghribAdhanChanged = currentOnMaghribAdhanChanged,
                     onIshaAdhanChanged = currentOnIshaAdhanChanged,
                     onBack = { navController.popBackStack() },
-                    modifier = Modifier.fillMaxSize().padding(currentContentPadding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }

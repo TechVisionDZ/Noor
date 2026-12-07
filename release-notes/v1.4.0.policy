@@ -1,3 +1,0 @@
-# Update policy for the v1.4.0 release.
-# Builds older than this version code must update before using NOOR.
-minimumSupportedVersionCode=15

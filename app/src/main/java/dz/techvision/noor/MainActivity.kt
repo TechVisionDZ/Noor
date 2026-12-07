@@ -1,4 +1,4 @@
-﻿package dz.techvision.noor
+package dz.techvision.noor
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -13,7 +13,6 @@ import dz.techvision.noor.navigation.NoorApp
 import dz.techvision.noor.presentation.MainViewModel
 import dz.techvision.noor.presentation.SettingsUiState
 import dz.techvision.noor.presentation.prayer.PrayerViewModel
-import dz.techvision.noor.presentation.update.UpdateViewModel
 import dz.techvision.noor.services.NotificationChannels
 import dz.techvision.noor.services.ServiceLocator
 import dz.techvision.noor.ui.theme.NoorTheme
@@ -24,7 +23,6 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        // Initialize notification channels for Android 8.0+
         NotificationChannels.createChannels(this)
 
         setContent {
@@ -44,18 +42,14 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-            val updateViewModel: UpdateViewModel = viewModel {
-                UpdateViewModel(ServiceLocator.updateManager)
-            }
-
             val themeMode = (settingsState as? SettingsUiState.Ready)
                 ?.settings?.themeMode
                 ?: ThemeMode.DEFAULT
+
             NoorTheme(themeMode = themeMode) {
                 NoorApp(
                     settingsState = settingsState,
                     prayerViewModel = prayerViewModel,
-                    updateViewModel = updateViewModel,
                     onLanguageSelected = viewModel::setLanguage,
                     onThemeSelected = viewModel::setThemeMode,
                     onCalculationMethodSelected = viewModel::setPrayerCalculationMethod,

@@ -5,65 +5,55 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import dz.techvision.noor.domain.model.ThemeMode
-import dz.techvision.noor.ui.fluent.FluentDarkColors
-import dz.techvision.noor.ui.fluent.FluentLightColors
-import dz.techvision.noor.ui.fluent.FluentTheme
-import dz.techvision.noor.ui.fluent.LocalFluentColors
-import dz.techvision.noor.ui.fluent.LocalFluentContentColor
-import dz.techvision.noor.ui.fluent.LocalFluentIsDark
-import dz.techvision.noor.ui.fluent.LocalFluentTypography
-import dz.techvision.noor.ui.fluent.NoorFluentTypography
+import dz.techvision.noor.ui.design.IvoryPalette
+import dz.techvision.noor.ui.design.LocalNoorColors
+import dz.techvision.noor.ui.design.LocalNoorContentColor
+import dz.techvision.noor.ui.design.LocalNoorTypography
+import dz.techvision.noor.ui.design.NightPalette
+import dz.techvision.noor.ui.design.NoorType
 
 /**
- * Whether the *resolved* Noor theme is dark.
- */
-val LocalNoorIsDark = staticCompositionLocalOf { false }
-
-/**
- * Applies the NOOR Fluent theme.
+ * Applies the NOOR 1.5 design system.
  *
- * Material 3 is not used here: colours, the type ramp and shapes are provided
- * through Fluent composition locals, so every screen reads one design system.
- * The user's stored theme mode is preserved and still drives light/dark.
+ * The theme resolves the stored light/dark preference and provides the palette,
+ * the type ramp and a default foreground through composition locals. No
+ * Material theme is involved: every control in the app is drawn from the Noor
+ * design package, so the identity is exactly what is defined there.
  */
 @Composable
 fun NoorTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit,
 ) {
-    val darkTheme = when (themeMode) {
+    val dark = when (themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val colors = if (darkTheme) FluentDarkColors else FluentLightColors
+    val palette = if (dark) NightPalette else IvoryPalette
 
-    NoorSystemBars(darkTheme)
+    NoorSystemBars(dark)
 
     CompositionLocalProvider(
-        LocalNoorIsDark provides darkTheme,
-        LocalFluentIsDark provides darkTheme,
-        LocalFluentColors provides colors,
-        LocalFluentTypography provides NoorFluentTypography,
-        LocalFluentContentColor provides colors.onBackground,
+        LocalNoorColors provides palette,
+        LocalNoorTypography provides NoorType,
+        LocalNoorContentColor provides palette.textPrimary,
         content = content,
     )
 }
 
 @Composable
-private fun NoorSystemBars(darkTheme: Boolean) {
+private fun NoorSystemBars(dark: Boolean) {
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val activity = view.context as? Activity ?: return@SideEffect
-            val window = activity.window
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
+            WindowCompat.getInsetsController(activity.window, view).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
             }
         }
     }

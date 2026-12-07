@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to target (e.g. v1.4.0)'
+        description: 'Release tag to target (e.g. v1.5.0)'
         required: false
-        default: 'v1.4.0'
+        default: ''
 
 concurrency:
   group: release-${{ github.event.inputs.release_tag != '' && github.event.inputs.release_tag || github.ref_name }}
@@ -17,7 +17,6 @@ concurrency:
 
 env:
   APK_ASSET_NAME: app-release.apk
-  MANIFEST_ASSET_NAME: noor-update.json
   EXPECTED_PACKAGE: dz.techvision.noor
   EXPECTED_FINGERPRINT: 6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d
 
@@ -118,7 +117,7 @@ jobs:
 
           badging = badging_bytes.decode('utf-8', errors='ignore')
 
-          pkg_match = re.search(r\"^package:\\s*name='([^']+)'\", badging, re.MULTILINE)
+          pkg_match = re.search(r\"^package:\s*name='([^']+)'\", badging, re.MULTILINE)
           ver_name_match = re.search(r\"versionName='([^']+)'\", badging)
           ver_code_match = re.search(r\"versionCode='([^']+)'\", badging)
 
@@ -148,7 +147,7 @@ jobs:
               sys.exit(1)
 
           cert_output = cert_bytes.decode('utf-8', errors='ignore')
-          fingerprint_match = re.search(r'SHA-256 digest:\\s*([0-9a-fA-F:]+)', cert_output)
+          fingerprint_match = re.search(r'SHA-256 digest:\s*([0-9a-fA-F:]+)', cert_output)
           if not fingerprint_match:
               print('Error: Could not extract SHA-256 certificate digest.', file=sys.stderr)
               sys.exit(1)
@@ -177,23 +176,7 @@ jobs:
           print('SUCCESS: APK verified successfully.')
           "
 
-      - name: Generate noor-update.json
-        id: manifest
-        run: |
-          set -euo pipefail
-          python3 tools/release/generate_manifest.py \
-            --apk "app/build/outputs/apk/release/${APK_ASSET_NAME}" \
-            --tag "$RELEASE_TAG" \
-            --version-name "${{ steps.metadata.outputs.versionName }}" \
-            --version-code "${{ steps.metadata.outputs.versionCode }}" \
-            --notes-file "release-notes/${RELEASE_TAG}.md" \
-            --policy-file "release-notes/${RELEASE_TAG}.policy" \
-            --apk-asset-name "$APK_ASSET_NAME" \
-            --repository "$GITHUB_REPOSITORY" \
-            --output "$MANIFEST_ASSET_NAME" \
-            --github-output "$GITHUB_OUTPUT"
-
-      - name: Create Draft Release and Upload Assets
+      - name: Create Draft Release and Upload APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
@@ -205,11 +188,10 @@ jobs:
           overwrite_files: true
           files: |
             app/build/outputs/apk/release/app-release.apk
-            noor-update.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify Draft Release Assets
+      - name: Verify Draft Release Asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -217,31 +199,15 @@ jobs:
           DOWNLOAD_DIR="$RUNNER_TEMP/draft-release"
           mkdir -p "$DOWNLOAD_DIR"
 
-          gh api "repos/${GITHUB_REPOSITORY}/releases" --jq ".[] | select(.tag_name == \"${RELEASE_TAG}\")" > "$DOWNLOAD_DIR/release.json"
-
           gh release download "$RELEASE_TAG" \
             --repo "${GITHUB_REPOSITORY}" \
             --dir "$DOWNLOAD_DIR" \
             --pattern "$APK_ASSET_NAME" \
-            --pattern "$MANIFEST_ASSET_NAME" \
             --clobber
 
           BUILD_TOOLS_DIR=$(find $ANDROID_SDK_ROOT/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
 
-          python3 tools/release/verify_release.py \
-            --release-json "$DOWNLOAD_DIR/release.json" \
-            --apk "$DOWNLOAD_DIR/${APK_ASSET_NAME}" \
-            --manifest "$DOWNLOAD_DIR/${MANIFEST_ASSET_NAME}" \
-            --notes-file "release-notes/${RELEASE_TAG}.md" \
-            --tag "$RELEASE_TAG" \
-            --version-name "${{ steps.metadata.outputs.versionName }}" \
-            --version-code "${{ steps.metadata.outputs.versionCode }}" \
-            --expected-package "$EXPECTED_PACKAGE" \
-            --expected-fingerprint "$EXPECTED_FINGERPRINT" \
-            --apk-asset-name "$APK_ASSET_NAME" \
-            --manifest-asset-name "$MANIFEST_ASSET_NAME" \
-            --aapt "$BUILD_TOOLS_DIR/aapt" \
-            --apksigner "$BUILD_TOOLS_DIR/apksigner"
+          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$DOWNLOAD_DIR/${APK_ASSET_NAME}"
 
       - name: Publish Release
         env:

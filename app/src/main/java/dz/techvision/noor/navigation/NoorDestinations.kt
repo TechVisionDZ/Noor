@@ -1,14 +1,10 @@
-﻿package dz.techvision.noor.navigation
+package dz.techvision.noor.navigation
 
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import dz.techvision.noor.R
+import dz.techvision.noor.ui.design.NoorIcons
+import dz.techvision.noor.ui.design.NoorTabItem
 
 /**
  * Stable route names used across the navigation graph.
@@ -29,7 +25,6 @@ object NoorDestinations {
     const val QIBLA = "qibla"
     const val TASBIH = "tasbih"
     const val SETTINGS = "settings"
-    const val SETTINGS_UPDATE = "settings/update"
     const val SETTINGS_ABOUT = "settings/about"
     const val SETTINGS_PRIVACY = "settings/privacy"
     const val SETTINGS_PERMISSIONS = "settings/permissions"
@@ -50,20 +45,28 @@ object NoorDestinations {
 }
 
 /**
- * Destinations shown in the bottom navigation bar.
+ * Destinations shown in the floating navigation bar, drawn from the Noor icon
+ * family so navigation matches every other glyph in the interface.
  */
 enum class NoorTab(
     val route: String,
     @param:StringRes val labelRes: Int,
     val icon: ImageVector,
 ) {
-    HOME(NoorDestinations.HOME, R.string.nav_home, Icons.Rounded.Home),
-    QURAN(NoorDestinations.QURAN, R.string.nav_quran, Icons.AutoMirrored.Rounded.MenuBook),
-    ATHKAR(NoorDestinations.ATHKAR, R.string.nav_athkar, Icons.Rounded.Star),
-    QIBLA(NoorDestinations.QIBLA, R.string.nav_qibla, Icons.Rounded.Explore),
-    SETTINGS(NoorDestinations.SETTINGS, R.string.nav_settings, Icons.Rounded.Settings);
+    HOME(NoorDestinations.HOME, R.string.nav_home, NoorIcons.Home),
+    QURAN(NoorDestinations.QURAN, R.string.nav_quran, NoorIcons.Book),
+    ATHKAR(NoorDestinations.ATHKAR, R.string.nav_athkar, NoorIcons.Sparkle),
+    QIBLA(NoorDestinations.QIBLA, R.string.nav_qibla, NoorIcons.Compass),
+    SETTINGS(NoorDestinations.SETTINGS, R.string.nav_settings, NoorIcons.Settings);
 
     companion object {
         val allRoutes: Set<String> = entries.map { it.route }.toSet()
     }
 }
+
+/** Maps the tabs to the design-system's bar model. */
+fun NoorTab.toTabItem(label: String): NoorTabItem = NoorTabItem(
+    route = route,
+    label = label,
+    icon = icon,
+)

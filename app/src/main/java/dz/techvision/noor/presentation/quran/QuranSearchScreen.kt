@@ -1,7 +1,9 @@
 package dz.techvision.noor.presentation.quran
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,13 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,16 +40,22 @@ import dz.techvision.noor.R
 import dz.techvision.noor.domain.model.quran.Ayah
 import dz.techvision.noor.domain.model.quran.Surah
 import dz.techvision.noor.services.ServiceLocator
-import dz.techvision.noor.ui.components.NoorEmptyState
-import dz.techvision.noor.ui.components.NoorScreenContainer
-import dz.techvision.noor.ui.components.NoorSecondaryButton
-import dz.techvision.noor.ui.theme.NoorDimens
-import dz.techvision.noor.ui.theme.NoorFonts
-import dz.techvision.noor.ui.fluent.*
+import dz.techvision.noor.ui.design.GlassPane
+import dz.techvision.noor.ui.design.NoorAuroraBackground
+import dz.techvision.noor.ui.design.NoorDesign
+import dz.techvision.noor.ui.design.NoorEmptyState
+import dz.techvision.noor.ui.design.NoorIconButton
+import dz.techvision.noor.ui.design.NoorIcons
+import dz.techvision.noor.ui.design.NoorSecondaryButton
+import dz.techvision.noor.ui.design.NoorSpinner
+import dz.techvision.noor.ui.design.NoorSpacing
+import dz.techvision.noor.ui.design.NoorText
+import dz.techvision.noor.ui.design.NoorTextField
+import dz.techvision.noor.ui.design.NoorTopBar
 
 /**
- * Offline search over the bundled FTS index. Nothing is uploaded and no network
- * call is made; the only input is the user's own query.
+ * Offline search over the bundled FTS index. Nothing is uploaded and no
+ * network call is made; the only input is the user's own query.
  */
 @Composable
 fun QuranSearchScreen(
@@ -67,103 +71,90 @@ fun QuranSearchScreen(
     val surahs by viewModel.surahs.collectAsStateWithLifecycle()
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    val inputLabel = stringResource(R.string.quran_search_input_accessibility)
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
-    NoorScreenContainer(
-        modifier = modifier.testTag("quran_search_screen"),
-        scrollable = false,
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("quran_search_screen"),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
-        ) {
-            FluentIconButton(
-                onClick = onBack,
+        NoorAuroraBackground()
+        Column(Modifier.fillMaxSize()) {
+            NoorTopBar(
+                title = stringResource(R.string.quran_search_title),
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+
+            Row(
                 modifier = Modifier
-                    .size(48.dp)
-                    .testTag("search_back_button"),
+                    .fillMaxWidth()
+                    .padding(horizontal = NoorSpacing.lg),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                FluentIcon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.quran_search_back),
-                )
-            }
-            FluentOutlinedTextField(
-                value = query,
-                onValueChange = viewModel::onQueryChange,
-                singleLine = true,
-                placeholder = { FluentText(stringResource(R.string.quran_search_hint)) },
-                leadingIcon = {
-                    FluentIcon(
-                        imageVector = Icons.Rounded.Search,
-                        contentDescription = null,
-                    )
-                },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        FluentIconButton(
-                            onClick = viewModel::clear,
-                            modifier = Modifier.testTag("search_clear_button"),
-                        ) {
-                            FluentIcon(
-                                imageVector = Icons.Rounded.Close,
+                NoorTextField(
+                    value = query,
+                    onValueChange = viewModel::onQueryChange,
+                    placeholder = stringResource(R.string.quran_search_hint),
+                    leadingIcon = NoorIcons.Search,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                    trailing = {
+                        if (query.isNotEmpty()) {
+                            NoorIconButton(
+                                icon = NoorIcons.Close,
                                 contentDescription = stringResource(R.string.quran_search_clear),
+                                onClick = viewModel::clear,
+                                size = 34.dp,
+                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                modifier = Modifier.testTag("search_clear_button"),
                             )
                         }
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-                shape = FluentTheme.shapes.large,
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(focusRequester)
-                    .testTag("search_input")
-                    .semantics { contentDescription = "$inputLabel: $query" },
-            )
-        }
-
-        when (val current = state) {
-            QuranSearchUiState.Prompt -> {
-                NoorEmptyState(
-                    icon = Icons.Rounded.Search,
-                    title = stringResource(R.string.quran_search_title),
-                    description = stringResource(R.string.quran_search_prompt_body),
+                    },
                     modifier = Modifier
                         .weight(1f)
-                        .testTag("search_prompt"),
+                        .focusRequester(focusRequester)
+                        .testTag("search_input")
+                        .semantics { contentDescription = query },
                 )
             }
 
-            QuranSearchUiState.Loading -> {
-                Column(
-                    modifier = Modifier
+            Spacer(Modifier.size(NoorSpacing.md))
+
+            when (val current = state) {
+                QuranSearchUiState.Prompt -> Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(NoorSpacing.lg)
+                        .testTag("search_prompt"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    NoorEmptyState(
+                        icon = NoorIcons.Search,
+                        title = stringResource(R.string.quran_search_title),
+                        description = stringResource(R.string.quran_search_prompt_body),
+                    )
+                }
+
+                QuranSearchUiState.Loading -> Box(
+                    Modifier
                         .weight(1f)
                         .fillMaxWidth()
                         .testTag("search_loading"),
+                    contentAlignment = Alignment.Center,
+                ) { NoorSpinner(size = 28.dp) }
+
+                is QuranSearchUiState.Failed -> Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(NoorSpacing.lg),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    FluentCircularProgressIndicator(
-                        modifier = Modifier.size(NoorDimens.Xl),
-                        color = FluentTheme.colors.primary,
-                    )
-                    Spacer(Modifier.size(NoorDimens.Md))
-                    FluentText(
-                        text = stringResource(R.string.quran_search_loading),
-                        style = FluentTheme.typography.bodyMedium,
-                        color = FluentTheme.colors.onSurfaceVariant,
-                    )
-                }
-            }
-
-            is QuranSearchUiState.Failed -> {
-                Column(modifier = Modifier.weight(1f)) {
                     NoorEmptyState(
-                        icon = Icons.Rounded.Search,
+                        icon = NoorIcons.Search,
                         title = stringResource(R.string.quran_search_error_title),
                         description = stringResource(R.string.quran_search_error_body),
                         modifier = Modifier
@@ -173,46 +164,61 @@ fun QuranSearchScreen(
                     NoorSecondaryButton(
                         text = stringResource(R.string.action_retry),
                         onClick = viewModel::retry,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = NoorDimens.Xl),
                     )
                 }
-            }
 
-            is QuranSearchUiState.Results -> {
-                if (current.results.isEmpty()) {
-                    NoorEmptyState(
-                        icon = Icons.Rounded.Search,
-                        title = stringResource(R.string.quran_search_empty_title),
-                        description = stringResource(R.string.quran_search_empty_body, current.query),
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("search_empty"),
-                    )
-                } else {
-                    FluentText(
-                        text = stringResource(R.string.quran_search_results_count_fmt, current.results.size),
-                        style = FluentTheme.typography.labelMedium,
-                        color = FluentTheme.colors.onSurfaceVariant,
-                        modifier = Modifier.testTag("search_result_count"),
-                    )
-                    LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .testTag("search_results"),
-                        verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
-                    ) {
-                        items(
-                            items = current.results,
-                            key = { it.globalAyahNumber },
-                        ) { ayah ->
-                            SearchResultRow(
-                                ayah = ayah,
-                                surah = surahs[ayah.surahNumber],
-                                onClick = { onOpenAyah(ayah.surahNumber, ayah.ayahNumberInSurah) },
+                is QuranSearchUiState.Results -> {
+                    if (current.results.isEmpty()) {
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .padding(NoorSpacing.lg)
+                                .testTag("search_empty"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            NoorEmptyState(
+                                icon = NoorIcons.Search,
+                                title = stringResource(R.string.quran_search_empty_title),
+                                description = stringResource(
+                                    R.string.quran_search_empty_body,
+                                    current.query,
+                                ),
                             )
+                        }
+                    } else {
+                        NoorText(
+                            text = stringResource(
+                                R.string.quran_search_results_count_fmt,
+                                current.results.size,
+                            ),
+                            style = NoorDesign.type.caption,
+                            color = NoorDesign.colors.textTertiary,
+                            modifier = Modifier
+                                .padding(horizontal = NoorSpacing.lg)
+                                .testTag("search_result_count"),
+                        )
+                        Spacer(Modifier.size(NoorSpacing.xs))
+                        LazyColumn(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .testTag("search_results"),
+                            verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                            contentPadding = PaddingValues(
+                                start = NoorSpacing.lg,
+                                end = NoorSpacing.lg,
+                                bottom = NoorSpacing.xxl,
+                            ),
+                        ) {
+                            items(items = current.results, key = { it.globalAyahNumber }) { ayah ->
+                                SearchResultRow(
+                                    ayah = ayah,
+                                    surah = surahs[ayah.surahNumber],
+                                    onClick = {
+                                        onOpenAyah(ayah.surahNumber, ayah.ayahNumberInSurah)
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -227,52 +233,49 @@ private fun SearchResultRow(
     surah: Surah?,
     onClick: () -> Unit,
 ) {
+    val colors = NoorDesign.colors
     val surahLabel = surah?.nameTransliteration ?: ayah.surahNumber.toString()
     val accessibility = stringResource(
         R.string.quran_search_result_accessibility_fmt,
         surahLabel,
         ayah.ayahNumberInSurah,
     )
-    FluentSurface(
-        onClick = onClick,
-        color = FluentTheme.colors.surfaceContainerLow,
-        shape = FluentTheme.shapes.medium,
+    GlassPane(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("search_result_${ayah.globalAyahNumber}")
             .semantics(mergeDescendants = true) { contentDescription = accessibility },
+        shape = RoundedCornerShape(20.dp),
+        elevated = false,
+        onClick = onClick,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(NoorDimens.Md),
-        ) {
+        Column(Modifier.padding(NoorSpacing.md)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                FluentText(
+                NoorText(
                     text = surah?.nameArabic ?: surahLabel,
-                    style = FluentTheme.typography.titleSmall.copy(textDirection = TextDirection.Rtl),
-                    color = FluentTheme.colors.primary,
+                    style = NoorDesign.type.footnote.copy(textDirection = TextDirection.Rtl),
+                    color = colors.accent,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                FluentText(
+                NoorText(
                     text = stringResource(R.string.quran_ayah_number_fmt, ayah.ayahNumberInSurah),
-                    style = FluentTheme.typography.labelSmall,
-                    color = FluentTheme.colors.onSurfaceVariant,
+                    style = NoorDesign.type.caption,
+                    color = colors.textTertiary,
                 )
             }
-            Spacer(Modifier.size(NoorDimens.Xs))
-            FluentText(
+            Spacer(Modifier.size(6.dp))
+            NoorText(
                 text = ayah.textUthmani,
-                style = FluentTheme.typography.bodyMedium.copy(
-                    fontFamily = NoorFonts.Display,
-                    lineHeight = 32.sp,
+                style = NoorDesign.type.quranArabic.copy(
+                    fontSize = 20.sp,
+                    lineHeight = 34.sp,
                     textDirection = TextDirection.Rtl,
                 ),
-                color = FluentTheme.colors.onSurface,
+                color = colors.textPrimary,
                 textAlign = TextAlign.Start,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
@@ -280,4 +283,3 @@ private fun SearchResultRow(
         }
     }
 }
-

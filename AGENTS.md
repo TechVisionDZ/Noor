@@ -20,7 +20,7 @@ Agents must respect and align with the verified project configuration:
 
 - **Language**: Kotlin 2.2.10
 - **Build System**: Gradle 9.6.0 with Android Gradle Plugin (AGP) 9.5.3 and Kotlin DSL (`compileSdk = 37`, `targetSdk = 37`, `minSdk = 36`)
-- **UI Toolkit**: Jetpack Compose 1.12.0 with a bespoke Microsoft Fluent Design 2 UI system (`ui/fluent`)
+- **UI Toolkit**: Jetpack Compose 1.12.0 with the bespoke NOOR design system (`ui/design`) — iOS-inspired glass surfaces, emerald and gold tokens, and a custom icon family
 - **Architecture**: MVVM with Repository pattern & Service Locator
 - **Persistence**: Room 2.8.5 (offline databases & asset importers) & DataStore Preferences
 - **Network**: Retrofit 3.0.0 & OkHttp 4.12.0
@@ -37,7 +37,7 @@ Agents must respect and align with the verified project configuration:
 4. **No Unapproved Commits**: Never commit, push, merge, or create branches without explicit owner instruction.
 5. **Credential Protection**: Never expose signing credentials (`local.properties`, keystores), API keys, or private configuration.
 6. **Dependency & Build Stability**: Do not modify dependencies, version catalogs (`libs.versions.toml`), or Gradle build files unless explicitly instructed.
-7. **Architectural Consistency**: Preserve established architectural conventions, MVVM patterns, and the custom Fluent UI design system.
+7. **Architectural Consistency**: Preserve established architectural conventions, MVVM patterns, and the custom NOOR design system in `ui/design`.
 8. **Dataset & Content Integrity**: Do not modify Quran text databases, Athkar JSON datasets, or audio asset handling logic without explicit authorization.
 9. **Brand & Identity Protection**: Do not alter app icons, logotypes, package names (`dz.techvision.noor`), or application branding without approval.
 10. **Third-Party Compliance**: Respect all third-party licenses, copyright notices, and attribution obligations (`THIRD_PARTY_NOTICES.md`, `ATHKAR_LICENSING_STATUS.md`).

@@ -341,67 +341,15 @@
     <string name="adhan_audio_attribution">Аудиозапись азана: Beautiful_adhan.ogg, автор Adam-synagda · Викисклад · CC0 1.0 Universal</string>
 
     <!-- NOOR update system and app sharing -->
-    <string name="settings_section_updates">Обновления и обмен</string>
-    <string name="settings_update_title">Обновить приложение</string>
-    <string name="settings_update_current_version">Установленная версия %1$s</string>
-    <string name="settings_update_available_badge">Доступно обновление</string>
-    <string name="settings_update_mandatory_badge">Обязательно</string>
+
     <string name="settings_share_title">Поделиться приложением</string>
     <string name="settings_share_subtitle">Расскажите другим о NOOR</string>
     <string name="share_chooser_title">Поделиться NOOR</string>
-    <string name="share_message">Откройте для себя NOOR!
-
-Скачайте приложение:
-%1$s</string>
+    <string name="share_message">Откройте для себя NOOR — ежедневный спутник для Священного Корана, времени намаза, киблы и зикра.\n\nСкачайте NOOR с официальной страницы:\n%1$s</string>
     <string name="share_unavailable">Нет приложения для отправки NOOR.</string>
-    <string name="update_screen_title">Обновление</string>
-    <string name="update_current_version_label">Установленная версия</string>
-    <string name="update_current_version_value">Версия %1$s (сборка %2$d)</string>
-    <string name="update_latest_version_label">Последняя версия</string>
-    <string name="update_released_on_label">Опубликовано</string>
-    <string name="update_download_size_label">Размер загрузки</string>
-    <string name="update_release_notes_title">Что нового</string>
-    <string name="update_no_release_notes">Для этого выпуска нет заметок.</string>
-    <string name="update_checking">Проверка обновлений…</string>
-    <string name="update_check_again">Проверить снова</string>
-    <string name="update_last_checked">Последняя проверка %1$s</string>
-    <string name="update_never_checked">Ещё не проверялось</string>
-    <string name="update_available_title">Доступна версия %1$s</string>
-    <string name="update_up_to_date_title">У вас последняя версия</string>
-    <string name="update_up_to_date_body">NOOR %1$s — последняя версия.</string>
-    <string name="update_mandatory_notice">Это обновление обязательно для дальнейшего использования NOOR.</string>
-    <string name="update_download_install">Скачать и установить</string>
-    <string name="update_retry_update">Повторить</string>
-    <string name="update_cancel">Отмена</string>
-    <string name="update_retry">Повторить</string>
-    <string name="update_downloading">Загрузка… %1$s из %2$s</string>
-    <string name="update_downloading_unknown">Загрузка… %1$s</string>
-    <string name="update_awaiting_confirmation">Подтвердите установку в окне Android.</string>
-    <string name="update_install_permission_title">Разрешить установку из NOOR</string>
-    <string name="update_install_permission_body">Android требуется разрешение на установку загруженного обновления.</string>
-    <string name="update_open_permission_settings">Открыть настройки</string>
-    <string name="update_error_title">Не удалось завершить обновление</string>
-    <string name="update_error_network_title">Не удаётся связаться с GitHub</string>
-    <string name="update_error_network_body">Проверьте подключение и повторите попытку. Решение об обновлении не принималось.</string>
-    <string name="update_error_offline_mandatory">Нет подключения. Обязательное обновление было подтверждено ранее и по-прежнему требуется.</string>
-    <string name="update_error_metadata_title">Сведения о выпуске неполные</string>
-    <string name="update_error_metadata_body">В опубликованном выпуске нет корректных метаданных обновления, поэтому он не предложен. %1$s</string>
-    <string name="update_error_no_release_title">Нет опубликованного выпуска</string>
-    <string name="update_error_no_release_body">Опубликованный выпуск NOOR не найден.</string>
-    <string name="update_error_http_title">Неожиданный ответ GitHub</string>
-    <string name="update_error_http_body">GitHub вернул код %1$d. Повторите попытку позже.</string>
-    <string name="update_error_rate_limit_title">Запросы временно ограничены</string>
-    <string name="update_error_rate_limit_body">GitHub временно ограничивает запросы. Повторите попытку чуть позже.</string>
-    <string name="update_error_download">Загрузка не удалась. Можно безопасно повторить.</string>
-    <string name="update_error_checksum">Загруженный файл не совпал с опубликованной контрольной суммой и был удалён.</string>
-    <string name="update_error_package">Загруженный файл не является пакетом NOOR.</string>
-    <string name="update_error_downgrade">Этот файл понизил бы версию NOOR, поэтому отклонён.</string>
-    <string name="update_error_signature">Загруженный файл не подписан ключом NOOR. Установка заблокирована.</string>
-    <string name="update_error_install">Android не смог установить обновление.</string>
-    <string name="update_error_install_detail">Android не смог установить обновление: %1$s</string>
-    <string name="update_mandatory_screen_title">Требуется обновление</string>
-    <string name="update_mandatory_screen_body">Установленная версия NOOR больше не поддерживается. Установите версию %1$s, чтобы продолжить.</string>
-    <string name="update_mandatory_why">Это обновление содержит обязательные изменения, его нельзя пропустить.</string>
-    <string name="update_mandatory_required_version">Требуемый номер сборки: %1$d</string>
-    <string name="update_mandatory_footer">Приложение разблокируется автоматически после установки требуемой версии.</string>
+
+    <string name="qibla_aligned">Вы обращены к Кибле</string>
+    <string name="athkar_repeat_action">Повторить</string>
+    <string name="notification_adhan_by_prayer">Азан по намазам</string>
+    <string name="notification_adhan_by_prayer_hint">Включайте или отключайте азан для каждого намаза.</string>
 </resources>

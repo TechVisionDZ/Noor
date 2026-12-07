@@ -3,14 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Update checks need to know whether a network is available; this is a
-         normal permission and is not prompted. -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- GitHub-distributed updates are installed through Android's own
-         PackageInstaller. Android still requires the user to grant "install
-         unknown apps" for NOOR and to confirm each installation; this
-         permission does not allow silent installs. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Alarm-like core feature: prayer alerts must fire at the exact minute.
@@ -54,11 +46,6 @@
 
         <receiver
             android:name=".services.PrayerAlarmReceiver"
-            android:exported="false" />
-
-        <!-- Receives the PackageInstaller session result for in-app updates. -->
-        <receiver
-            android:name=".update.UpdateInstallReceiver"
             android:exported="false" />
 
         <receiver

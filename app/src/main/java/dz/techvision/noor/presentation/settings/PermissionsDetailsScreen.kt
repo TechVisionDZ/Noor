@@ -6,21 +6,19 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Warning
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
 import androidx.lifecycle.Lifecycle
@@ -39,8 +37,17 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dz.techvision.noor.R
 import dz.techvision.noor.services.PrayerAlarmScheduler
-import dz.techvision.noor.ui.theme.NoorDimens
-import dz.techvision.noor.ui.fluent.*
+import dz.techvision.noor.ui.design.GlassPane
+import dz.techvision.noor.ui.design.NoorAuroraBackground
+import dz.techvision.noor.ui.design.NoorDesign
+import dz.techvision.noor.ui.design.NoorIcon
+import dz.techvision.noor.ui.design.NoorIcons
+import dz.techvision.noor.ui.design.NoorPrimaryButton
+import dz.techvision.noor.ui.design.NoorSecondaryButton
+import dz.techvision.noor.ui.design.NoorSpacing
+import dz.techvision.noor.ui.design.NoorText
+import dz.techvision.noor.ui.design.NoorTopBar
+
 @Composable
 fun PermissionsDetailsScreen(
     onBack: () -> Unit,
@@ -57,9 +64,7 @@ fun PermissionsDetailsScreen(
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val hasLocation = remember(permissionStateTrigger) {
@@ -67,10 +72,10 @@ fun PermissionsDetailsScreen(
             context,
             Manifest.permission.ACCESS_FINE_LOCATION,
         ) == PermissionChecker.PERMISSION_GRANTED ||
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                ) == PermissionChecker.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+            ) == PermissionChecker.PERMISSION_GRANTED
     }
 
     val hasNotification = remember(permissionStateTrigger) {
@@ -86,15 +91,11 @@ fun PermissionsDetailsScreen(
 
     val locationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
-    ) {
-        permissionStateTrigger++
-    }
+    ) { permissionStateTrigger++ }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-    ) {
-        permissionStateTrigger++
-    }
+    ) { permissionStateTrigger++ }
 
     val openAppSettings = {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -103,72 +104,65 @@ fun PermissionsDetailsScreen(
         context.startActivity(intent)
     }
 
-    FluentScaffold(
-        modifier = modifier,
-        topBar = {
-            FluentTopBar(
-                title = { FluentText(stringResource(R.string.settings_permissions_menu_title)) },
-                navigationIcon = {
-                    FluentIconButton(onClick = onBack) {
-                        FluentIcon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
+    Box(modifier.fillMaxSize()) {
+        NoorAuroraBackground()
+        Column(Modifier.fillMaxSize()) {
+            NoorTopBar(
+                title = stringResource(R.string.settings_permissions_menu_title),
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = NoorSpacing.screenPadding)
+                    .padding(bottom = NoorSpacing.xxl),
+                verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+            ) {
+                PermissionPane(
+                    title = stringResource(R.string.perm_location_title),
+                    description = stringResource(R.string.perm_location_desc),
+                    isGranted = hasLocation,
+                    onRequest = {
+                        locationLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                            ),
                         )
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(NoorDimens.Md),
-            verticalArrangement = Arrangement.spacedBy(NoorDimens.Md),
-        ) {
-            PermissionCard(
-                title = stringResource(R.string.perm_location_title),
-                description = stringResource(R.string.perm_location_desc),
-                isGranted = hasLocation,
-                onRequest = {
-                    locationLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION,
-                        ),
-                    )
-                },
-                onOpenSettings = openAppSettings,
-            )
-
-            PermissionCard(
-                title = stringResource(R.string.perm_notifications_title),
-                description = stringResource(R.string.perm_notifications_desc),
-                isGranted = hasNotification,
-                onRequest = {
-                    notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                },
-                onOpenSettings = openAppSettings,
-            )
-
-            PermissionCard(
-                title = stringResource(R.string.notification_exact_alarm_title),
-                description = stringResource(R.string.notification_exact_alarm_summary),
-                isGranted = hasExactAlarms,
-                onRequest = {
-                    runCatching {
-                        context.startActivity(PrayerAlarmScheduler.exactAlarmSettingsIntent(context))
-                    }.onFailure { openAppSettings() }
-                },
-                onOpenSettings = openAppSettings,
-            )
+                    },
+                    onOpenSettings = openAppSettings,
+                )
+                PermissionPane(
+                    title = stringResource(R.string.perm_notifications_title),
+                    description = stringResource(R.string.perm_notifications_desc),
+                    isGranted = hasNotification,
+                    onRequest = {
+                        notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                    onOpenSettings = openAppSettings,
+                )
+                PermissionPane(
+                    title = stringResource(R.string.notification_exact_alarm_title),
+                    description = stringResource(R.string.notification_exact_alarm_summary),
+                    isGranted = hasExactAlarms,
+                    onRequest = {
+                        runCatching {
+                            context.startActivity(
+                                PrayerAlarmScheduler.exactAlarmSettingsIntent(context),
+                            )
+                        }.onFailure { openAppSettings() }
+                    },
+                    onOpenSettings = openAppSettings,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun PermissionCard(
+private fun PermissionPane(
     title: String,
     description: String,
     isGranted: Boolean,
@@ -176,68 +170,77 @@ private fun PermissionCard(
     onOpenSettings: () -> Unit,
     showActions: Boolean = true,
 ) {
-    FluentCard(
-        modifier = Modifier.fillMaxWidth(),
-        colors = FluentCardDefaults.cardColors(
-            containerColor = FluentTheme.colors.surfaceVariant.copy(alpha = 0.5f),
-        ),
-    ) {
+    val colors = NoorDesign.colors
+    GlassPane(modifier = Modifier.fillMaxWidth(), elevated = false) {
         Column(
-            modifier = Modifier.padding(NoorDimens.Md),
-            verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
+            Modifier.padding(NoorSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                FluentText(
-                    text = title,
-                    style = FluentTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = FluentTheme.colors.onSurface,
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    FluentIcon(
-                        imageVector = if (isGranted) Icons.Rounded.CheckCircle else Icons.Rounded.Warning,
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .background(
+                            if (isGranted) colors.primarySoft else colors.accentSoft,
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    NoorIcon(
+                        icon = if (isGranted) NoorIcons.Check else NoorIcons.Alert,
                         contentDescription = null,
-                        tint = if (isGranted) FluentTheme.colors.primary else FluentTheme.colors.error,
-                        modifier = Modifier.padding(end = NoorDimens.Xs),
-                    )
-                    FluentText(
-                        text = if (isGranted) stringResource(R.string.permission_status_granted) else stringResource(R.string.permission_status_denied),
-                        style = FluentTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = if (isGranted) FluentTheme.colors.primary else FluentTheme.colors.error,
+                        tint = if (isGranted) colors.onPrimarySoft else colors.onAccentSoft,
+                        size = 16.dp,
                     )
                 }
+                NoorText(
+                    text = title,
+                    style = NoorDesign.type.headline,
+                    color = colors.textPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                NoorText(
+                    text = stringResource(
+                        if (isGranted) {
+                            R.string.permission_status_granted
+                        } else {
+                            R.string.permission_status_denied
+                        },
+                    ),
+                    style = NoorDesign.type.caption,
+                    color = if (isGranted) colors.primary else colors.danger,
+                )
             }
 
-            FluentText(
+            NoorText(
                 text = description,
-                style = FluentTheme.typography.bodyMedium,
-                color = FluentTheme.colors.onSurfaceVariant,
+                style = NoorDesign.type.subheadline,
+                color = colors.textSecondary,
             )
 
             if (showActions) {
-                Spacer(Modifier.height(NoorDimens.Xs))
+                Spacer(Modifier.size(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
+                    horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
                 ) {
                     if (!isGranted) {
-                        FluentButton(
-                            onClick = onRequest,
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            FluentText(stringResource(R.string.permission_action_request))
+                        Box(Modifier.weight(1f)) {
+                            NoorPrimaryButton(
+                                text = stringResource(R.string.permission_action_request),
+                                onClick = onRequest,
+                            )
                         }
                     }
-                    FluentOutlinedButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        FluentText(stringResource(R.string.permission_action_settings))
+                    Box(Modifier.weight(1f)) {
+                        NoorSecondaryButton(
+                            text = stringResource(R.string.permission_action_settings),
+                            onClick = onOpenSettings,
+                        )
                     }
                 }
             }

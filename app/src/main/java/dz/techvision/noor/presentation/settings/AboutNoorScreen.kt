@@ -1,6 +1,8 @@
 package dz.techvision.noor.presentation.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,133 +10,121 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Info
-
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dz.techvision.noor.R
-import dz.techvision.noor.ui.theme.NoorDimens
-import dz.techvision.noor.ui.fluent.*
+import dz.techvision.noor.ui.design.GlassPane
+import dz.techvision.noor.ui.design.NoorAuroraBackground
+import dz.techvision.noor.ui.design.NoorDesign
+import dz.techvision.noor.ui.design.NoorFullLogo
+import dz.techvision.noor.ui.design.NoorSpacing
+import dz.techvision.noor.ui.design.NoorText
+import dz.techvision.noor.ui.design.NoorTopBar
+import dz.techvision.noor.ui.design.OrnamentalRule
+
 @Composable
 fun AboutNoorScreen(
     versionName: String?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FluentScaffold(
-        modifier = modifier,
-        topBar = {
-            FluentTopBar(
-                title = { FluentText(stringResource(R.string.settings_about_title)) },
-                navigationIcon = {
-                    FluentIconButton(onClick = onBack) {
-                        FluentIcon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
+    val colors = NoorDesign.colors
+    Box(modifier.fillMaxSize()) {
+        NoorAuroraBackground()
+        Column(Modifier.fillMaxSize()) {
+            NoorTopBar(
+                title = stringResource(R.string.settings_about_title),
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = NoorSpacing.screenPadding)
+                    .padding(bottom = NoorSpacing.xxl),
+                verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.size(NoorSpacing.sm))
+                NoorFullLogo(markSize = 92.dp)
+
+                if (versionName != null) {
+                    Box(
+                        Modifier
+                            .background(colors.primarySoft, CircleShape)
+                            .padding(horizontal = 12.dp, vertical = 5.dp),
+                    ) {
+                        NoorText(
+                            text = "${stringResource(R.string.settings_version_title)} $versionName",
+                            style = NoorDesign.type.caption,
+                            color = colors.onPrimarySoft,
                         )
                     }
-                },
-            )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(NoorDimens.Md),
-            verticalArrangement = Arrangement.spacedBy(NoorDimens.Md),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(Modifier.size(NoorDimens.Sm))
-            FluentIcon(
-                imageVector = Icons.Rounded.Info,
-                contentDescription = null,
-                modifier = Modifier.size(72.dp),
-                tint = FluentTheme.colors.primary,
-            )
-            FluentText(
-                text = stringResource(R.string.app_name),
-                style = FluentTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = FluentTheme.colors.onSurface,
-            )
-            if (versionName != null) {
-                FluentText(
-                    text = "${stringResource(R.string.settings_version_title)} $versionName",
-                    style = FluentTheme.typography.titleMedium,
-                    color = FluentTheme.colors.primary,
+                }
+
+                OrnamentalRule(
+                    Modifier
+                        .fillMaxWidth(0.6f)
+                        .size(width = 160.dp, height = 20.dp),
+                )
+
+                GlassPane(modifier = Modifier.fillMaxWidth(), elevated = false) {
+                    Column(
+                        Modifier.padding(NoorSpacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        NoorText(
+                            text = stringResource(R.string.settings_about_body),
+                            style = NoorDesign.type.body,
+                            color = colors.textSecondary,
+                        )
+                    }
+                }
+
+                GlassPane(modifier = Modifier.fillMaxWidth(), tint = colors.primarySoft.copy(alpha = 0.7f), elevated = false) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(NoorSpacing.md),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        NoorText(
+                            text = stringResource(R.string.developer_credit),
+                            style = NoorDesign.type.footnote,
+                            color = colors.onPrimarySoft,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+
+                Spacer(Modifier.size(NoorSpacing.xs))
+
+                NoorText(
+                    text = stringResource(R.string.quran_source_attribution),
+                    style = NoorDesign.type.caption,
+                    color = colors.textTertiary,
+                    textAlign = TextAlign.Center,
+                )
+                NoorText(
+                    text = stringResource(R.string.quran_audio_attribution),
+                    style = NoorDesign.type.caption,
+                    color = colors.textTertiary,
+                    textAlign = TextAlign.Center,
+                )
+                NoorText(
+                    text = stringResource(R.string.adhan_audio_attribution),
+                    style = NoorDesign.type.caption,
+                    color = colors.textTertiary,
+                    textAlign = TextAlign.Center,
                 )
             }
-
-            Spacer(Modifier.size(NoorDimens.Sm))
-
-            FluentCard(
-                modifier = Modifier.fillMaxWidth(),
-                colors = FluentCardDefaults.cardColors(
-                    containerColor = FluentTheme.colors.surfaceVariant.copy(alpha = 0.5f),
-                ),
-            ) {
-                Column(
-                    modifier = Modifier.padding(NoorDimens.Md),
-                    verticalArrangement = Arrangement.spacedBy(NoorDimens.Sm),
-                ) {
-                    FluentText(
-                        text = stringResource(R.string.settings_about_body),
-                        style = FluentTheme.typography.bodyLarge,
-                        color = FluentTheme.colors.onSurfaceVariant,
-                    )
-                }
-            }
-
-            FluentCard(
-                modifier = Modifier.fillMaxWidth(),
-                colors = FluentCardDefaults.cardColors(
-                    containerColor = FluentTheme.colors.primaryContainer.copy(alpha = 0.3f),
-                ),
-            ) {
-                Column(
-                    modifier = Modifier.padding(NoorDimens.Md),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    FluentText(
-                        text = stringResource(R.string.developer_credit),
-                        style = FluentTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = FluentTheme.colors.primary,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-
-            Spacer(Modifier.size(NoorDimens.Md))
-
-            FluentText(
-                text = stringResource(R.string.quran_source_attribution),
-                style = FluentTheme.typography.bodySmall,
-                color = FluentTheme.colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            FluentText(
-                text = stringResource(R.string.quran_audio_attribution),
-                style = FluentTheme.typography.bodySmall,
-                color = FluentTheme.colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            FluentText(
-                text = stringResource(R.string.adhan_audio_attribution),
-                style = FluentTheme.typography.bodySmall,
-                color = FluentTheme.colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }
