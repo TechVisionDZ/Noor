@@ -189,7 +189,7 @@ jobs:
           # Signer count + fingerprint via apksigner output
           apksigner = os.path.join(os.environ["ANDROID_SDK_ROOT"] if os.environ.get("ANDROID_SDK_ROOT") else os.environ["ANDROID_HOME"],
                                    "build-tools", os.environ["BUILD_TOOLS_VERSION"], "apksigner")
-          out = subprocess.check_output([apksigner, "verify", "--print-certs", apk], text=True, encoding="utf-8", errors="replace")
+          out = subprocess.check_output([apksigner, "verify", "--verbose", "--print-certs", apk], text=True, encoding="utf-8", errors="replace")
           count_m = re.search(r"Number of signers:\s*(\d+)", out)
           if not count_m or int(count_m.group(1)) != 1:
               count = count_m.group(1) if count_m else "unknown"
