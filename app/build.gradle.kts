@@ -15,11 +15,11 @@ plugins {
  * keystore and no password is committed to this repository; see RELEASE.md for
  * the external setup a release owner has to perform once.
  *
- * When no credentials are configured the release build still succeeds and simply
- * produces an unsigned artifact, which keeps `assembleRelease` usable for
- * anyone who clones the repository. Supplying only part of the set, or pointing
- * at a keystore that is not there, is treated as a misconfiguration and fails
- * the build rather than silently emitting an unsigned release.
+ * Release builds fail closed when signing credentials are absent. Unsigned
+ * release artifacts are allowed only for explicit non-production testing with
+ * `-PallowUnsignedRelease=true`. Supplying only part of the set, or pointing at
+ * a keystore that is not there, is treated as a misconfiguration and fails the
+ * build rather than silently emitting an unsigned release.
  */
 val untrackedLocalProperties = Properties().apply {
     val file = rootProject.file("local.properties")
@@ -49,9 +49,16 @@ if (releaseSecrets.any { (_, value) -> value != null } && !hasReleaseSigning) {
     val missing = releaseSecrets.filter { (_, value) -> value == null }.map { (name, _) -> name }
     throw GradleException(
         "Release signing is partially configured. Missing: ${missing.joinToString()}. " +
-            "Configure all four, or none of them to build unsigned. See RELEASE.md.",
+            "Configure all four signing inputs for a signed release, or none of them with " +
+            "-PallowUnsignedRelease=true for an explicit unsigned non-production build. See RELEASE.md.",
     )
 }
+
+val allowUnsignedReleaseValue = providers.gradleProperty("allowUnsignedRelease").orNull
+if (allowUnsignedReleaseValue != null && allowUnsignedReleaseValue != "true") {
+    throw GradleException("Only -PallowUnsignedRelease=true is supported for unsigned release builds.")
+}
+val allowUnsignedRelease = allowUnsignedReleaseValue == "true"
 
 android {
     namespace = "dz.techvision.noor"
@@ -88,8 +95,8 @@ android {
 
     buildTypes {
         release {
-            // Null when no credentials are configured, which keeps the release
-            // build working and yields an unsigned artifact.
+            // Production release builds require signing. Unsigned release artifacts
+            // are allowed only when -PallowUnsignedRelease=true is passed explicitly.
             signingConfig = signingConfigs.findByName("release")
 
             isMinifyEnabled = true
@@ -138,6 +145,24 @@ android {
         // lintVitalRelease already runs as part of assembleRelease; being
         // explicit keeps that guarantee visible.
         checkReleaseBuilds = true
+    }
+}
+
+val releaseArtifactTaskNames = setOf(
+    "assembleRelease",
+    "bundleRelease",
+    "packageRelease",
+    "signReleaseBundle",
+)
+
+gradle.taskGraph.whenReady {
+    val requestsReleaseArtifact = allTasks.any { task -> task.name in releaseArtifactTaskNames }
+    if (requestsReleaseArtifact && !hasReleaseSigning && !allowUnsignedRelease) {
+        throw GradleException(
+            "Release signing is not configured. Production release artifacts require all four " +
+                "signing inputs. For an explicit unsigned non-production build, pass " +
+                "-PallowUnsignedRelease=true. See RELEASE.md.",
+        )
     }
 }
 

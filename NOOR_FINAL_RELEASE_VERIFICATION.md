@@ -4,9 +4,14 @@
 - **Repository**: TechVisionDZ/Noor
 - **Application**: Noor (نور)
 - **Package Name**: dz.techvision.noor
-- **Version**: v1.5.0 (versionCode 16)
-- **Verification Date**: February 2026
-- **Final Release Verdict**: **READY FOR RELEASE CANDIDATE**
+- **Version Covered**: v1.5.0 (versionCode 16) — historical record
+- **Verification Date**: February 2026 (historical)
+- **Document Status**: **HISTORICAL LOCAL COMPLIANCE REPORT — NOT PRODUCTION SIGNING PROOF**
+
+> This document records a historical v1.5.0 local compliance assessment. It
+> does not verify GitHub Actions production signing, the production upload
+> certificate, a signed v1.5.1 artifact, or Google Play Console configuration.
+> Local unsigned AAB files must not be uploaded as production artifacts.
 
 ---
 
@@ -104,18 +109,22 @@ Execution of unit and test suites via Gradle wrapper:
 
 ## 6. Remaining Publication Blockers
 
-- **Status**: **ZERO CRITICAL BLOCKERS**.
+- **Historical local compliance result**: zero critical policy or data-flow blockers identified for the v1.5.0 review scope.
 - Manual Play Console requirements remaining:
   1. Complete Store Listing (graphics, screenshots, descriptions).
   2. Provide valid Privacy Policy URL.
   3. Complete Data Safety form matching the declarations above.
   4. Complete Content Rating questionnaire (Everyone).
-  5. Upload production AAB (`./gradlew :app:bundleRelease`).
+  5. Upload the CI-signed AAB produced and verified by the GitHub Actions release workflow. Do not upload a local unsigned AAB.
+- Current release signing blockers for v1.5.1:
+  1. Run a real GitHub Actions release workflow with the existing secrets.
+  2. Verify the actual APK/AAB signer fingerprint against `6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d`.
+  3. Confirm the Google Play upload certificate and record the separate Play App Signing certificate from Play Console.
 
 ---
 
-## 7. Final Release Verdict
+## 7. Historical Release Verdict
 
-### 🟢 READY FOR RELEASE CANDIDATE
+### Historical local compliance assessment only (v1.5.0)
 
-*Disclaimer: A successful local verification and test pass confirms technical compliance and build health, but does not guarantee Google Play Store approval, which is determined by Google Play review teams.*
+*Disclaimer: This historical local review covers technical compliance and build health for v1.5.0. It is not evidence of production signing, v1.5.1 release readiness, or Google Play approval. See `NOOR_GOOGLE_PLAY_RELEASE_CANDIDATE.md` and `RELEASE.md` for current status and steps.*

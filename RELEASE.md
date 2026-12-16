@@ -1,129 +1,267 @@
-﻿# Release Guide
+# Release Guide
 
-## Building
+## Signing Architecture
 
-```bash
-./gradlew :app:assembleRelease   # APK (app-release.apk)
-./gradlew :app:bundleRelease     # AAB for distribution
-```
+GitHub Actions is the only approved production signing environment for NOOR.
+Production APK and AAB signing happens only inside `.github/workflows/release.yml`
+with the existing GitHub Actions Secrets. Local production signing is not
+required and must not be used for release artifacts.
 
-Both apply R8 with code shrinking and resource shrinking. Lint is a hard gate (`abortOnError = true`).
+The workflow uses these four existing secrets. Names are listed here; values are
+never committed, printed, or uploaded:
 
-## Signing
-
-No keystore, key password, or store password is committed to this repository. Supply the four values below, either as environment variables or in the untracked `local.properties` at the repository root:
-
-| Name | Meaning |
+| Secret | Purpose |
 | --- | --- |
-| `NOOR_RELEASE_STORE_FILE` | **Locally:** path to the keystore file (absolute, or relative to the repository root). **In GitHub Actions:** the *same name* is a repository secret holding the **Base64-encoded keystore**, not a filesystem path. |
+| `NOOR_RELEASE_STORE_FILE` | Base64-encoded release keystore. |
 | `NOOR_RELEASE_STORE_PASSWORD` | Keystore password. |
-| `NOOR_RELEASE_KEY_ALIAS` | Key alias inside the keystore. |
+| `NOOR_RELEASE_KEY_ALIAS` | Key alias in the keystore. |
 | `NOOR_RELEASE_KEY_PASSWORD` | Key password for that alias. |
 
-The signing block in `app/build.gradle.kts` is unchanged: it reads
-`NOOR_RELEASE_STORE_FILE` as a path and fails the build when only some of the
-four values are present.
+`GITHUB_TOKEN` is provided by GitHub Actions to create and publish the release.
+No other signing credential is used.
 
-### How GitHub Actions decodes the keystore
+### How GitHub Actions handles the keystore
 
-The workflow never stores a keystore file; it writes one into the runner's
-ephemeral workspace and deletes it with the runner:
+The release workflow does these steps:
+
+1. Checks that all four secret values are present and non-empty.
+2. Uses `set -euo pipefail` and `umask 077`.
+3. Decodes `NOOR_RELEASE_STORE_FILE` from Base64 into a temporary file under
+   `$RUNNER_TEMP`.
+4. Sets mode `600` on the temporary keystore.
+5. Validates the keystore, key alias, and key password with `keytool` through
+   `tools/release/verify_release.py validate-keystore`.
+6. Removes the temporary keystore with an `EXIT` trap.
+7. Builds the signed APK and AAB with Gradle.
+
+The workflow never prints a password or private key. The temporary keystore is
+deleted when the build step ends.
+
+## Local Builds
+
+Production release tasks fail closed. An `assembleRelease` or `bundleRelease`
+build must have all four signing inputs, or it must use an explicit unsigned
+opt-in for non-production testing:
 
 ```bash
-# NOOR_RELEASE_STORE_FILE holds Base64 of the .jks file
-echo "$NOOR_RELEASE_STORE_FILE" | base64 -d > release.keystore
-export NOOR_RELEASE_STORE_FILE="$(pwd)/release.keystore"
-./gradlew :app:assembleRelease :app:bundleRelease
+# Explicit unsigned CI/testing build only. Never upload these artifacts.
+./gradlew -PallowUnsignedRelease=true :app:assembleRelease :app:bundleRelease
 ```
 
-To produce that secret value once, from the machine that holds the original
-keystore (Git Bash):
+Without `-PallowUnsignedRelease=true`, a release artifact task fails when
+signing inputs are missing. A partial signing configuration always fails.
+Unsigned local artifacts must never be uploaded to Google Play or GitHub
+Releases and must never be described as production-signed.
 
-```bash
-base64 -w0 noor-release.jks          # paste the output as the secret value
-# macOS: base64 -i noor-release.jks | tr -d '\n'
-```
-
-The secret is written verbatim as the value of `NOOR_RELEASE_STORE_FILE`; the
-workflow decodes it again, so do not wrap it in quotes. The value is never
-printed, committed or uploaded — the ephemeral `release.keystore` lives only in
-the runner's workspace.
+`app/build.gradle.kts` still reads signing values from environment variables
+first and then from the untracked `local.properties` file for local testing.
+A valid local production keystore is not required for repository work or CI.
 
 ## Production Signing Certificate Fingerprint
 
-The production signing certificate SHA-256 fingerprint is:
+Expected production upload/release certificate SHA-256 fingerprint:
+
 `6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d`
 
-`release.yml` verifies it on every release build with
-`apksigner verify --print-certs` and fails the run on any other certificate. The
-identity must never change: a different key makes every existing installation
-unable to update.
+This is the expected certificate of the key that signs the APK and AAB in GitHub
+Actions before distribution. The release workflow compares the actual signer
+certificate of both artifacts against this value and fails on any mismatch.
 
-## Required GitHub Secrets
+The value in this document is a requirement, not proof of the secret contents.
+The actual production signing identity is confirmed only after a real GitHub
+Actions release run creates signed artifacts and the verifier reads their
+certificate fingerprints. Until that run passes, production signing is not
+verified.
 
-| Secret | Contents |
-| --- | --- |
-| `NOOR_RELEASE_STORE_FILE` | Base64-encoded keystore. |
-| `NOOR_RELEASE_STORE_PASSWORD` | Keystore password. |
-| `NOOR_RELEASE_KEY_ALIAS` | Key alias. |
-| `NOOR_RELEASE_KEY_PASSWORD` | Key password. |
+### Upload certificate versus Play App Signing certificate
 
-`GITHUB_TOKEN` is provided by Actions; no other credential is used.
+These are different certificates:
 
-## Versioning
+- **Upload certificate**: the certificate for the key in the existing GitHub
+  Actions signing secrets. It signs `app-release.aab` before upload to Google
+  Play and signs the GitHub Release APK. Its expected SHA-256 fingerprint is
+  `6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d`.
+- **Google Play App Signing certificate**: the certificate Google Play uses to
+  sign APKs delivered to users when Play App Signing is enabled. It is managed
+  by Google Play and is shown in Play Console. It is normally different from the
+  upload certificate. Read its SHA-256 fingerprint from Play Console; do not
+  assume it equals the upload certificate fingerprint.
+- **Android debug certificate**: the local development certificate. It is not a
+  production identity and must never be accepted or registered as a release
+  certificate. The verifier rejects the known debug fingerprint.
 
-`versionCode` and `versionName` live in the `defaultConfig` block of `app/build.gradle.kts`. Increment `versionCode` monotonically for every release. The tag must be `v<versionName>` (for example `v1.4.0`); the workflow refuses to publish a build whose APK version does not match its tag.
+The expected upload fingerprint belongs in the upload-key certificate details
+or upload-key registration for Google Play. Do not enter it as the Play App
+Signing certificate unless Google Play confirms that the same key is used for
+app signing. Record the Play App Signing certificate fingerprint separately
+from Play Console.
 
-## Application Updates
+### Compatibility with GitHub APK distribution
 
-NOOR updates itself from **GitHub Releases** using the public GitHub API. Each
-published release carries the signed APK (`app-release.apk`) plus a structured
-manifest (`noor-update.json`) that declares the version code, the minimum
-supported version code, the release notes and the APK's SHA-256 digest.
+NOOR also distributes APKs through GitHub Releases. Android accepts an update
+only when the new APK has the same package name and is signed with the same
+certificate as the installed app.
 
-Users open **Settings → Update App**; the app checks the manifest, compares
-integer version codes, verifies the downloaded APK and hands it to Android's own
-installer. Mandatory updates are enforced when the manifest's
-`minimumSupportedVersionCode` is above the installed build.
+If Google Play signs delivered APKs with a Play App Signing certificate that
+differs from `6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d`,
+then:
 
-The complete publishing contract, manifest schema, mandatory policy and test
-procedure are in **[UPDATE_SYSTEM.md](UPDATE_SYSTEM.md)**. Read it before
-publishing: a release without a valid manifest is intentionally not offered to
-users.
+- Users who installed the GitHub APK cannot update from the Google Play version.
+- Users who installed the Google Play version cannot update from the GitHub APK.
+- Both user groups need a separate installation path with a matching signature.
+
+Do not enable Play App Signing with a different app signing certificate or
+change the production signing identity without evaluating existing installations
+and future update compatibility. Preserve the existing production signing
+identity unless a documented technical decision requires a change.
+
+## Unified Release Verification
+
+`tools/release/verify_release.py` is the single verification implementation for
+release artifacts. It uses Android SDK and JDK tools instead of a custom ASN.1
+or PKCS#7 parser.
+
+For an APK it checks:
+
+- File exists, is non-empty, and passes ZIP integrity.
+- `apksigner verify --verbose --print-certs` passes.
+- Exactly one signer exists.
+- The signer certificate SHA-256 fingerprint matches the expected fingerprint.
+- `aapt dump badging` gives the expected package, versionName, and versionCode.
+- The file SHA-256 hash is recorded.
+
+For an AAB it checks:
+
+- File exists, is non-empty, and passes ZIP integrity.
+- `bundletool validate` passes.
+- `bundletool dump manifest` is parsed as XML and gives the expected package,
+  versionName, and versionCode.
+- `jarsigner -verify -verbose -certs` reports a valid signed JAR.
+- `keytool -printcert -jarfile` gives exactly one signer.
+- The signer certificate SHA-256 fingerprint matches the expected fingerprint.
+- The file SHA-256 hash is recorded.
+
+It also checks that APK and AAB metadata and signer fingerprints match each
+other. Optional `--expected-apk-sha256` and `--expected-aab-sha256` options check
+downloaded release assets against the hashes from the pre-upload verification.
+The tool fails closed when an artifact, signer, fingerprint, metadata value, or
+verification tool is missing or invalid.
+
+### Inspect the actual fingerprint
+
+```bash
+apksigner verify --print-certs app-release.apk
+keytool -printcert -jarfile app-release.aab
+jarsigner -verify -verbose -certs app-release.aab
+```
+
+### Verify downloaded GitHub Release assets
+
+Download the APK and AAB from the verified GitHub Release, then run the same
+verifier:
+
+```bash
+python3 tools/release/verify_release.py verify \
+  --apk /path/to/app-release.apk \
+  --aab /path/to/app-release.aab \
+  --expected-package dz.techvision.noor \
+  --expected-version-name 1.5.1 \
+  --expected-version-code 17 \
+  --expected-tag v1.5.1 \
+  --expected-fingerprint 6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d \
+  --build-tools-dir "$ANDROID_SDK_ROOT/build-tools/36.0.0" \
+  --bundletool-jar /path/to/bundletool-all-1.18.3.jar
+```
+
+The bundletool JAR is pinned to version `1.18.3` with SHA-256:
+
+`a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29`
+
+The Gradle wrapper is pinned to Gradle `9.6.0` with SHA-256:
+
+`bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01`
+
+## Verifier Tests
+
+The dedicated verifier tests use temporary test-only keystores and test-only
+artifacts. They never use production signing material.
+
+```bash
+python3 -m unittest discover -s tools/release -p "test_verify_release.py" -v
+```
+
+The tests need the Android build-tools, a JDK, bundletool `1.18.3`, and an
+unsigned base AAB at `app/build/outputs/bundle/release/app-release.aab` for
+signing test fixtures. Set `BUNDLETOOL_JAR` to a local bundletool JAR to avoid a
+download.
+
+## Versioning and Release Notes
+
+`versionCode` and `versionName` are in the `defaultConfig` block of
+`app/build.gradle.kts`. Increment `versionCode` for each release. The tag must be
+`v<versionName>` (for example `v1.5.1`). The workflow reads both values from
+`app/build.gradle.kts` and refuses to continue when the tag does not match
+`versionName`.
+
+Each release needs `release-notes/<tag>.md`, for example
+`release-notes/v1.5.1.md`. The workflow fails before creating a release when the
+note file is missing or empty.
+
+The old in-app GitHub update system, its `noor-update.json` manifest, and the
+`UPDATE_SYSTEM.md` contract were removed in v1.5.0. The release workflow
+uploads only `app-release.apk` and `app-release.aab`.
 
 ## Publishing a New Release
 
-Publishing is automated. Push a tag and the workflow does the rest.
+1. Update `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Add or update `release-notes/<tag>.md`.
+3. Commit the changes and push the tag, for example `v1.5.1`, from the approved
+   release commit.
+4. GitHub Actions runs the release workflow. The workflow:
+   - validates the tag and checks out that exact tag commit;
+   - checks that the tag matches the expected app version;
+   - runs `:app:testDebugUnitTest`;
+   - downloads and verifies pinned bundletool;
+   - checks all required secrets, decodes and validates the keystore, and builds
+     the signed APK and AAB;
+   - runs `verify_release.py` on the APK and AAB;
+   - creates a draft GitHub Release and uploads the APK and AAB;
+   - downloads both assets from the draft release;
+   - runs the same verifier on the downloaded assets and compares their SHA-256
+     hashes with the pre-upload hashes;
+   - publishes the release only after every check passes.
+5. Verify the published release assets again locally with the command above.
+6. Upload only the verified CI-signed AAB from the release to Google Play
+   Console. Never upload a local unsigned AAB.
 
-1. Increment `versionCode` and update `versionName` in `app/build.gradle.kts`.
-2. Commit `release-notes/<tag>.md` — the real release notes for this version.
-   They become both the GitHub release body and the manifest's `releaseNotes`.
-3. Optionally commit `release-notes/<tag>.policy` with
-   `minimumSupportedVersionCode=<n>` to make the update mandatory below that
-   build. Without the file the update is optional (`0`).
-4. Commit and push to `main`, then push the tag
-   (`git tag v1.4.0 && git push origin v1.4.0`).
-5. `.github/workflows/release.yml` then, in order: runs the unit tests, decodes
-   the keystore and builds the signed APK, verifies package identity and the
-   signing certificate, extracts `versionCode`/`versionName`, computes the
-   SHA-256 of the signed APK, generates `noor-update.json`, creates a **draft**
-   release, uploads `app-release.apk` and `noor-update.json`, downloads both back
-   and verifies them, and finally publishes the release (latest, not
-   pre-release).
-6. Install the previous build on a device signed with the same key and verify
-   the update flow end to end.
+## Google Play Console Steps
 
-Until the final step the release is a draft, so a failed or interrupted run
-never exposes a public release with missing or invalid metadata; the app also
-treats a draft as "no release". Re-running the workflow for the same tag reuses
-that draft rather than creating a second release.
+1. Open **Google Play Console > your app > Setup > App signing**.
+2. Confirm the upload key certificate SHA-256 is
+   `6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d`
+   after the GitHub Actions run produces a signed AAB. If Play Console shows a
+   different upload certificate, stop and correct the signing secrets or the
+   Play Console upload key registration before uploading.
+3. Record the **App signing certificate** SHA-256 shown by Play Console. This is
+   the Google-managed Play App Signing certificate. Do not confuse it with the
+   upload certificate.
+4. Before enabling Play App Signing or changing certificates, review the GitHub
+   APK update compatibility notes above.
+5. Create an internal test release and upload the verified CI-signed AAB from
+   the GitHub Release. Do not upload the local unsigned AAB.
+6. Complete Data Safety, Content Rating, and Store Listing items, then test with
+   internal testers before production rollout.
 
-Local tools that the workflow also uses, so both paths behave identically:
+## Current v1.5.1 Status
 
-```bash
-python3 tools/release/generate_manifest.py --help
-python3 tools/release/verify_release.py --help
-```
-
-Never publish a release whose APK was signed with a different key: no existing
-installation can update to it, and NOOR's verifier rejects it.
+- Locally implemented: unified verifier, verifier tests, fail-closed Gradle
+  signing, pinned workflow actions, Gradle wrapper checksum, release notes, and
+  updated release documentation.
+- Locally tested: verifier tests and Android unit tests. See the current release
+  candidate report for the observed results.
+- Not yet CI verified: no GitHub Actions release run has produced a signed
+  APK/AAB, so the production upload fingerprint is not yet verified.
+- Not yet verified in Google Play Console: Play App Signing is not configured or
+  checked by this repository.
+- The local AAB at `app/build/outputs/bundle/release/app-release.aab` is unsigned
+  and must not be uploaded.

@@ -7,18 +7,26 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to target (e.g. v1.5.0)'
-        required: false
-        default: ''
+        description: 'Release tag to target (for example v1.5.1)'
+        required: true
+        type: string
 
 concurrency:
-  group: release-${{ github.event.inputs.release_tag != '' && github.event.inputs.release_tag || github.ref_name }}
+  group: release-${{ github.event.inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
+
+permissions:
+  contents: read
 
 env:
   APK_ASSET_NAME: app-release.apk
+  AAB_ASSET_NAME: app-release.aab
   EXPECTED_PACKAGE: dz.techvision.noor
   EXPECTED_FINGERPRINT: 6c4e68e4f8a1bc982a09611886f0eda25893642e24f14fa77642ea1a6b3ef83d
+  BUILD_TOOLS_VERSION: '36.0.0'
+  BUNDLETOOL_VERSION: '1.18.3'
+  # Expected SHA-256 for bundletool-all-1.18.3.jar
+  EXPECTED_BUNDLETOOL_SHA256: 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
 
 jobs:
   release:
@@ -27,28 +35,108 @@ jobs:
       contents: write
 
     steps:
-      - name: Determine Release Tag
-        id: tag
+      - name: Validate Release Tag
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_RELEASE_TAG: ${{ github.event.inputs.release_tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.release_tag }}" ]; then
-            echo "RELEASE_TAG=${{ github.event.inputs.release_tag }}" >> $GITHUB_ENV
-            echo "CHECKOUT_REF=${{ github.event.inputs.release_tag }}" >> $GITHUB_ENV
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            RELEASE_TAG="$INPUT_RELEASE_TAG"
+            if [ -z "$RELEASE_TAG" ]; then
+              echo "Error: workflow_dispatch requires release_tag."
+              exit 1
+            fi
           else
-            echo "RELEASE_TAG=${{ github.ref_name }}" >> $GITHUB_ENV
-            echo "CHECKOUT_REF=${{ github.ref }}" >> $GITHUB_ENV
+            if [ "$REF_TYPE" != "tag" ]; then
+              echo "Error: release workflow must run from a tag."
+              exit 1
+            fi
+            RELEASE_TAG="$REF_NAME"
           fi
 
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+          if ! printf '%s' "$RELEASE_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Error: invalid release tag '$RELEASE_TAG'. Expected a format such as v1.5.1."
+            exit 1
+          fi
+
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+
+      - name: Checkout Release Tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ env.CHECKOUT_REF }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify Tag Commit
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          set -euo pipefail
+          TAG_COMMIT="$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
+          HEAD_COMMIT="$(git rev-parse HEAD)"
+          if [ "$TAG_COMMIT" != "$HEAD_COMMIT" ]; then
+            echo "Error: checked-out commit does not match tag $RELEASE_TAG."
+            exit 1
+          fi
+          echo "Verified checkout at tag $RELEASE_TAG ($HEAD_COMMIT)."
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: 'temurin'
           java-version: '21'
           cache: 'gradle'
+
+      - name: Resolve Expected Release Version
+        id: version
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+          import sys
+
+          gradle_file = pathlib.Path("app/build.gradle.kts")
+          text = gradle_file.read_text(encoding="utf-8")
+          name_match = re.search(r'^\s*versionName\s*=\s*"([^"]+)"\s*$', text, re.MULTILINE)
+          code_match = re.search(r'^\s*versionCode\s*=\s*(\d+)\s*$', text, re.MULTILINE)
+          if not name_match or not code_match:
+              print("Error: could not read versionName/versionCode from app/build.gradle.kts.", file=sys.stderr)
+              sys.exit(1)
+          version_name = name_match.group(1)
+          version_code = code_match.group(1)
+          release_tag = os.environ.get("RELEASE_TAG", "")
+          expected_tag = f"v{version_name}"
+          if release_tag != expected_tag:
+              print(f"Error: tag '{release_tag}' does not match app version {expected_tag}.", file=sys.stderr)
+              sys.exit(1)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as handle:
+              handle.write(f"EXPECTED_VERSION_NAME={version_name}\n")
+              handle.write(f"EXPECTED_VERSION_CODE={version_code}\n")
+          print(f"Release tag matches app version {expected_tag} (versionCode {version_code}).")
+          PY
+
+      - name: Check Release Notes
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          set -euo pipefail
+          NOTES="release-notes/$RELEASE_TAG.md"
+          if [ ! -s "$NOTES" ]; then
+            echo "Error: release notes file is missing or empty: $NOTES"
+            exit 1
+          fi
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -56,131 +144,124 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew :app:testDebugUnitTest
 
-      - name: Validate Signing Secrets and Build Signed Release
+      - name: Download and Verify Pinned Bundletool
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+          BUNDLETOOL_URL="https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+          curl -sSfL -o "$BUNDLETOOL_JAR" "$BUNDLETOOL_URL"
+          ACTUAL_SHA256="$(sha256sum "$BUNDLETOOL_JAR" | awk '{print $1}')"
+          if [ "$ACTUAL_SHA256" != "$EXPECTED_BUNDLETOOL_SHA256" ]; then
+            echo "Error: bundletool checksum mismatch. Expected $EXPECTED_BUNDLETOOL_SHA256, got $ACTUAL_SHA256."
+            exit 1
+          fi
+          ACTUAL_VERSION="$(java -jar "$BUNDLETOOL_JAR" version)"
+          if [ "$ACTUAL_VERSION" != "$BUNDLETOOL_VERSION" ]; then
+            echo "Error: bundletool version mismatch. Expected $BUNDLETOOL_VERSION, got $ACTUAL_VERSION."
+            exit 1
+          fi
+          echo "BUNDLETOOL_JAR=$BUNDLETOOL_JAR" >> "$GITHUB_ENV"
+
+      - name: Validate Signing Inputs, Decode Keystore, and Build Signed Release
+        shell: bash
         env:
           NOOR_RELEASE_STORE_FILE: ${{ secrets.NOOR_RELEASE_STORE_FILE }}
           NOOR_RELEASE_STORE_PASSWORD: ${{ secrets.NOOR_RELEASE_STORE_PASSWORD }}
           NOOR_RELEASE_KEY_ALIAS: ${{ secrets.NOOR_RELEASE_KEY_ALIAS }}
           NOOR_RELEASE_KEY_PASSWORD: ${{ secrets.NOOR_RELEASE_KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ runner.temp }}/noor-release.keystore
         run: |
-          MISSING_SECRETS=""
-          if [ -z "$NOOR_RELEASE_STORE_FILE" ]; then MISSING_SECRETS="$MISSING_SECRETS NOOR_RELEASE_STORE_FILE"; fi
-          if [ -z "$NOOR_RELEASE_STORE_PASSWORD" ]; then MISSING_SECRETS="$MISSING_SECRETS NOOR_RELEASE_STORE_PASSWORD"; fi
-          if [ -z "$NOOR_RELEASE_KEY_ALIAS" ]; then MISSING_SECRETS="$MISSING_SECRETS NOOR_RELEASE_KEY_ALIAS"; fi
-          if [ -z "$NOOR_RELEASE_KEY_PASSWORD" ]; then MISSING_SECRETS="$MISSING_SECRETS NOOR_RELEASE_KEY_PASSWORD"; fi
+          set -euo pipefail
+          umask 077
 
+          MISSING_SECRETS=""
+          for NAME in NOOR_RELEASE_STORE_FILE NOOR_RELEASE_STORE_PASSWORD NOOR_RELEASE_KEY_ALIAS NOOR_RELEASE_KEY_PASSWORD; do
+            if [ -z "${!NAME:-}" ]; then
+              MISSING_SECRETS="$MISSING_SECRETS $NAME"
+            fi
+          done
           if [ -n "$MISSING_SECRETS" ]; then
-            echo "Error: Missing required release signing secrets:$MISSING_SECRETS"
+            echo "Error: missing required release signing secrets:$MISSING_SECRETS"
             exit 1
           fi
 
-          echo "$NOOR_RELEASE_STORE_FILE" | base64 -d > release.keystore
-          export NOOR_RELEASE_STORE_FILE="$(pwd)/release.keystore"
+          cleanup() {
+            rm -f "$KEYSTORE_PATH"
+          }
+          trap cleanup EXIT
+
+          rm -f "$KEYSTORE_PATH"
+          if ! printf '%s' "$NOOR_RELEASE_STORE_FILE" | base64 --decode > "$KEYSTORE_PATH" 2>/dev/null; then
+            echo "Error: NOOR_RELEASE_STORE_FILE is not valid Base64."
+            exit 1
+          fi
+          if [ ! -s "$KEYSTORE_PATH" ]; then
+            echo "Error: decoded release keystore is empty."
+            exit 1
+          fi
+          chmod 600 "$KEYSTORE_PATH"
+
+          python3 tools/release/verify_release.py validate-keystore \
+            --keystore "$KEYSTORE_PATH" \
+            --alias "$NOOR_RELEASE_KEY_ALIAS" \
+            --store-password-env NOOR_RELEASE_STORE_PASSWORD \
+            --key-password-env NOOR_RELEASE_KEY_PASSWORD
+
+          export NOOR_RELEASE_STORE_FILE="$KEYSTORE_PATH"
           ./gradlew :app:assembleRelease :app:bundleRelease
 
-      - name: Verify APK Signature and Metadata
-        id: metadata
+      - name: Verify APK and AAB with Unified Verifier
+        id: verify_before
+        shell: bash
         env:
-          EXPECTED_FINGERPRINT: ${{ env.EXPECTED_FINGERPRINT }}
-          EXPECTED_PACKAGE: ${{ env.EXPECTED_PACKAGE }}
-          APK_PATH: app/build/outputs/apk/release/app-release.apk
           RELEASE_TAG: ${{ env.RELEASE_TAG }}
+          EXPECTED_VERSION_NAME: ${{ env.EXPECTED_VERSION_NAME }}
+          EXPECTED_VERSION_CODE: ${{ env.EXPECTED_VERSION_CODE }}
+          APK_PATH: app/build/outputs/apk/release/app-release.apk
+          AAB_PATH: app/build/outputs/bundle/release/app-release.aab
         run: |
-          if [ ! -f "$APK_PATH" ]; then
-            echo "Error: Release APK not found at $APK_PATH"
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [ -z "$SDK_ROOT" ]; then
+            echo "Error: Android SDK root is not set by the runner."
             exit 1
           fi
-
-          BUILD_TOOLS_DIR=$(find $ANDROID_SDK_ROOT/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
-          AAPT="$BUILD_TOOLS_DIR/aapt"
+          BUILD_TOOLS_DIR="$SDK_ROOT/build-tools/$BUILD_TOOLS_VERSION"
+          if [ ! -d "$BUILD_TOOLS_DIR" ]; then
+            echo "Error: Android build-tools $BUILD_TOOLS_VERSION not found at $BUILD_TOOLS_DIR."
+            exit 1
+          fi
           APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
-
-          if [ ! -x "$AAPT" ] || [ ! -x "$APKSIGNER" ]; then
-            echo "Error: Android build-tools aapt or apksigner not found."
+          AAPT="$BUILD_TOOLS_DIR/aapt"
+          if [ ! -x "$APKSIGNER" ] || [ ! -x "$AAPT" ]; then
+            echo "Error: apksigner or aapt is missing from $BUILD_TOOLS_DIR."
+            exit 1
+          fi
+          if [ ! -s "$APK_PATH" ] || [ ! -s "$AAB_PATH" ]; then
+            echo "Error: signed release artifacts not found at $APK_PATH or $AAB_PATH."
             exit 1
           fi
 
-          python3 -c "
-          import subprocess, re, sys, hashlib, os
+          python3 tools/release/verify_release.py verify \
+            --apk "$APK_PATH" \
+            --aab "$AAB_PATH" \
+            --expected-package "$EXPECTED_PACKAGE" \
+            --expected-version-name "$EXPECTED_VERSION_NAME" \
+            --expected-version-code "$EXPECTED_VERSION_CODE" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-fingerprint "$EXPECTED_FINGERPRINT" \
+            --apksigner "$APKSIGNER" \
+            --aapt "$AAPT" \
+            --bundletool-jar "$BUNDLETOOL_JAR" \
+            --json-out "$RUNNER_TEMP/verify-before.json" \
+            --github-output "$GITHUB_OUTPUT"
 
-          apk_path = os.environ['APK_PATH']
-          expected_pkg = os.environ['EXPECTED_PACKAGE']
-          expected_fingerprint = os.environ['EXPECTED_FINGERPRINT']
-          apksigner_path = '$APKSIGNER'
-          aapt_path = '$AAPT'
-
-          try:
-              badging_bytes = subprocess.check_output([aapt_path, 'dump', 'badging', apk_path])
-          except Exception as e:
-              print(f'Error executing aapt dump badging: {e}', file=sys.stderr)
-              sys.exit(1)
-
-          badging = badging_bytes.decode('utf-8', errors='ignore')
-
-          pkg_match = re.search(r\"^package:\s*name='([^']+)'\", badging, re.MULTILINE)
-          ver_name_match = re.search(r\"versionName='([^']+)'\", badging)
-          ver_code_match = re.search(r\"versionCode='([^']+)'\", badging)
-
-          pkg_name = pkg_match.group(1) if pkg_match else ''
-          version_name = ver_name_match.group(1) if ver_name_match else ''
-          version_code = ver_code_match.group(1) if ver_code_match else ''
-
-          print(f'Extracted Package: {pkg_name}')
-          print(f'Extracted Version Name: {version_name}')
-          print(f'Extracted Version Code: {version_code}')
-
-          if pkg_name != expected_pkg:
-              print(f'Error: Package name mismatch. Expected {expected_pkg}, got {pkg_name}', file=sys.stderr)
-              sys.exit(1)
-
-          tag_ref = os.environ.get('RELEASE_TAG', '')
-          expected_tag = 'v' + version_name
-          if tag_ref != expected_tag:
-              print(f'Error: Git tag {tag_ref!r} does not match the built APK version {expected_tag!r}. Refusing to publish.', file=sys.stderr)
-              sys.exit(1)
-          print(f'Tag/version match verified: {tag_ref}')
-
-          try:
-              cert_bytes = subprocess.check_output([apksigner_path, 'verify', '--print-certs', apk_path])
-          except Exception as e:
-              print(f'Error executing apksigner verify: {e}', file=sys.stderr)
-              sys.exit(1)
-
-          cert_output = cert_bytes.decode('utf-8', errors='ignore')
-          fingerprint_match = re.search(r'SHA-256 digest:\s*([0-9a-fA-F:]+)', cert_output)
-          if not fingerprint_match:
-              print('Error: Could not extract SHA-256 certificate digest.', file=sys.stderr)
-              sys.exit(1)
-
-          extracted_fp = fingerprint_match.group(1).replace(':', '').lower()
-          print(f'Extracted Certificate SHA-256: {extracted_fp}')
-          if extracted_fp != expected_fingerprint.lower():
-              print('Error: Signing certificate SHA-256 fingerprint does not match trusted production identity.', file=sys.stderr)
-              sys.exit(1)
-
-          sha256_hash = hashlib.sha256()
-          with open(apk_path, 'rb') as f:
-              for byte_block in iter(lambda: f.read(65536), b''):
-                  sha256_hash.update(byte_block)
-          apk_sha256 = sha256_hash.hexdigest()
-          print(f'APK SHA-256: {apk_sha256}')
-          print(f'APK size: {os.path.getsize(apk_path)} bytes')
-
-          github_output_path = os.environ.get('GITHUB_OUTPUT')
-          if github_output_path:
-              with open(github_output_path, 'a') as gh_out:
-                  gh_out.write(f'sha256={apk_sha256}\n')
-                  gh_out.write(f'versionName={version_name}\n')
-                  gh_out.write(f'versionCode={version_code}\n')
-
-          print('SUCCESS: APK verified successfully.')
-          "
-
-      - name: Create Draft Release and Upload APK
-        uses: softprops/action-gh-release@v2
+      - name: Create Draft Release and Upload Verified Assets
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          name: NOOR ${{ steps.metadata.outputs.versionName }}
+          name: NOOR ${{ env.EXPECTED_VERSION_NAME }}
           body_path: release-notes/${{ env.RELEASE_TAG }}.md
           draft: true
           prerelease: false
@@ -188,30 +269,67 @@ jobs:
           overwrite_files: true
           files: |
             app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify Draft Release Asset
+      - name: Download and Re-Verify Draft Release Assets
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
+          EXPECTED_VERSION_NAME: ${{ env.EXPECTED_VERSION_NAME }}
+          EXPECTED_VERSION_CODE: ${{ env.EXPECTED_VERSION_CODE }}
+          EXPECTED_APK_SHA256: ${{ steps.verify_before.outputs.apk_sha256 }}
+          EXPECTED_AAB_SHA256: ${{ steps.verify_before.outputs.aab_sha256 }}
         run: |
           set -euo pipefail
           DOWNLOAD_DIR="$RUNNER_TEMP/draft-release"
+          rm -rf "$DOWNLOAD_DIR"
           mkdir -p "$DOWNLOAD_DIR"
 
           gh release download "$RELEASE_TAG" \
-            --repo "${GITHUB_REPOSITORY}" \
+            --repo "$GITHUB_REPOSITORY" \
             --dir "$DOWNLOAD_DIR" \
             --pattern "$APK_ASSET_NAME" \
+            --pattern "$AAB_ASSET_NAME" \
             --clobber
 
-          BUILD_TOOLS_DIR=$(find $ANDROID_SDK_ROOT/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          APK_PATH="$DOWNLOAD_DIR/$APK_ASSET_NAME"
+          AAB_PATH="$DOWNLOAD_DIR/$AAB_ASSET_NAME"
+          if [ ! -s "$APK_PATH" ] || [ ! -s "$AAB_PATH" ]; then
+            echo "Error: downloaded release assets are missing or empty."
+            exit 1
+          fi
 
-          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$DOWNLOAD_DIR/${APK_ASSET_NAME}"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          BUILD_TOOLS_DIR="$SDK_ROOT/build-tools/$BUILD_TOOLS_VERSION"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+          AAPT="$BUILD_TOOLS_DIR/aapt"
 
-      - name: Publish Release
+          python3 tools/release/verify_release.py verify \
+            --apk "$APK_PATH" \
+            --aab "$AAB_PATH" \
+            --expected-package "$EXPECTED_PACKAGE" \
+            --expected-version-name "$EXPECTED_VERSION_NAME" \
+            --expected-version-code "$EXPECTED_VERSION_CODE" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-fingerprint "$EXPECTED_FINGERPRINT" \
+            --expected-apk-sha256 "$EXPECTED_APK_SHA256" \
+            --expected-aab-sha256 "$EXPECTED_AAB_SHA256" \
+            --apksigner "$APKSIGNER" \
+            --aapt "$AAPT" \
+            --bundletool-jar "$BUNDLETOOL_JAR" \
+            --json-out "$RUNNER_TEMP/verify-after.json"
+
+      - name: Publish Verified Release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
         run: |
           set -euo pipefail
-          gh release edit "$RELEASE_TAG" --repo "${GITHUB_REPOSITORY}" --draft=false --latest
+          gh release edit "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft=false \
+            --latest
