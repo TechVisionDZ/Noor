@@ -321,11 +321,27 @@ def verify_aab(
     jarsigner_output = f"{jarsigner_result.stdout or ''}\n{jarsigner_result.stderr or ''}"
     if "jar verified." not in jarsigner_output.lower():
         raise VerificationError("AAB JAR signature verification failed: jarsigner did not report 'jar verified.'")
+
+    # AGP's AabFlinger writes META-INF/MANIFEST.MF at the end of the AAB.
+    # jarsigner then prints one informational JarFile/JarInputStream
+    # consistency line per verified entry. These entries are signed in
+    # JarFile; JarInputStream only cannot see a trailing manifest.
+    jarsigner_output_without_stream_diagnostics = "\n".join(
+        line
+        for line in jarsigner_output.splitlines()
+        if not re.match(
+            r"^\s*(?:- )?Entry .+ is signed in JarFile but is not signed in JarInputStream\s*$",
+            line,
+        )
+    )
+
+    # Keep rejecting real unsigned entries, including entries added after
+    # signing, which jarsigner marks with '?' and warns about.
     if re.search(
-        r"jar is unsigned|unsigned entries|is not signed|signature is not valid|signer errors?",
-        jarsigner_output,
+        r"jar is unsigned|This jar contains unsigned entries|signature is not valid|signer errors?",
+        jarsigner_output_without_stream_diagnostics,
         re.IGNORECASE,
-    ):
+    ) or re.search(r"^\s*[a-z ]{0,4}\?\s+\d+\s", jarsigner_output, re.MULTILINE):
         raise VerificationError("AAB JAR signature verification failed: AAB contains unsigned entries or an invalid signature.")
 
     cert_result = run_checked(

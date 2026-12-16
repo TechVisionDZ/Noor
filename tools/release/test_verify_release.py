@@ -139,6 +139,20 @@ class MissingCertificateRunner(verify_release.CommandRunner):
         return result
 
 
+class RecordingRunner(verify_release.CommandRunner):
+    def __init__(self) -> None:
+        self.commands: list[list[str]] = []
+        self.jarsigner_output = ""
+
+    def run(self, command, timeout=300):
+        result = super().run(command, timeout)
+        joined = " ".join(command)
+        self.commands.append(list(command))
+        if "jarsigner" in joined:
+            self.jarsigner_output = f"{result.stdout or ''}\n{result.stderr or ''}"
+        return result
+
+
 class ReleaseVerifierTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -217,6 +231,28 @@ class ReleaseVerifierTests(unittest.TestCase):
             cls.keystore_2,
             "testkey2",
             "TEST-ONLY-multi-signer.aab",
+        )
+        cls.trailing_manifest_aab = cls._move_jar_signature_to_end(
+            cls.valid_aab,
+            "TEST-ONLY-trailing-manifest.aab",
+        )
+        cls.wrong_signer_aab = cls._sign_aab(
+            cls.unsigned_aab,
+            cls.keystore_2,
+            "testkey2",
+            "TEST-ONLY-wrong-signer.aab",
+        )
+        cls.unsigned_entry_aab = cls._append_unsigned_entry(
+            cls.trailing_manifest_aab,
+            "TEST-ONLY-unsigned-entry.aab",
+            "base/assets/TEST-ONLY-injected.txt",
+            b"TEST ONLY NOT PRODUCTION\n",
+        )
+        cls.modified_entry_aab = cls._replace_zip_entry(
+            cls.valid_aab,
+            "TEST-ONLY-modified-entry.aab",
+            "base/assets/quran/TANZIL.txt",
+            b"TEST ONLY NOT PRODUCTION tampered entry\n",
         )
         cls.corrupted_apk = cls._corrupted_copy(cls.valid_apk, "TEST-ONLY-corrupted.apk")
         cls.corrupted_aab = cls._corrupted_copy(cls.valid_aab, "TEST-ONLY-corrupted.aab")
@@ -424,6 +460,72 @@ class ReleaseVerifierTests(unittest.TestCase):
         output = cls.work_dir / name
         data = source.read_bytes()
         output.write_bytes(data[:-64])
+        return output
+
+    @staticmethod
+    def _write_zip_entry(
+        archive: zipfile.ZipFile,
+        source_info: zipfile.ZipInfo,
+        data: bytes,
+    ) -> None:
+        info = zipfile.ZipInfo(source_info.filename, date_time=source_info.date_time)
+        info.compress_type = source_info.compress_type
+        info.external_attr = source_info.external_attr
+        info.internal_attr = source_info.internal_attr
+        info.create_system = source_info.create_system
+        info.comment = source_info.comment
+        archive.writestr(info, data)
+
+    @classmethod
+    def _move_jar_signature_to_end(cls, source: Path, name: str) -> Path:
+        output = cls.work_dir / name
+        with zipfile.ZipFile(source) as src, zipfile.ZipFile(output, "w") as dst:
+            infos = src.infolist()
+            payload = [item for item in infos if not item.filename.startswith("META-INF/")]
+            signature_meta_inf = [
+                item
+                for item in infos
+                if item.filename.startswith("META-INF/")
+                and item.filename != "META-INF/MANIFEST.MF"
+            ]
+            manifests = [item for item in infos if item.filename == "META-INF/MANIFEST.MF"]
+            for info in payload + signature_meta_inf + manifests:
+                cls._write_zip_entry(dst, info, src.read(info.filename))
+        return output
+
+    @classmethod
+    def _append_unsigned_entry(
+        cls,
+        source: Path,
+        name: str,
+        entry_name: str,
+        data: bytes,
+    ) -> Path:
+        output = cls.work_dir / name
+        shutil.copy2(source, output)
+        with zipfile.ZipFile(output, "a") as archive:
+            archive.writestr(entry_name, data)
+        return output
+
+    @classmethod
+    def _replace_zip_entry(
+        cls,
+        source: Path,
+        name: str,
+        entry_name: str,
+        replacement: bytes,
+    ) -> Path:
+        output = cls.work_dir / name
+        replaced = False
+        with zipfile.ZipFile(source) as src, zipfile.ZipFile(output, "w") as dst:
+            for info in src.infolist():
+                data = src.read(info.filename)
+                if info.filename == entry_name:
+                    data = replacement
+                    replaced = True
+                cls._write_zip_entry(dst, info, data)
+        if not replaced:
+            raise RuntimeError(f"Test fixture entry not found: {entry_name}")
         return output
 
     def assert_verification_fails(self, **overrides: Any) -> verify_release.VerificationError:
@@ -676,6 +778,40 @@ class ReleaseVerifierTests(unittest.TestCase):
         output_lines = github_output.read_text(encoding="utf-8")
         self.assertIn("apk_sha256=", output_lines)
         self.assertIn("aab_sha256=", output_lines)
+
+    def test_22_valid_aab_with_trailing_manifest_and_stream_diagnostics_passes(self) -> None:
+        runner = RecordingRunner()
+        result = verify_release.verify_artifacts(
+            self.valid_apk,
+            self.trailing_manifest_aab,
+            self.expected,
+            self.tools,
+            runner=runner,
+        )
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["aab"]["signer_fingerprint_sha256"], self.fingerprint_1)
+        self.assertIn(
+            "is signed in JarFile but is not signed in JarInputStream",
+            runner.jarsigner_output,
+        )
+        self.assertTrue(
+            any(
+                "keytool" in " ".join(command) and "-printcert" in command
+                for command in runner.commands
+            )
+        )
+
+    def test_23_unsigned_entry_appended_after_signing_fails(self) -> None:
+        error = self.assert_verification_fails(aab_path=self.unsigned_entry_aab)
+        self.assertIn("AAB contains unsigned entries or an invalid signature", str(error))
+
+    def test_24_modified_signed_entry_fails(self) -> None:
+        error = self.assert_verification_fails(aab_path=self.modified_entry_aab)
+        self.assertIn("JAR signature verification failed", str(error))
+
+    def test_25_aab_signer_fingerprint_mismatch_after_valid_signature_fails(self) -> None:
+        error = self.assert_verification_fails(aab_path=self.wrong_signer_aab)
+        self.assertIn("AAB signer fingerprint mismatch", str(error))
 
 
 if __name__ == "__main__":
