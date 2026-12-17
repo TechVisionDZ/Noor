@@ -1,7 +1,7 @@
 # NOOR (نور) — Islamic Prayer Companion
 
 <p align="center">
-  <a href="https://github.com/TechVisionDZ/Noor/releases/latest"><img src="https://img.shields.io/badge/Release-v1.5.0-emerald.svg" alt="Latest Stable Release"></a>
+  <a href="https://github.com/TechVisionDZ/Noor/releases/latest"><img src="https://img.shields.io/badge/Release-v1.5.1-emerald.svg" alt="Latest Stable Release"></a>
   <a href="https://github.com/TechVisionDZ/Noor/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-blue.svg" alt="License"></a>
   <a href="https://developer.android.com/about/versions/16"><img src="https://img.shields.io/badge/Min%20SDK-36%20(Android%2016)-green.svg" alt="Min SDK"></a>
   <a href="https://developer.android.com/about/versions"><img src="https://img.shields.io/badge/Target%20SDK-37-brightgreen.svg" alt="Target SDK"></a>
@@ -106,13 +106,13 @@ The prayer screen is built around a day arc (Fajr → Isha) with the next prayer
 ## Installation & Releases
 
 You can download the latest stable release APK directly from GitHub:
-👉 **[Latest GitHub Release (v1.5.0)](https://github.com/TechVisionDZ/Noor/releases/latest)**
+👉 **[Latest GitHub Release (v1.5.1)](https://github.com/TechVisionDZ/Noor/releases/latest)**
 
 The application no longer updates itself in-app. New versions are published as
 GitHub Releases, signed automatically by the release workflow.
 
 ### APK Sideloading
-1. Download the signed `app-release.apk` from the [Releases page](https://github.com/TechVisionDZ/Noor/releases/tag/v1.5.0).
+1. Download the signed `app-release.apk` from the [Releases page](https://github.com/TechVisionDZ/Noor/releases/tag/v1.5.1).
 2. Enable "Install from unknown sources" in your Android settings if prompted.
 3. Open the APK file to install and launch Noor.
 
